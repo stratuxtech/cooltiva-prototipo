@@ -124,6 +124,7 @@ C.seedAccount = function () {
       {
         id: 1043, creado: '2026-11-12T10:24', entregaFecha: '2026-11-17', franja: 'Mañana · 9:00 a 12:00',
         sucursal: 'Av. 6 de Agosto 1234', recepcionista: 'Juan Pérez', pago: 'Crédito Cooltiva', total: 6610,
+        credito: { linea: 20000, antes: 20000, despues: 13390, plazo: 30 },
         items: [
           { name: 'Papa', config: 'Cuarta · Lavada · Con reposición', qty: '50 @', price: 5210 },
           { name: 'Café', config: 'Primera · Natural · Sin reposición', qty: '20 kg', price: 1400 }

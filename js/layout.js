@@ -20,8 +20,12 @@
     const navLinks = links.map(function (l) {
       return '<a class="ct-nav-link' + (l.on ? ' is-active' : '') + '" href="' + l.href + '"' + (l.on ? ' aria-current="page"' : '') + '>' + l.label + '</a>';
     }).join('');
+    // Dentro de Mi Cuenta no hay botón "Mi cuenta" (no haría nada): solo se muestra quién tiene la sesión
+    const inAccount = path.indexOf('/cuenta/') === 0;
     const actions = logged
-      ? '<a class="um-btn-ghost um-account' + (path.indexOf('/cuenta/') === 0 && path !== '/cuenta/tienda' ? ' is-active' : '') + '" href="#/cuenta/tienda">' + C.icon('user', 18) + '<span>Mi cuenta</span></a>'
+      ? (inAccount
+        ? '<span class="um-who" title="' + e(C.S.account.empresa) + '">' + C.icon('user', 16) + '<span>' + e(C.S.account.empresa) + '</span></span>'
+        : '<a class="um-btn-ghost um-account" href="#/cuenta/tienda">' + C.icon('user', 18) + '<span>Mi cuenta</span></a>')
       : '<div class="um-guest"><a class="um-btn-ghost" href="#/acceso?modo=login">Iniciar sesión</a><a class="um-btn-primary" href="#/acceso?modo=registro">Registrarse</a></div>';
 
     let html = '<header class="ct-header"><div class="ct-header-inner">' +
@@ -40,7 +44,7 @@
           return '<a class="ct-mobile-nav-link' + (l.on ? ' is-active' : '') + '" href="' + l.href + '">' + l.label + '</a>';
         }).join('') + '</nav>' +
         '<div class="ct-mobile-sheet-foot">' + (logged
-          ? '<a class="btn btn-block" href="#/cuenta/tienda">' + C.icon('user', 18) + '<span>Mi cuenta</span></a>' +
+          ? (inAccount ? '' : '<a class="btn btn-block" href="#/cuenta/tienda">' + C.icon('user', 18) + '<span>Mi cuenta</span></a>') +
             '<button type="button" class="btn btn-block btn-ghost" data-action="logout">' + C.icon('logout', 18) + '<span>Cerrar sesión</span></button>'
           : '<a class="btn btn-block" href="#/acceso?modo=login">Iniciar sesión</a><a class="btn btn-primary btn-block" href="#/acceso?modo=registro">Registrarse</a>') +
         '</div></aside>';

@@ -106,7 +106,10 @@ muestra "Mi cuenta".
 - **Saldo del crédito siempre visible:** con crédito vigente, una tarjeta informativa en el menú de Mi Cuenta (arriba del contenido
   en mobile) y un bloque "Tu crédito" arriba del panel "Tu pedido" del wizard (Línea, Disponible y, con pago a crédito, "Después de
   este pedido"), con alerta si el pedido supera el disponible. Mi Cuenta → Crédito y el modal muestran el detalle: línea, usado,
-  disponible, plazo, pedidos con vencimiento y el contrato con descarga.
+  disponible, plazo y el contrato con descarga. Cada pedido a crédito (Mi Cuenta → Pedidos) trae su bloque "Crédito en este pedido":
+  disponible antes, este pedido y disponible después. En mobile la barra "Tu pedido" muestra siempre el crédito y se invierte si el
+  pedido lo supera. Dentro de Mi Cuenta la barra superior muestra el nombre de la empresa (sin botón "Mi cuenta").
+- **DEMO → Crédito Cooltiva de la cuenta:** estado (Aprobado / En revisión / Sin crédito) y, si está aprobado, línea total, usado y plazo.
 - **Modal de cuenta:**
   - "Agregar recepcionista" ya no tiene el toggle Crear nuevo / Elegir existente: se elige la sucursal y se crea uno nuevo.
   - En Empleados se invita y se elimina, pero no se edita.

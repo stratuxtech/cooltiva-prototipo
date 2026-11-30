@@ -112,11 +112,22 @@
       '<div class="sum-meter">' + C.meter(c.usado + (usa ? Math.max(0, total) : 0), c.linea) + '</div>' +
       (over ? '<p class="sum-alert">' + C.icon('alert', 14) + '<span>El total supera tu crédito disponible en ' + C.bs(total - c.disponible) + (usa ? '. Elige otro método de pago o reduce el pedido.' : '. Puedes pagarlo con QR o contraentrega.') + '</span></p>' : '') + '</div>';
   }
+  /* Barra "Tu pedido" en mobile: siempre muestra el estado del crédito; se invierte si el pedido lo supera */
   C.sumbarHTML = function () {
-    const n = C.S.cart.selected.length, cr = C.credito();
-    return '<button type="button" class="sumbar-btn" data-action="sheet" data-arg="open" aria-haspopup="dialog">' +
-      '<span class="sumbar-l"><span><strong>Tu pedido</strong><span class="muted small"> · ' + n + (n === 1 ? ' producto' : ' productos') + '</span></span>' + (cr.estado === 'aprobado' ? '<span class="muted small' + (C.cartTotal() > cr.disponible ? ' is-over' : '') + '">Crédito disponible ' + C.bs(cr.disponible) + '</span>' : '') + '</span>' +
-      '<span class="sumbar-total"><strong>' + C.bs(C.cartTotal()) + '</strong>' + C.icon('chevUp', 18) + '</span></button>';
+    const n = C.S.cart.selected.length, cr = C.credito(), total = Math.round(C.cartTotal());
+    const ok = cr.estado === 'aprobado', over = ok && total > cr.disponible;
+    let cred = '';
+    if (ok) {
+      cred = '<span class="sumbar-cred"><span class="sumbar-cred-t">' + (over
+        ? C.icon('alert', 14) + '<span>Supera tu crédito por ' + C.bs(total - cr.disponible) + '</span>'
+        : '<span>Crédito disponible <strong>' + C.bs(cr.disponible) + '</strong>' + (total > 0 ? ' · te quedarían ' + C.bs(cr.disponible - total) : '') + '</span>') + '</span>' +
+        C.meter(cr.usado + (over ? cr.disponible : total), cr.linea) + '</span>';
+    } else if (cr.estado === 'solicitado') {
+      cred = '<span class="sumbar-cred"><span class="sumbar-cred-t"><span>Crédito: solicitud en revisión</span></span></span>';
+    }
+    return '<button type="button" class="sumbar-btn' + (over ? ' is-over' : '') + '" data-action="sheet" data-arg="open" aria-haspopup="dialog">' +
+      '<span class="sumbar-l"><span class="sumbar-row"><span><strong>Tu pedido</strong><span class="sumbar-n"> · ' + n + (n === 1 ? ' producto' : ' productos') + '</span></span>' +
+      '<span class="sumbar-total"><strong>' + C.bs(C.cartTotal()) + '</strong>' + C.icon('chevUp', 18) + '</span></span>' + cred + '</span></button>';
   };
   C.live.summary = function () {
     const s = document.getElementById('summary'); if (s) s.innerHTML = C.summaryHTML();
@@ -459,7 +470,7 @@
     const cart = C.S.cart, cred = C.S.account.credito;
     const aprobado = cred.estado === 'aprobado';
     const opts = '<div class="choice-grid cols-3 pay-opts focus-target" role="radiogroup" tabindex="-1">' +
-      C.choice({ label: 'Crédito Cooltiva', selected: cart.pago === 'credito', action: 'pickPago', arg: 'credito', disabled: !aprobado, sub: aprobado ? C.link('Ver crédito', 'openModal', 'credito') : (cred.estado === 'solicitado' ? 'Solicitud en revisión' : C.link('Solicitar crédito', 'openModal', 'credito')) }) +
+      C.choice({ label: 'Crédito Cooltiva', selected: cart.pago === 'credito', action: 'pickPago', arg: 'credito', disabled: !aprobado, sub: aprobado ? (C.cartTotal() > C.credito().disponible ? 'Supera tu disponible (' + C.bs(C.credito().disponible) + ')' : 'Disponible ' + C.bs(C.credito().disponible)) + ' · ' + C.link('Ver crédito', 'openModal', 'credito') : (cred.estado === 'solicitado' ? 'Solicitud en revisión' : C.link('Solicitar crédito', 'openModal', 'credito')) }) +
       C.choice({ label: 'Pago con QR', selected: cart.pago === 'qr', action: 'pickPago', arg: 'qr' }) +
       C.choice({ label: 'Contraentrega', selected: cart.pago === 'contraentrega', action: 'pickPago', arg: 'contraentrega' }) + '</div>';
     let panel = '';
@@ -601,6 +612,7 @@
       order.porVendedor = C.S.acting.seller;
       C.S.panel.log.unshift({ id: C.uid('l'), fecha: order.creado, actor: C.S.panel.persona, accion: 'pedido', empresaId: C.S.activeEmpresa, texto: 'Creó el pedido #' + order.id + ' para el cliente (' + C.bs(total) + ')' });
     }
+    if (cart.pago === 'credito') { const cr = C.credito(); order.credito = { linea: cr.linea, antes: cr.disponible, despues: cr.disponible - total, plazo: cr.plazo }; }
     a.pedidos.push(order);
     a.actualizado = order.creado;
     if (cart.pago === 'credito') a.credito.usado += total;

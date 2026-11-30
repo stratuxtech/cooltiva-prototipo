@@ -65,7 +65,7 @@
       empleados: [{ id: 'he1', nombre: 'Lucía', apellido: 'Justiniano', rol: 'Encargado de compra', email: 'lucia.j@hotelriopirai.bo', wa: '+591 7000 1101' }],
       credito: { estado: 'aprobado', linea: 25000, plazo: 30, usado: 8400, aprobado: '2026-08-20', docs: C.fullDocs() },
       pedidos: [
-        { id: 2210, creado: '2026-11-10T08:05', entregaFecha: '2026-11-11', franja: 'Mañana · 9:00 a 12:00', sucursal: 'Av. San Martín 1890, Equipetrol', recepcionista: 'Daniela Ortiz', pago: 'Crédito Cooltiva', total: 8400, porVendedor: 'Jorge Llorenti',
+        { id: 2210, creado: '2026-11-10T08:05', entregaFecha: '2026-11-11', franja: 'Mañana · 9:00 a 12:00', sucursal: 'Av. San Martín 1890, Equipetrol', recepcionista: 'Daniela Ortiz', pago: 'Crédito Cooltiva', total: 8400, credito: { linea: 25000, antes: 25000, despues: 16600, plazo: 30 }, porVendedor: 'Jorge Llorenti',
           items: [{ name: 'Papa', config: 'Primera · Lavada · Con reposición', qty: '90 @', price: 7300 }, { name: 'Café', config: 'Super · Lavada · Con reposición', qty: '14 kg', price: 1100 }] }
       ],
       nextPedido: 2211

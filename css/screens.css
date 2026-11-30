@@ -584,3 +584,32 @@ body[data-layout="bare"] { background: var(--surface); }
 
 /* Datos del contrato resaltados en blanco y negro */
 .contract-body mark { background: none; color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Navbar dentro de Mi Cuenta: quién tiene la sesión (texto, no botón) */
+.um-who { display: inline-flex; align-items: center; gap: 6px; max-width: 220px; font-size: 14px; color: var(--muted); }
+.um-who > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 480px) { .um-who { max-width: 140px; font-size: 13px; } }
+
+/* Barra "Tu pedido" en mobile con el estado del crédito */
+.sumbar-btn { flex-direction: column; align-items: stretch; gap: 0; padding-top: 10px; padding-bottom: 10px; }
+.sumbar-l { width: 100%; gap: 6px; }
+.sumbar-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.sumbar-n { color: var(--muted); font-size: 13px; }
+.sumbar-cred { display: flex; flex-direction: column; gap: 5px; }
+.sumbar-cred-t { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.sumbar-cred .meter { height: 6px; }
+.sumbar-btn.is-over { background: var(--ink); color: #fff; }
+.sumbar-btn.is-over .sumbar-n, .sumbar-btn.is-over .sumbar-cred-t { color: #fff; font-weight: 700; }
+.sumbar-btn.is-over .meter { border-color: #fff; background: transparent; }
+.sumbar-btn.is-over .meter > span { background: #fff; }
+
+/* Crédito dentro de cada pedido */
+.order-credit { grid-column: 1 / -1; border-top: 1px solid var(--line-2); padding-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+.order-credit-t { margin: 0; font-size: 13px; font-weight: 700; }
+.order-credit-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.stat-sm.is-strong { border: 2px solid var(--ink); }
+.order-credit .muted { margin: 0; }
+@media (max-width: 560px) { .order-credit-grid { grid-template-columns: 1fr; } .order-credit .stat-sm { flex-direction: row; justify-content: space-between; align-items: baseline; } }
+
+/* DEMO: metadata del crédito */
+.demo-cred { display: flex; flex-direction: column; gap: 8px; }

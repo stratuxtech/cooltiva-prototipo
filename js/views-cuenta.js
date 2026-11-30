@@ -51,6 +51,16 @@
   };
 
   /* ===================== PEDIDOS ===================== */
+  /* Crédito dentro del pedido: cuánto tenía, cuánto usó y cuánto le queda */
+  function orderCredit(o) {
+    const cr = o.credito; if (!cr) return '';
+    const d = C.parseDate(o.entregaFecha); d.setDate(d.getDate() + (cr.plazo || 30));
+    const tile = function (k, v, strong) { return '<div class="stat-sm' + (strong ? ' is-strong' : '') + '"><span class="stat-label">' + k + '</span><strong>' + v + '</strong></div>'; };
+    return '<section class="order-credit" aria-label="Crédito de este pedido"><p class="order-credit-t">Crédito en este pedido</p>' +
+      '<div class="order-credit-grid">' + tile('Disponible antes', C.bs(cr.antes)) + tile('Este pedido', '−' + C.bs(o.total)) + tile('Disponible después', C.bs(cr.despues), true) + '</div>' +
+      C.meter(cr.linea - cr.despues, cr.linea) +
+      '<p class="muted small">Línea total ' + C.bs(cr.linea) + ' · Vence ' + C.fmtDay(C.isoDate(d)) + ' (plazo ' + (cr.plazo || 30) + ' días)</p></section>';
+  }
   C.orderCard = function (o, isNew) {
     const items = o.items.map(function (it) {
       return '<li class="order-item"><span class="ph ph-thumb" aria-hidden="true"></span><div class="order-item-main"><strong>' + e(it.name) + '</strong><span class="muted small">' + e(it.config) + '</span></div>' +
@@ -62,7 +72,7 @@
       '<dl class="order-meta"><div><dt>Entrega</dt><dd>' + C.fmtDay(o.entregaFecha) + ' · ' + e(o.franja) + '</dd></div>' +
       '<div><dt>Sucursal</dt><dd>' + e(o.sucursal) + '</dd></div><div><dt>Recibe</dt><dd>' + e(o.recepcionista) + '</dd></div></dl>' +
       '<dl class="order-pay"><div><dt>Pago</dt><dd>' + e(o.pago) + '</dd></div><div><dt>Total</dt><dd class="order-total">' + C.bs(o.total) + '</dd></div></dl>' +
-      '</article>';
+      orderCredit(o) + '</article>';
   };
 
   C.route('/cuenta/pedidos', function () {

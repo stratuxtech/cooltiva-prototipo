@@ -257,8 +257,8 @@
       '</section>' +
 
       '<section class="demo-sec"><h3 class="demo-h">Crédito Cooltiva de la cuenta</h3>' +
-      C.segmented({ cls: 'seg-block seg-sm', value: cred === 'aprobado' ? 'aprobado' : 'no', action: 'demoCredito', options: [{ value: 'aprobado', label: 'Aprobado' }, { value: 'no', label: 'Sin crédito' }] }) +
-      (cred === 'aprobado' ? '<p class="hint mt-8">Disponible: ' + C.bs(C.credito().disponible) + ' de ' + C.bs(S.account.credito.linea) + '</p>' : '<p class="hint mt-8">El pago con crédito queda deshabilitado.</p>') + '</section>' +
+      C.segmented({ cls: 'seg-block seg-sm', value: cred === 'aprobado' ? 'aprobado' : (cred === 'solicitado' ? 'solicitado' : 'no'), action: 'demoCredito', options: [{ value: 'aprobado', label: 'Aprobado' }, { value: 'solicitado', label: 'En revisión' }, { value: 'no', label: 'Sin crédito' }] }) +
+      (cred === 'aprobado' ? creditDemoFields() : '<p class="hint mt-8">' + (cred === 'solicitado' ? 'La solicitud queda en revisión.' : 'El pago con crédito queda deshabilitado.') + '</p>') + '</section>' +
 
       '<section class="demo-sec"><h3 class="demo-h">Rol en el registro</h3>' +
       '<div class="select-wrap"><select class="input select" data-bind="onb.reg.rol" data-live="demoRol" aria-label="Rol"><option value="">Sin elegir</option>' +
@@ -293,9 +293,31 @@
     C.ui.demoOpen = !C.isMobile();
     C.go('/cuenta/tienda', { keepUI: true });
   };
+  /* Metadata del crédito: línea, usado y plazo */
+  function creditDemoFields() {
+    const c = C.S.account.credito, d = C.ui.draft;
+    const val = function (k, fb) { return String(d[k] != null ? d[k] : fb); };
+    return '<div class="demo-cred mt-8">' +
+      C.field({ label: 'Línea total (Bs)', bind: 'ui.draft.dLinea', value: val('dLinea', c.linea), numeric: true }) +
+      C.field({ label: 'Usado (Bs)', bind: 'ui.draft.dUsado', value: val('dUsado', c.usado || 0), numeric: true }) +
+      C.field({ label: 'Plazo (días)', bind: 'ui.draft.dPlazo', value: val('dPlazo', c.plazo || 30), numeric: true }) + '</div>' +
+      '<p class="hint mt-8">Disponible: <strong>' + C.bs(C.credito().disponible) + '</strong></p>' +
+      '<div class="demo-row">' + C.btn('Aplicar', { action: 'demoCreditoSet', sm: true, primary: true }) + '</div>';
+  }
+  A.demoCreditoSet = function () {
+    const c = C.S.account.credito, d = C.ui.draft;
+    const num = function (v, fb) { if (v == null || String(v).trim() === '') return fb; const n = Number(String(v).replace(/\./g, '').replace(',', '.')); return isFinite(n) ? Math.max(0, Math.round(n)) : fb; };
+    c.linea = num(d.dLinea, c.linea);
+    c.usado = Math.min(num(d.dUsado, c.usado || 0), c.linea);
+    c.plazo = Math.max(1, num(d.dPlazo, c.plazo || 30));
+    delete d.dLinea; delete d.dUsado; delete d.dPlazo;
+    C.save(); C.set();
+    C.toast('Crédito actualizado · disponible ' + C.bs(C.credito().disponible));
+  };
   A.demoCredito = function (el) {
     const c = C.S.account.credito;
     if (el.dataset.arg === 'aprobado') { c.estado = 'aprobado'; if (!c.linea) c.linea = 20000; c.plazo = c.plazo || 30; c.usado = c.usado || 0; c.aprobado = c.aprobado || '2026-11-10'; }
+    else if (el.dataset.arg === 'solicitado') { c.estado = 'solicitado'; c.solicitado = c.solicitado || '2026-11-24T10:15'; if (C.S.cart.pago === 'credito') C.S.cart.pago = null; }
     else { c.estado = 'no'; if (C.S.cart.pago === 'credito') C.S.cart.pago = null; }
     C.set();
   };

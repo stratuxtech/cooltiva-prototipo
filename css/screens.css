@@ -367,12 +367,8 @@ button.wz-tab:hover { text-decoration: underline; text-underline-offset: 4px; }
 .date-num { font-size: 22px; line-height: 1.1; }
 .date-arrow { border: 1px solid var(--ink); width: 40px; height: 40px; }
 .has-error .date-strip { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: var(--r); }
-.franja { max-width: 380px; }
-.franja-row { display: flex; align-items: flex-end; gap: 10px; }
-.franja-col { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.franja-sep { padding-bottom: 12px; color: var(--muted); }
-.has-error .franja-row .input { border: 2px solid var(--ink); }
-@media (max-width: 760px) { .date { flex: 0 0 74px; min-width: 74px; height: 72px; } .franja { max-width: none; } .dates { margin-right: calc(-1 * var(--ct-gutter)); } }
+.franja { max-width: 520px; }
+@media (max-width: 760px) { .date { flex: 0 0 74px; min-width: 74px; height: 72px; } .dates { margin-right: calc(-1 * var(--ct-gutter)); } }
 
 /* ---------- Compra: Pago ---------- */
 .pay-opts .choice { min-height: 68px; }
@@ -544,3 +540,47 @@ body[data-layout="bare"] { background: var(--surface); }
   .pcard.is-collapsed .pprog { display: none; }
   .pfoot-break strong { white-space: nowrap; }
 }
+
+/* ---------- Crédito: saldo siempre visible (menú de Mi Cuenta y arriba en mobile) ---------- */
+.cred-mini { margin: 16px 4px 0; padding: 14px; border: 1.5px solid var(--ink); border-radius: var(--r); display: flex; flex-direction: column; gap: 8px; }
+.cred-mini .eyebrow { margin: 0; }
+.cred-mini-main { margin: 0; display: flex; flex-direction: column; gap: 2px; }
+.cred-mini-val { font-size: 24px; line-height: 1.1; }
+.cred-mini-foot { margin: 0; }
+.cred-mini.is-pending { border-style: dashed; }
+.meter { height: 8px; border: 1px solid var(--ink); border-radius: 999px; background: var(--bg); overflow: hidden; }
+.meter > span { display: block; height: 100%; background: var(--ink); }
+.cred-mini.is-compact { margin: 4px 0 20px; padding: 12px 14px; gap: 6px; }
+.cred-mini.is-compact .cred-mini-main { flex-direction: row; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.cred-mini.is-compact .cred-mini-val { font-size: 20px; }
+
+/* Crédito vigente */
+.cred-info { display: flex; flex-direction: column; gap: 16px; text-align: left; }
+.cred-head { display: flex; align-items: center; gap: 14px; }
+.cred-head .success-icon { flex: none; width: 44px; height: 44px; }
+.stat-row-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 0; }
+.stat.is-strong { border: 2px solid var(--ink); }
+.cred-sec { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.cred-orders { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line-2); border-radius: var(--r-sm); }
+.cred-orders li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 16px; align-items: center; padding: 12px 14px; }
+.cred-orders li + li { border-top: 1px solid var(--line-2); }
+.cred-o-id, .cred-o-due { display: flex; flex-direction: column; gap: 2px; }
+.cred-o-amt { text-align: right; white-space: nowrap; }
+@media (max-width: 760px) { .stat-row-4 { grid-template-columns: 1fr 1fr; } .stat-row-4 .stat { flex-direction: column; align-items: flex-start; } }
+@media (max-width: 560px) { .cred-orders li { grid-template-columns: minmax(0, 1fr) auto; } .cred-o-due { grid-column: 1; flex-direction: row; gap: 6px; } .cred-o-amt { grid-row: 1; grid-column: 2; } }
+
+/* Crédito en el resumen del wizard (siempre visible, arriba del panel) */
+.summary { max-height: calc(100vh - 200px); overflow-y: auto; }
+.summary-sheet { max-height: none; overflow: visible; }
+.sum-credit { border-bottom: 1px solid var(--line-2); background: var(--bg); }
+.sum-credit .sum-row { padding: 7px 20px; border-bottom: 0; }
+.sum-sub { margin: 0; padding: 12px 20px 2px; font-size: 14px; }
+.sum-row.is-strong .sum-val { font-weight: 700; }
+.sum-meter { padding: 4px 20px 12px; }
+.sum-alert { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 10px 20px; border-top: 1px solid var(--line-2); font-size: 13px; font-weight: 700; }
+.sum-credit.is-over { border-left: 4px solid var(--ink); }
+.sumbar-l { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sumbar-l .is-over { color: var(--ink); font-weight: 700; }
+
+/* Datos del contrato resaltados en blanco y negro */
+.contract-body mark { background: none; color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }

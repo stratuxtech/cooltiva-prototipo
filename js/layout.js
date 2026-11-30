@@ -85,9 +85,9 @@
     return C.navbar() +
       '<div class="acc">' +
       '<aside class="acc-side" aria-label="Mi cuenta"><p class="eyebrow acc-eyebrow">Mi cuenta</p>' +
-      '<nav class="acc-nav">' + nav + '<button type="button" class="acc-link acc-logout-m" data-action="logout">Cerrar sesión</button></nav>' +
+      '<nav class="acc-nav">' + nav + '<button type="button" class="acc-link acc-logout-m" data-action="logout">Cerrar sesión</button></nav>' + (tab === 'credito' ? '' : '<div class="hide-m">' + C.creditoMini() + '</div>') +
       '<div class="acc-side-foot"><button type="button" class="acc-link" data-action="logout">Cerrar sesión</button></div></aside>' +
-      '<main class="acc-main" id="main"><div class="acc-content' + (page.wide ? ' is-wide' : '') + (page.full ? ' is-full' : '') + '">' + page.html + '</div></main>' +
+      '<main class="acc-main" id="main"><div class="acc-content' + (page.wide ? ' is-wide' : '') + (page.full ? ' is-full' : '') + '">' + (tab === 'credito' ? '' : '<div class="show-m">' + C.creditoMini(true) + '</div>') + page.html + '</div></main>' +
       '</div>' + C.footer();
   };
 

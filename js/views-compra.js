@@ -95,14 +95,27 @@
     const s = C.sucById(cart.sucursalId), r = C.recById(cart.recepId);
     const entrega = cart.fecha && cart.franja && r ? C.fmtDay(cart.fecha) + ' · ' + e(cart.franja) + '<br>' + e(r.nombre) : '';
     const row = function (k, v) { return '<div class="sum-row"><span class="muted">' + k + '</span><span class="sum-val' + (v ? '' : ' is-empty') + '">' + (v || 'Por elegir') + '</span></div>'; };
-    return '<h2 class="h3 sum-title">Tu pedido</h2><ul class="sum-items">' + items + '</ul>' +
+    return '<h2 class="h3 sum-title">Tu pedido</h2>' + creditSummary() + '<ul class="sum-items">' + items + '</ul>' +
       row('Sucursal', s ? e(s.dir) : '') + row('Entrega', entrega) + row('Pago', cart.pago ? PAGOS[cart.pago] : '') +
       '<div class="sum-total"><span>Total</span><strong>' + C.bs(C.cartTotal()) + '</strong></div>';
   };
+  /* Estado del crédito: siempre visible en el panel derecho del wizard */
+  function creditSummary() {
+    const c = C.credito(), total = C.cartTotal();
+    if (c.estado === 'solicitado') return '<div class="sum-credit"><h3 class="sum-sub">Tu crédito</h3><div class="sum-row"><span class="muted">Estado</span><span class="sum-val">Solicitud en revisión</span></div></div>';
+    if (c.estado !== 'aprobado') return '';
+    const usa = C.S.cart.pago === 'credito', despues = c.disponible - total, over = total > c.disponible;
+    const row = function (k, v, strong) { return '<div class="sum-row' + (strong ? ' is-strong' : '') + '"><span class="muted">' + k + '</span><span class="sum-val">' + v + '</span></div>'; };
+    return '<div class="sum-credit' + (over ? ' is-over' : '') + '"><h3 class="sum-sub">Tu crédito</h3>' +
+      row('Línea total', C.bs(c.linea)) + row('Disponible', C.bs(c.disponible), true) +
+      (usa ? row('Después de este pedido', over ? '−' + C.bs(-despues).slice(3) : C.bs(despues), true) : '') +
+      '<div class="sum-meter">' + C.meter(c.usado + (usa ? Math.max(0, total) : 0), c.linea) + '</div>' +
+      (over ? '<p class="sum-alert">' + C.icon('alert', 14) + '<span>El total supera tu crédito disponible en ' + C.bs(total - c.disponible) + (usa ? '. Elige otro método de pago o reduce el pedido.' : '. Puedes pagarlo con QR o contraentrega.') + '</span></p>' : '') + '</div>';
+  }
   C.sumbarHTML = function () {
-    const n = C.S.cart.selected.length;
+    const n = C.S.cart.selected.length, cr = C.credito();
     return '<button type="button" class="sumbar-btn" data-action="sheet" data-arg="open" aria-haspopup="dialog">' +
-      '<span><strong>Tu pedido</strong><span class="muted small"> · ' + n + (n === 1 ? ' producto' : ' productos') + '</span></span>' +
+      '<span class="sumbar-l"><span><strong>Tu pedido</strong><span class="muted small"> · ' + n + (n === 1 ? ' producto' : ' productos') + '</span></span>' + (cr.estado === 'aprobado' ? '<span class="muted small' + (C.cartTotal() > cr.disponible ? ' is-over' : '') + '">Crédito disponible ' + C.bs(cr.disponible) + '</span>' : '') + '</span>' +
       '<span class="sumbar-total"><strong>' + C.bs(C.cartTotal()) + '</strong>' + C.icon('chevUp', 18) + '</span></button>';
   };
   C.live.summary = function () {
@@ -342,30 +355,18 @@
       }
     });
   });
-  /* Franja horaria: dos selectores por hora en punto, mínimo 1 hora */
-  function hourSelect(bind, id, label, options, value) {
-    return '<div class="franja-col"><label class="hint" for="' + id + '">' + label + '</label><div class="select-wrap">' +
-      '<select id="' + id + '" class="input select" data-bind="' + bind + '" data-err="franja" data-live="franja summary" data-rerender>' +
-      '<option value="">--:--</option>' + options.map(function (h) { return '<option' + (h === value ? ' selected' : '') + '>' + h + '</option>'; }).join('') +
-      '</select>' + C.icon('chevDown', 16) + '</div></div>';
-  }
+  /* Franja de entrega: solo mañana o tarde */
   function franjaField(cart) {
-    const desde = cart.franjaDesde || '', hasta = cart.franjaHasta || '';
-    const di = C.HORAS.indexOf(desde);
-    const desdeOpts = C.HORAS.slice(0, -1);
-    const hastaOpts = C.HORAS.slice(di > -1 ? di + 1 : 1);
-    return '<div class="field franja mt-24' + C.errCls('franja') + '"><span class="label">Franja horaria</span>' +
-      '<div class="franja-row focus-target" tabindex="-1">' + hourSelect('cart.franjaDesde', 'franja-desde', 'Desde', desdeOpts, desde) +
-      '<span class="franja-sep" aria-hidden="true">–</span>' + hourSelect('cart.franjaHasta', 'franja-hasta', 'Hasta', hastaOpts, hasta) + '</div>' +
-      '<p class="hint">Mínimo 1 hora entre el inicio y el fin.</p>' + C.err('franja') + '</div>';
+    const cards = C.FRANJAS.map(function (f) {
+      const txt = C.franjaTexto(f);
+      return C.choice({ label: f.label, sub: f.rango, selected: cart.franja === txt, action: 'pickFranja', arg: f.id });
+    }).join('');
+    return '<div class="field franja mt-24' + C.errCls('franja') + '"><span class="label">Franja de entrega</span>' +
+      '<div class="choice-grid cols-2 focus-target" role="radiogroup" tabindex="-1">' + cards + '</div>' + C.err('franja') + '</div>';
   }
-  C.live.franja = function () {
-    const cart = C.S.cart, H = C.HORAS;
-    const di = H.indexOf(cart.franjaDesde), hi = H.indexOf(cart.franjaHasta);
-    // si el fin queda antes del inicio, se propone una franja de 2 horas
-    if (di > -1 && (hi === -1 || hi <= di)) cart.franjaHasta = H[Math.min(di + 2, H.length - 1)];
-    cart.franja = cart.franjaDesde && cart.franjaHasta ? cart.franjaDesde + ' – ' + cart.franjaHasta : '';
-    C.save();
+  A.pickFranja = function (el) {
+    const f = C.FRANJAS.find(function (x) { return x.id === el.dataset.arg; });
+    C.set(function (S) { S.cart.franja = C.franjaTexto(f); delete C.ui.errors.franja; });
   };
   A.pickDate = function (el) {
     const strip = document.getElementById('date-strip'), x = strip ? strip.scrollLeft : 0;
@@ -384,7 +385,7 @@
   VALIDATE[2] = function () {
     const cart = C.S.cart, err = {};
     if (!cart.fecha) err.fecha = 'Elige el día de entrega';
-    if (!cart.franjaDesde || !cart.franjaHasta) err.franja = 'Elige desde y hasta qué hora pueden recibir';
+    if (!cart.franja) err.franja = 'Elige si pueden recibir en la mañana o en la tarde';
     const r = C.recById(cart.recepId);
     if (!r || r.sucursalId !== cart.sucursalId) err.recep = 'Elige quién recibe el pedido';
     if (Object.keys(err).length) return C.fail(err);

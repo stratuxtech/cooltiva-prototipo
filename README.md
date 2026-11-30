@@ -102,8 +102,11 @@ muestra "Mi cuenta".
 - **Configura tu pedido:** cada decisión es un bloque con título, explicación y marca de completado (Tamaño comercial con su
   referencia, Cantidad, Servicio de planta, Garantía). La cabecera muestra "N de 4 elegidos" y el pie, el desglose del precio
   por kg, el subtotal y lo que falta elegir. Las opciones muestran nombre y recargo arriba y la explicación abajo, sin superponerse.
-- **Franja horaria:** dos selectores "Desde / Hasta" con horas en punto (06:00–21:00) y un mínimo de 1 hora. Si el fin queda
-  antes del inicio, se propone una franja de 2 horas.
+- **Franja de entrega:** el cliente solo elige **Mañana (9:00 a 12:00)** o **Tarde (14:00 a 17:00)**.
+- **Saldo del crédito siempre visible:** con crédito vigente, una tarjeta informativa en el menú de Mi Cuenta (arriba del contenido
+  en mobile) y un bloque "Tu crédito" arriba del panel "Tu pedido" del wizard (Línea, Disponible y, con pago a crédito, "Después de
+  este pedido"), con alerta si el pedido supera el disponible. Mi Cuenta → Crédito y el modal muestran el detalle: línea, usado,
+  disponible, plazo, pedidos con vencimiento y el contrato con descarga.
 - **Modal de cuenta:**
   - "Agregar recepcionista" ya no tiene el toggle Crear nuevo / Elegir existente: se elige la sucursal y se crea uno nuevo.
   - En Empleados se invita y se elimina, pero no se edita.

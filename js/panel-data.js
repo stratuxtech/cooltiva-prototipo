@@ -63,9 +63,9 @@
         { id: 'hr3', nombre: 'Paola Rivero', tel: '7701 2233', sucursalId: 'h2' }
       ],
       empleados: [{ id: 'he1', nombre: 'Lucía', apellido: 'Justiniano', rol: 'Encargado de compra', email: 'lucia.j@hotelriopirai.bo', wa: '+591 7000 1101' }],
-      credito: { estado: 'aprobado', linea: 25000, plazo: 30, usado: 8400, docs: C.fullDocs() },
+      credito: { estado: 'aprobado', linea: 25000, plazo: 30, usado: 8400, aprobado: '2026-08-20', docs: C.fullDocs() },
       pedidos: [
-        { id: 2210, creado: '2026-11-10T08:05', entregaFecha: '2026-11-11', franja: '06:00–08:00', sucursal: 'Av. San Martín 1890, Equipetrol', recepcionista: 'Daniela Ortiz', pago: 'Crédito Cooltiva', total: 8400, porVendedor: 'Jorge Llorenti',
+        { id: 2210, creado: '2026-11-10T08:05', entregaFecha: '2026-11-11', franja: 'Mañana · 9:00 a 12:00', sucursal: 'Av. San Martín 1890, Equipetrol', recepcionista: 'Daniela Ortiz', pago: 'Crédito Cooltiva', total: 8400, porVendedor: 'Jorge Llorenti',
           items: [{ name: 'Papa', config: 'Primera · Lavada · Con reposición', qty: '90 @', price: 7300 }, { name: 'Café', config: 'Super · Lavada · Con reposición', qty: '14 kg', price: 1100 }] }
       ],
       nextPedido: 2211
@@ -80,7 +80,7 @@
       empleados: [],
       credito: { estado: 'no', linea: 0, plazo: 30, usado: 0, docs: C.emptyDocs() },
       pedidos: [
-        { id: 3102, creado: '2026-11-05T11:40', entregaFecha: '2026-11-06', franja: '07:00–09:00', sucursal: 'Calle España 350', recepcionista: 'Rosa Gutiérrez', pago: 'Contraentrega', total: 2140,
+        { id: 3102, creado: '2026-11-05T11:40', entregaFecha: '2026-11-06', franja: 'Tarde · 14:00 a 17:00', sucursal: 'Calle España 350', recepcionista: 'Rosa Gutiérrez', pago: 'Contraentrega', total: 2140,
           items: [{ name: 'Papa', config: 'Segunda · Natural · Sin reposición', qty: '25 @', price: 2140 }] }
       ],
       nextPedido: 3103

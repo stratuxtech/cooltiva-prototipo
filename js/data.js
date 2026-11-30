@@ -53,8 +53,12 @@ C.GARANTIA_DESC = {
   sin: 'Recibes el producto sin cobertura de reposición.'
 };
 
-/* Franja horaria: horas en punto disponibles para entrega */
-C.HORAS = ['06:00', '07:00', '08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00'];
+/* Franja de entrega: el cliente solo elige mañana o tarde */
+C.FRANJAS = [
+  { id: 'manana', label: 'Mañana', rango: '9:00 a 12:00' },
+  { id: 'tarde', label: 'Tarde', rango: '14:00 a 17:00' }
+];
+C.franjaTexto = function (f) { return f.label + ' · ' + f.rango; };
 
 C.GARANTIA_BENEFICIOS = [
   'Lo que no cumpla el estándar Cooltiva de calibre y frescura se repone sin costo',
@@ -115,10 +119,10 @@ C.seedAccount = function () {
       { id: 'e1', nombre: 'Ana', apellido: 'Rojas', rol: 'Administrador', email: 'ana.rojas@restaurante.bo',  wa: '+591 7000 0001' },
       { id: 'e2', nombre: 'Luis', apellido: 'Mamani', rol: 'Encargado de compra', email: 'luis.mamani@restaurante.bo', wa: '+591 7000 0002' }
     ],
-    credito: { estado: 'aprobado', linea: 10000, plazo: 30, usado: 0, docs: C.fullDocs ? C.fullDocs() : {} },
+    credito: { estado: 'aprobado', linea: 20000, plazo: 30, usado: 6610, aprobado: '2026-09-02', docs: C.fullDocs ? C.fullDocs() : {} },
     pedidos: [
       {
-        id: 1043, creado: '2026-11-12T10:24', entregaFecha: '2026-11-17', franja: '08:00–10:00',
+        id: 1043, creado: '2026-11-12T10:24', entregaFecha: '2026-11-17', franja: 'Mañana · 9:00 a 12:00',
         sucursal: 'Av. 6 de Agosto 1234', recepcionista: 'Juan Pérez', pago: 'Crédito Cooltiva', total: 6610,
         items: [
           { name: 'Papa', config: 'Cuarta · Lavada · Con reposición', qty: '50 @', price: 5210 },
@@ -126,12 +130,12 @@ C.seedAccount = function () {
         ]
       },
       {
-        id: 1038, creado: '2026-11-03T16:05', entregaFecha: '2026-11-06', franja: '09:00–11:00',
+        id: 1038, creado: '2026-11-03T16:05', entregaFecha: '2026-11-06', franja: 'Tarde · 14:00 a 17:00',
         sucursal: 'Av. 6 de Agosto 1234', recepcionista: 'María Quispe', pago: 'Contraentrega', total: 3980,
         items: [ { name: 'Papa', config: 'Segunda · Natural · Sin reposición', qty: '40 @', price: 3980 } ]
       },
       {
-        id: 1031, creado: '2026-10-27T11:40', entregaFecha: '2026-10-29', franja: '08:00–10:00',
+        id: 1031, creado: '2026-10-27T11:40', entregaFecha: '2026-10-29', franja: 'Mañana · 9:00 a 12:00',
         sucursal: 'Calle 21 de Calacoto 456', recepcionista: 'Pedro Choque', pago: 'Pago con QR', total: 7570,
         items: [
           { name: 'Papa', config: 'Primera · Lavada · Con reposición', qty: '60 @', price: 6420 },
@@ -161,7 +165,7 @@ C.emptyItem = function () {
 C.emptyCart = function () {
   return {
     selected: [], items: {}, open: null,
-    sucursalId: null, fecha: null, franja: '', franjaDesde: '', franjaHasta: '', recepId: null, instrucciones: '',
+    sucursalId: null, fecha: null, franja: '', recepId: null, instrucciones: '',
     pago: null, firma: { modo: 'dibujar', data: null, archivo: null }, leido: false, firmo: false,
     maxStep: 0
   };

@@ -40,7 +40,7 @@
     if (level === 'sucursal') return;
     c.sucursalId = 's1'; c.maxStep = 2;
     if (level === 'entrega') return;
-    c.fecha = C.deliveryDates()[1]; c.franja = '08:00 – 10:00'; c.franjaDesde = '08:00'; c.franjaHasta = '10:00'; c.recepId = 'r1'; c.maxStep = 3;
+    c.fecha = C.deliveryDates()[1]; c.franja = 'Mañana · 9:00 a 12:00'; c.recepId = 'r1'; c.maxStep = 3;
     if (level === 'pago') { c.pago = pago || null; return; }
     c.pago = pago; c.maxStep = 4;
     if (pago === 'credito') { c.leido = true; c.firmo = true; c.firma = { modo: 'dibujar', data: fakeSignature(), archivo: null }; }
@@ -131,7 +131,8 @@
       ['7b', 'Solicitar crédito (sin crédito)', function () { base(true); sinCredito(); C.go('/cuenta/credito'); }],
       ['7c', 'Solicitud enviada', function () { base(true); C.S.account.credito = { estado: 'solicitado', linea: 0, plazo: 30, usado: 0, solicitado: '2026-11-24T10:15', docs: C.fullDocs() }; C.go('/cuenta/credito'); }],
       ['7d', 'Desde el pago: solicitar crédito', function () { base(true); sinCredito(); cartUpTo('pago', 'qr'); C.go('/compra/pago'); C._after = function () { C.openModal('credito'); }; }],
-      ['7e', 'Firmar lo que cargó el vendedor', function () { base(true); C.S.account.credito = { estado: 'no', linea: 0, plazo: 30, usado: 0, docs: C.partialDocs('Fabiana Paz'), enviadoFirma: { fecha: '2026-11-24T09:40', por: 'Fabiana Paz' } }; C.go('/cuenta/credito'); }]
+      ['7e', 'Firmar lo que cargó el vendedor', function () { base(true); C.S.account.credito = { estado: 'no', linea: 0, plazo: 30, usado: 0, docs: C.partialDocs('Fabiana Paz'), enviadoFirma: { fecha: '2026-11-24T09:40', por: 'Fabiana Paz' } }; C.go('/cuenta/credito'); }],
+      ['7f', 'Crédito vigente: el pedido supera el disponible', function () { base(true); C.S.account.credito.usado = 17000; cartUpTo('pago', 'credito'); C.go('/compra/pago'); }]
     ] },
     { flow: '8 · Panel de vendedores', items: [
       ['8a', 'Login del vendedor', function () { base(false); C.go('/panel/login'); }],
@@ -294,7 +295,7 @@
   };
   A.demoCredito = function (el) {
     const c = C.S.account.credito;
-    if (el.dataset.arg === 'aprobado') { c.estado = 'aprobado'; if (!c.linea) c.linea = 10000; c.plazo = c.plazo || 30; }
+    if (el.dataset.arg === 'aprobado') { c.estado = 'aprobado'; if (!c.linea) c.linea = 20000; c.plazo = c.plazo || 30; c.usado = c.usado || 0; c.aprobado = c.aprobado || '2026-11-10'; }
     else { c.estado = 'no'; if (C.S.cart.pago === 'credito') C.S.cart.pago = null; }
     C.set();
   };

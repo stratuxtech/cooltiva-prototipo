@@ -167,21 +167,64 @@
     return { pin: { x: x, y: y }, dir: g.dir, ciudad: g.ciudad };
   };
 
+  /* ===== Crédito Cooltiva: datos y componentes compartidos ===== */
   C.credito = function () {
-    const c = C.S.account.credito;
-    return { linea: c.linea, plazo: c.plazo, disponible: c.linea - c.usado, estado: c.estado };
+    const c = C.S.account.credito, usado = c.usado || 0;
+    return { linea: c.linea, plazo: c.plazo, usado: usado, disponible: c.linea - usado, estado: c.estado, aprobado: c.aprobado };
+  };
+  C.fmtDate = function (iso) { const d = C.parseDate(iso); return d.getDate() + ' ' + C.MESES[d.getMonth()] + ' ' + d.getFullYear(); };
+  C.meter = function (usado, linea) {
+    const pct = linea ? Math.min(100, Math.max(0, Math.round((usado / linea) * 100))) : 0;
+    return '<div class="meter" role="img" aria-label="Usaste ' + pct + '% de tu crédito"><span style="width:' + pct + '%"></span></div>';
+  };
+  /* Pedidos pagados con crédito, con su vencimiento (entrega + plazo) */
+  C.creditoPedidos = function () {
+    const a = C.S.account, plazo = a.credito.plazo || 30;
+    return a.pedidos.filter(function (o) { return o.pago === 'Crédito Cooltiva'; })
+      .sort(function (x, y) { return y.creado.localeCompare(x.creado); })
+      .map(function (o) {
+        const d = C.parseDate(o.entregaFecha); d.setDate(d.getDate() + plazo);
+        return { id: o.id, entrega: o.entregaFecha, vence: C.isoDate(d), total: o.total };
+      });
   };
 
-  C.creditoAprobado = function (o) {
-    o = o || {};
+  /* Saldo SIEMPRE visible (menú de Mi Cuenta y arriba del contenido en mobile). No es un botón. */
+  C.creditoMini = function (compact) {
     const c = C.credito();
-    return '<div class="credit-ok">' +
-      '<div class="success-icon">' + C.icon('check', 30) + '</div>' +
-      '<h2 class="h2">Tu crédito está aprobado</h2>' +
-      '<div class="stat-row">' +
-      '<div class="stat"><span class="stat-label">Línea aprobada</span><strong class="stat-value">' + C.bs(c.linea) + '</strong></div>' +
-      '<div class="stat"><span class="stat-label">Plazo configurado</span><strong class="stat-value">' + c.plazo + ' días</strong></div>' +
-      '<div class="stat"><span class="stat-label">Disponible</span><strong class="stat-value">' + C.bs(c.disponible) + '</strong></div>' +
-      '</div></div>';
+    if (c.estado === 'aprobado') {
+      return '<section class="cred-mini' + (compact ? ' is-compact' : '') + '" role="status" aria-label="Estado de tu crédito">' +
+        '<p class="eyebrow">Tu crédito</p>' +
+        '<p class="cred-mini-main"><strong class="cred-mini-val">' + C.bs(c.disponible) + '</strong><span class="muted small">disponible de ' + C.bs(c.linea) + '</span></p>' +
+        C.meter(c.usado, c.linea) +
+        '<p class="muted small cred-mini-foot">Usado ' + C.bs(c.usado) + ' · Plazo ' + c.plazo + ' días</p></section>';
+    }
+    if (c.estado === 'solicitado') {
+      return '<section class="cred-mini is-pending' + (compact ? ' is-compact' : '') + '" role="status" aria-label="Estado de tu crédito"><p class="eyebrow">Tu crédito</p><p class="cred-mini-main"><strong>En revisión</strong></p></section>';
+    }
+    return '';
+  };
+
+  /* Crédito vigente: resumen, pedidos con crédito y contrato (Mi Cuenta → Crédito y modal) */
+  C.creditoAprobado = function () {
+    const c = C.credito(), a = C.S.account, fj = a.formaJuridica || {};
+    const pedidos = C.creditoPedidos();
+    const rows = pedidos.length ? '<ul class="cred-orders">' + pedidos.map(function (p) {
+      return '<li><span class="cred-o-id"><strong>Pedido #' + p.id + '</strong><span class="muted small">Entrega ' + C.fmtDay(p.entrega) + '</span></span>' +
+        '<span class="cred-o-due"><span class="muted small">Vence</span><span>' + C.fmtDay(p.vence) + '</span></span><strong class="cred-o-amt">' + C.bs(p.total) + '</strong></li>';
+    }).join('') + '</ul>' : '<p class="muted">Todavía no usaste tu crédito.</p>';
+    return '<div class="cred-info">' +
+      '<div class="cred-head"><div class="success-icon" aria-hidden="true">' + C.icon('check', 22) + '</div><div><h2 class="h2">Tu crédito está aprobado</h2>' +
+      (c.aprobado ? '<p class="muted small">Aprobado el ' + C.fmtDate(c.aprobado) + '</p>' : '') + '</div></div>' +
+      '<div class="stat-row stat-row-4">' +
+      '<div class="stat"><span class="stat-label">Línea total</span><strong class="stat-value">' + C.bs(c.linea) + '</strong></div>' +
+      '<div class="stat"><span class="stat-label">Usado</span><strong class="stat-value">' + C.bs(c.usado) + '</strong></div>' +
+      '<div class="stat is-strong"><span class="stat-label">Disponible</span><strong class="stat-value">' + C.bs(c.disponible) + '</strong></div>' +
+      '<div class="stat"><span class="stat-label">Plazo</span><strong class="stat-value">' + c.plazo + ' días</strong></div></div>' +
+      C.meter(c.usado, c.linea) +
+      '<section class="cred-sec"><h3 class="h3">Pedidos con crédito</h3>' + rows + '</section>' +
+      '<section class="cred-sec"><div class="row-between"><h3 class="h3">Contrato</h3><span class="muted small">Firmado' + (c.aprobado ? ' el ' + C.fmtDate(c.aprobado) : '') + '</span></div>' +
+      '<div class="contract-body contract-body-sm" tabindex="0" aria-label="Contrato de crédito">' +
+      C.contratoPanel({ tipo: fj.tipo, ci: fj.ci, razon: fj.razon, nit: fj.nit, empresa: a.empresa, linea: c.linea, plazo: c.plazo }) + '</div>' +
+      '<div class="mt-12">' + C.btn('Descargar contrato', { icon: 'download', action: 'downloadContract' }) + '</div></section></div>';
   };
 })();

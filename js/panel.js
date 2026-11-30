@@ -208,8 +208,8 @@
     const ident = o.tipo === 'natural' ? 'con CI ' + (o.ci || '—') : (o.razon || o.empresa || '—') + ', con NIT ' + (o.nit || '—');
     const v = function (x) { return '<mark>' + e(x) + '</mark>'; };
     return '<h4 class="contract-h">Contrato de línea de crédito comercial</h4>' +
-      '<p class="contract-p">Entre Cooltiva S.R.L. y ' + v(ident) + ' (“el Cliente”), se acuerda una línea de crédito por ' + v(C.bs(Number(o.linea) || 0)) + ' para la compra de insumos en la plataforma.</p>' +
-      '<p class="contract-p">Cada pedido pagado con crédito vence a los ' + v((o.plazo || 30) + ' días') + ' calendario desde su entrega. Los pagos vencidos generan un interés moratorio del 1,5% mensual.</p>' +
+      '<h4 class="contract-h">1. Objeto</h4><p class="contract-p">Entre Cooltiva S.R.L. y ' + v(ident) + ' (“el Cliente”), se acuerda una línea de crédito por ' + v(C.bs(Number(o.linea) || 0)) + ' para la compra de insumos en la plataforma.</p>' +
+      '<h4 class="contract-h">2. Plazo</h4><p class="contract-p">Cada pedido pagado con crédito vence a los ' + v((o.plazo || 30) + ' días') + ' calendario desde su entrega. Los pagos vencidos generan un interés moratorio del 1,5% mensual.</p>' +
       C.CONTRATO.slice(2).map(function (s) { return '<h4 class="contract-h">' + e(s.t) + '</h4><p class="contract-p">' + e(s.p) + '</p>'; }).join('');
   };
   function docsList(docs) {
@@ -226,7 +226,7 @@
     const note = '<p class="hint mt-8">Puedes cargar sus documentos. La firma electrónica y la autorización las hace el cliente desde su celular o PC.</p>';
     if (c.estado === 'aprobado') {
       return secHead('Crédito') + '<div class="pn-credit"><section class="card card-pad"><div class="row-between"><h3 class="h3">Condiciones</h3>' + badge('Aprobado', 'ok') + '</div>' +
-        '<dl class="pn-kpis"><div><dt>Línea</dt><dd>' + C.bs(c.linea) + '</dd></div><div><dt>Plazo</dt><dd>' + c.plazo + ' días</dd></div><div><dt>Disponible</dt><dd>' + C.bs(c.linea - (c.usado || 0)) + '</dd></div></dl></section>' +
+        '<dl class="pn-kpis"><div><dt>Línea</dt><dd>' + C.bs(c.linea) + '</dd></div><div><dt>Usado</dt><dd>' + C.bs(c.usado || 0) + '</dd></div><div><dt>Disponible</dt><dd>' + C.bs(c.linea - (c.usado || 0)) + '</dd></div><div><dt>Plazo</dt><dd>' + c.plazo + ' días</dd></div></dl></section>' +
         '<section class="card card-pad pn-contract"><div class="row-between"><h3 class="h3">Contrato</h3>' + badge('Firmado por el cliente', 'neutral') + '</div><div class="contract-body contract-body-sm">' +
         C.contratoPanel({ tipo: v.formaJuridica.tipo, ci: v.formaJuridica.ci, razon: v.formaJuridica.razon, nit: v.formaJuridica.nit, empresa: v.empresa, linea: c.linea, plazo: c.plazo }) + '</div>' +
         C.btn('Descargar contrato', { block: true, icon: 'download', action: 'downloadContract' }) + '</section></div>';

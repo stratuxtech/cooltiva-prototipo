@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Arquitectura de información y user flows · Cooltiva</title>
+<meta name="description" content="Especificación de arquitectura de información, user flows y prototipo de Cooltiva B2B.">
+<style>
+:root { --ink: #000; --muted: #5f5f5f; --line: #d9d9d9; --surface: #f5f5f5; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: var(--ink); background: #fff; line-height: 1.55; font-size: 16px; }
+a { color: var(--ink); text-underline-offset: 3px; }
+.top { position: sticky; top: 0; z-index: 10; background: #fff; border-bottom: 1px solid var(--line); }
+.top-in { max-width: 1180px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; gap: 16px; }
+.top img { height: 30px; width: auto; }
+.top-t { font-weight: 700; font-size: 14px; color: var(--muted); }
+.top-r { margin-left: auto; display: flex; gap: 14px; font-size: 14px; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 80px; display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 48px; align-items: start; }
+.toc { position: sticky; top: 76px; max-height: calc(100vh - 100px); overflow: auto; font-size: 14px; }
+.toc p { margin: 0 0 10px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.toc ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.toc a { display: block; padding: 7px 10px; border-radius: 6px; text-decoration: none; line-height: 1.3; }
+.toc a:hover { background: var(--surface); }
+.toc a.on { background: var(--surface); font-weight: 700; }
+.toc-m { display: none; }
+main { min-width: 0; max-width: 820px; }
+h1 { font-size: 30px; line-height: 1.2; margin: 0 0 16px; }
+h2 { font-size: 24px; margin: 44px 0 12px; padding-top: 8px; line-height: 1.25; }
+h3 { font-size: 19px; margin: 30px 0 8px; }
+h4 { font-size: 16px; margin: 22px 0 6px; }
+p { margin: 10px 0; }
+ul, ol { margin: 8px 0; padding-left: 22px; }
+li { margin: 4px 0; }
+li > ul, li > ol { margin: 4px 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
+code { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; font-size: 14px; }
+.tbl { overflow-x: auto; margin: 14px 0; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+th { background: var(--surface); font-weight: 700; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+#registro-de-actualizaciones + p + .tbl, #registro-de-actualizaciones ~ .tbl:first-of-type { border: 2px solid var(--ink); }
+td:first-child { white-space: nowrap; font-weight: 700; }
+.foot { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+@media (max-width: 900px) {
+  .wrap { grid-template-columns: 1fr; gap: 0; padding-top: 16px; }
+  .toc { display: none; }
+  .toc-m { display: block; margin: 0 0 12px; border: 1px solid var(--line); border-radius: 8px; }
+  .toc-m summary { padding: 12px 14px; font-weight: 700; cursor: pointer; min-height: 44px; }
+  .toc-m ol { list-style: none; margin: 0; padding: 0 6px 8px; }
+  .toc-m a { display: block; padding: 11px 10px; text-decoration: none; min-height: 44px; }
+  h1 { font-size: 24px; }
+  h2 { font-size: 21px; }
+  .top-t { display: none; }
+  .tbl table, .tbl thead, .tbl tbody, .tbl tr, .tbl td { display: block; }
+  .tbl thead { position: absolute; left: -9999px; }
+  .tbl tr { border-bottom: 1px solid var(--line); padding: 10px 12px; }
+  .tbl tr:last-child { border-bottom: 0; }
+  .tbl td { border: 0; padding: 4px 0; white-space: normal !important; }
+  .tbl td::before { content: attr(data-label); display: block; font-size: 12px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+}
+@media print { .top, .toc, .toc-m { display: none; } .wrap { display: block; padding: 0; } a { text-decoration: none; } h2 { page-break-after: avoid; } .tbl { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in"><img src="../assets/logo-cooltiva.png" alt="Cooltiva" width="106" height="30"><span class="top-t">Arquitectura de información y user flows</span>
+<span class="top-r"><a href="../">Abrir el prototipo</a><a href="arquitectura_de_informacion_y_user_flows_cooltiva_sprint_1_v5.md" download>Descargar .md</a></span></div></header>
+<div class="wrap">
+<nav class="toc" aria-label="Contenido"><p>Contenido</p><ol><li><a href="#registro-de-actualizaciones">Registro de actualizaciones</a></li><li><a href="#1-formato-de-entrega-prototipo-navegable">1. Formato de entrega: prototipo navegable</a></li><li><a href="#2-vision-general-del-proyecto-big-picture">2. Visión general del proyecto (Big Picture)</a></li><li><a href="#3-mapa-de-flujos">3. Mapa de flujos</a></li><li><a href="#4-cambios-globales-en-la-web">4. Cambios globales en la web</a></li><li><a href="#5-roles-de-usuario">5. Roles de usuario</a></li><li><a href="#6-flujo-crear-cuenta-cliente-autogestion">6. Flujo: Crear cuenta cliente (autogestión)</a></li><li><a href="#7-flujo-iniciar-sesion-cliente">7. Flujo: Iniciar sesión cliente</a></li><li><a href="#8-flujo-panel-de-vendedores">8. Flujo: Panel de vendedores</a></li><li><a href="#9-flujo-proceso-de-compra">9. Flujo: Proceso de compra</a></li><li><a href="#10-flujo-responsables-antes-empleados">10. Flujo: Responsables (antes &quot;Empleados&quot;)</a></li><li><a href="#11-mi-cuenta-y-modal-de-cuenta">11. Mi Cuenta y modal de cuenta</a></li><li><a href="#12-pedidos-realizados">12. Pedidos realizados</a></li><li><a href="#13-resumen-de-logica-de-producto-no-visible-en-wireframes">13. Resumen de lógica de producto (no visible en wireframes)</a></li><li><a href="#14-puntos-pendientes-de-definicion">14. Puntos pendientes de definición</a></li><li><a href="#15-comportamiento-responsive-y-patrones-mobile">15. Comportamiento responsive y patrones mobile</a></li><li><a href="#16-cambios-respecto-a-la-v4">16. Cambios respecto a la v4</a></li></ol></nav>
+<main id="main">
+<details class="toc-m"><summary>Contenido</summary><ol><li><a href="#registro-de-actualizaciones">Registro de actualizaciones</a></li><li><a href="#1-formato-de-entrega-prototipo-navegable">1. Formato de entrega: prototipo navegable</a></li><li><a href="#2-vision-general-del-proyecto-big-picture">2. Visión general del proyecto (Big Picture)</a></li><li><a href="#3-mapa-de-flujos">3. Mapa de flujos</a></li><li><a href="#4-cambios-globales-en-la-web">4. Cambios globales en la web</a></li><li><a href="#5-roles-de-usuario">5. Roles de usuario</a></li><li><a href="#6-flujo-crear-cuenta-cliente-autogestion">6. Flujo: Crear cuenta cliente (autogestión)</a></li><li><a href="#7-flujo-iniciar-sesion-cliente">7. Flujo: Iniciar sesión cliente</a></li><li><a href="#8-flujo-panel-de-vendedores">8. Flujo: Panel de vendedores</a></li><li><a href="#9-flujo-proceso-de-compra">9. Flujo: Proceso de compra</a></li><li><a href="#10-flujo-responsables-antes-empleados">10. Flujo: Responsables (antes &quot;Empleados&quot;)</a></li><li><a href="#11-mi-cuenta-y-modal-de-cuenta">11. Mi Cuenta y modal de cuenta</a></li><li><a href="#12-pedidos-realizados">12. Pedidos realizados</a></li><li><a href="#13-resumen-de-logica-de-producto-no-visible-en-wireframes">13. Resumen de lógica de producto (no visible en wireframes)</a></li><li><a href="#14-puntos-pendientes-de-definicion">14. Puntos pendientes de definición</a></li><li><a href="#15-comportamiento-responsive-y-patrones-mobile">15. Comportamiento responsive y patrones mobile</a></li><li><a href="#16-cambios-respecto-a-la-v4">16. Cambios respecto a la v4</a></li></ol></details>
+<h1 id="especificacion-de-arquitectura-de-informacion-user-flows-y-prototipo-fase-1-parte-1-cooltiva-b2b">Especificación de Arquitectura de Información, User Flows y Prototipo (Fase 1 - Parte 1) — Cooltiva B2B</h1>
+<p><strong>Proyecto:</strong> Reestructuración de Arquitectura de Información y User Flows — Plataforma Cooltiva<br>
+<strong>Etapa:</strong> Fase 1 / Parte 1<br>
+<strong>Versión:</strong> 5.3 · 30 de noviembre de 2026 (reemplaza a la v4; ver <em>Registro de actualizaciones</em> y la sección 16, <em>Cambios respecto a la v4</em>)<br>
+<strong>Documento base de referencia:</strong> <em>"Mapa Mental del Cliente y Flujo de Metadatos de Compra B2B — Cooltiva"</em><br>
+<strong>Prototipo navegable:</strong> <a href="https://cooltiva-prototipo.vercel.app">https://cooltiva-prototipo.vercel.app</a> (una sola URL, responsive; la vista mobile se activa desde la pestaña <strong>DEMO → Vista → Mobile</strong>)</p>
+<p><strong>Propósito del documento:</strong> definir la Arquitectura de Información, los <em>User Flows</em> y la lógica de producto de las dos plataformas de Cooltiva:</p>
+<ul>
+<li><strong>Tienda (comprador):</strong> registro, inicio de sesión, compra, Mi Cuenta (sucursales, recepcionistas, crédito, responsables).
+</li><li><strong>Panel de vendedores (equipo comercial de Cooltiva):</strong> alta y administración de cuentas de clientes, registro de cambios y equipo.
+</li></ul>
+<p>Sirve como instrucción para ingeniería y como referencia de la lógica que los wireframes no muestran por sí solos.</p>
+<hr>
+<h2 id="registro-de-actualizaciones">Registro de actualizaciones</h2>
+<p>Cada cambio nuevo se agrega aquí con su fecha, de lo más reciente a lo más antiguo. La columna <em>Secciones</em> indica dónde leer el detalle.</p>
+<div class="tbl"><table><thead><tr><th>Fecha</th><th>Versión</th><th>Qué cambió</th><th>Secciones</th></tr></thead><tbody><tr><td data-label="Fecha">30 nov 2026</td><td data-label="Versión">5.3</td><td data-label="Qué cambió"><strong>Crédito en cada pedido:</strong> los pedidos pagados con crédito muestran disponible antes, este pedido y disponible después, con vencimiento. <strong>Estado del crédito en mobile:</strong> la barra fija "Tu pedido" muestra siempre el crédito disponible y se invierte si el pedido lo supera. <strong>Navbar:</strong> dentro de Mi Cuenta ya no hay botón "Mi cuenta" (solo el nombre de la empresa). <strong>DEMO:</strong> permite configurar estado, línea, usado y plazo del crédito. El detalle por pedido sale de la pantalla Crédito.</td><td data-label="Secciones">1, 4.1, 9.2, 9.6, 11.4, 12</td></tr><tr><td data-label="Fecha">30 nov 2026</td><td data-label="Versión">5.2</td><td data-label="Qué cambió"><strong>Saldo del crédito siempre visible</strong> (información fija, sin clic) en el menú de Mi Cuenta y en el panel "Tu pedido" del wizard, con alerta si el pedido supera el disponible. <strong>Entrega:</strong> el cliente solo elige <strong>Mañana (9:00 a 12:00)</strong> o <strong>Tarde (14:00 a 17:00)</strong>, en lugar de Desde/Hasta. <strong>Crédito vigente:</strong> resumen (línea, usado, disponible, plazo), contrato con fecha de firma y descarga.</td><td data-label="Secciones">4.2, 9.1, 9.2, 9.5, 9.6, 11.4</td></tr><tr><td data-label="Fecha">24 nov 2026</td><td data-label="Versión">5.1</td><td data-label="Qué cambió"><strong>Crédito asistido:</strong> el vendedor prepara los documentos (puede guardar a medias y enviar incompleta) y envía la solicitud al cliente por correo y WhatsApp; la firma, la autorización y el envío final son siempre del cliente desde su dispositivo. Nuevas fases: En preparación y Pendiente de firma. Sin avisos dentro de la tienda.</td><td data-label="Secciones">8.3, 8.6, 8.7, 8.8, 11.5</td></tr><tr><td data-label="Fecha">24 nov 2026</td><td data-label="Versión">5.0</td><td data-label="Qué cambió"><strong>Panel de vendedores sin aprobaciones:</strong> los cambios se aplican al instante, quedan en el Registro de cambios con su valor anterior, avisan al equipo y otro vendedor puede revertirlos. Todo se agrega y edita en modales. "Agregar empleado" pasa a <strong>"Agregar responsable"</strong> (solo eliminar). El cliente solicita su crédito desde Mi Cuenta o el modal de cuenta. Nueva cuenta en 5 pasos. Se retira "Ver tienda del cliente".</td><td data-label="Secciones">2.2, 2.4, 8, 10, 11, 13</td></tr><tr><td data-label="Fecha">18 nov 2026</td><td data-label="Versión">Prototipo</td><td data-label="Qué cambió"><strong>Prototipo navegable</strong> de la tienda (45 pantallas de la v4) y primera versión del <strong>panel de vendedores</strong>, en una sola URL responsive con vista mobile y pestaña DEMO. Ajustes de la tienda: ocupa todo el ancho, nueva tarjeta de producto, franja horaria por hora, modal de recepcionista sin toggle, mapa corregido. Panel simplificado: Empresas solo con sus usuarios, nueva cuenta sin paso de usuarios y aviso por WhatsApp al cliente.</td><td data-label="Secciones">1, 4, 8, 9, 15</td></tr></tbody></table></div>
+<hr>
+<h2 id="1-formato-de-entrega-prototipo-navegable">1. Formato de entrega: prototipo navegable</h2>
+<p>Desde la v5 la referencia ya no son pantallas planas sino un <strong>prototipo navegable en HTML/CSS/JS, sin backend</strong>:</p>
+<ul>
+<li><strong>Fidelidad:</strong> wireframes de mediana fidelidad, en blanco y negro con Arial. El único color es el logo real de Cooltiva.
+</li><li><strong>Navbar:</strong> replica la estructura de staging.cooltiva.market (Inicio · Tienda · Nosotros · Contacto), sin buscador ni carrito.
+</li><li><strong>Pestaña DEMO:</strong> pestaña fija a la derecha para cambiar la vista (escritorio o mobile), saltar a cualquier pantalla, cambiar de perfil y reiniciar los datos. También permite <strong>configurar el crédito de la cuenta</strong>: estado (Aprobado, En revisión, Sin crédito) y, si está aprobado, <strong>línea total, usado y plazo</strong>, con el disponible calculado.
+</li><li><strong>Mapa de flujos:</strong> <code>#/mapa</code> lista todas las pantallas por flujo (1a…8r).
+</li><li><strong>Restricciones que se mantienen:</strong>
+<ul>
+<li>No se agregan ni se quitan inputs fuera de lo que define este documento.
+</li><li>Se usan datos de ejemplo realistas.
+</li><li>Se evita la "listitis": se priorizan tarjetas, chips y opciones grandes.
+</li></ul>
+</li></ul>
+<hr>
+<h2 id="2-vision-general-del-proyecto-big-picture">2. Visión general del proyecto (<em>Big Picture</em>)</h2>
+<p>Se reestructura la experiencia del <strong>registro</strong>, el <strong>inicio de sesión</strong>, la <strong>compra</strong>, la <strong>gestión de la cuenta</strong> y la <strong>operación del equipo comercial</strong>, para que el cliente compre en segundos y el vendedor trabaje sin fricción.</p>
+<h3 id="2-1-registro-de-clientes-autogestion-y-vendedores">2.1. Registro de clientes: autogestión y vendedores</h3>
+<ol>
+<li><strong>Autogestión:</strong> el cliente crea su cuenta solo, con un <em>wizard</em> (sección 6).
+</li><li><strong>Vendedores (Fabiana Paz, Jorge Llorenti):</strong> crean la cuenta completa del cliente desde el <strong>Panel de vendedores</strong> (sección 8). El cliente recibe su acceso por correo y WhatsApp y entra a comprar con todo configurado.
+</li></ol>
+<h3 id="2-2-modificacion-de-informacion">2.2. Modificación de información</h3>
+<ul>
+<li><strong>El cliente</strong> edita su información desde <strong>Mi Cuenta</strong> o, durante la compra, desde el <strong>modal de cuenta</strong> (sección 11).
+</li><li><strong>El vendedor</strong> puede editar <strong>todos los aspectos</strong> de la cuenta de un cliente desde el panel, con una salvedad en <strong>el crédito</strong>: el vendedor prepara los documentos, pero la firma electrónica y el envío final son siempre del cliente, desde su dispositivo (sección 8.6).
+</li></ul>
+<h3 id="2-3-principio-0-clicks-first">2.3. Principio "0 clicks first"</h3>
+<p>Se eliminan las pantallas que no aportan una decisión. Ejemplo: al terminar el onboarding no hay pantalla de confirmación; el usuario entra directo a la Tienda.</p>
+<h3 id="2-4-principio-confianza-con-trazabilidad-panel-de-vendedores">2.4. Principio "confianza con trazabilidad" (Panel de vendedores)</h3>
+<ul>
+<li>El vendedor guarda y <strong>el cambio se aplica al instante</strong>: se da por bueno hasta que alguien diga lo contrario.
+</li><li>Cada cambio queda en el <strong>Registro de cambios</strong> con el valor anterior, y se <strong>avisa al resto del equipo</strong>.
+</li><li>Cualquier otro vendedor puede <strong>revertirlo</strong>.
+</li><li>No hay aprobaciones previas, para no frenar el trabajo ágil del vendedor.
+</li></ul>
+<hr>
+<h2 id="3-mapa-de-flujos">3. Mapa de flujos</h2>
+<div class="tbl"><table><thead><tr><th>#</th><th>Flujo</th><th>Plataforma</th><th>Estado</th></tr></thead><tbody><tr><td data-label="#">1</td><td data-label="Flujo">Crear cuenta cliente</td><td data-label="Plataforma">Tienda</td><td data-label="Estado">Diseñado</td></tr><tr><td data-label="#">2</td><td data-label="Flujo">Iniciar sesión cliente</td><td data-label="Plataforma">Tienda</td><td data-label="Estado">Diseñado</td></tr><tr><td data-label="#">3</td><td data-label="Flujo">Proceso de compra (Pago con QR, Contraentrega y Crédito Cooltiva)</td><td data-label="Plataforma">Tienda</td><td data-label="Estado">Diseñado</td></tr><tr><td data-label="#">4</td><td data-label="Flujo">Responsables (antes "Empleados")</td><td data-label="Plataforma">Tienda · Mi Cuenta</td><td data-label="Estado">Diseñado</td></tr><tr><td data-label="#">5</td><td data-label="Flujo">Sucursales</td><td data-label="Plataforma">Tienda · Mi Cuenta</td><td data-label="Estado">Diseñado</td></tr><tr><td data-label="#">6</td><td data-label="Flujo">Recepcionistas</td><td data-label="Plataforma">Tienda · Mi Cuenta</td><td data-label="Estado">Diseñado</td></tr><tr><td data-label="#">7</td><td data-label="Flujo">Crédito (aprobado, solicitar, solicitud en revisión)</td><td data-label="Plataforma">Tienda · Mi Cuenta</td><td data-label="Estado">Diseñado</td></tr><tr><td data-label="#">8</td><td data-label="Flujo">Panel de vendedores</td><td data-label="Plataforma">Panel</td><td data-label="Estado">Diseñado</td></tr></tbody></table></div>
+<p>El proceso de compra es un solo recorrido que <strong>se bifurca en el paso Pago</strong>. <em>Tienda</em>, <em>Producto</em>, <em>Sucursal</em> y <em>Entrega</em> son comunes.</p>
+<hr>
+<h2 id="4-cambios-globales-en-la-web">4. Cambios globales en la web</h2>
+<h3 id="4-1-inicio-y-navbar">4.1. Inicio y Navbar</h3>
+<ul>
+<li>El Inicio de la web lleva directamente a la <strong>Tienda</strong>.
+</li><li>La página de inicio original se mantiene como enlace <strong>Inicio</strong> en el Navbar.
+</li><li><strong>Sin sesión:</strong> "Iniciar sesión" y "Registrarse". <strong>Con sesión:</strong> el botón "Mi cuenta", que lleva a la Tienda.
+</li><li><strong>Dentro de Mi Cuenta no hay botón "Mi cuenta"</strong> (no haría nada y parecería que abre algo). En su lugar, la barra muestra solo el nombre de la empresa con sesión, como texto. El botón reaparece fuera de Mi Cuenta (Inicio, Nosotros, Contacto). En el menú hamburguesa tampoco se muestra dentro de Mi Cuenta.
+</li><li>En mobile, menú hamburguesa con un panel lateral.
+</li><li>El pie de página incluye el enlace <strong>Panel de vendedores</strong>, de uso interno.
+</li></ul>
+<h3 id="4-2-mi-cuenta">4.2. Mi Cuenta</h3>
+<p>Reemplaza a la barra lateral de categorías. Tiene estos únicos tabs:</p>
+<ol>
+<li><strong>Tienda</strong>
+</li><li><strong>Pedidos</strong>
+</li><li><strong>Sucursales</strong>
+</li><li><strong>Recepcionistas</strong>
+</li><li><strong>Crédito</strong>
+</li><li><strong>Agregar responsable</strong> (antes "Agregar empleado")
+</li><li><strong>Configuración</strong>
+</li><li><em>(Más abajo)</em> <strong>Cerrar sesión</strong>
+</li><li><strong>Saldo del crédito siempre visible:</strong> con crédito vigente, debajo de los tabs aparece una tarjeta informativa (no es un botón) con <strong>Disponible Bs X de Bs Y</strong>, una barra de uso y "Usado · Plazo". Se ve en todas las pantallas de Mi Cuenta, y en mobile arriba del contenido. No se repite en el tab Crédito, donde va el detalle completo (11.4). Si la solicitud está en revisión, la tarjeta dice "En revisión"; sin crédito no aparece.
+</li></ol>
+<h3 id="4-3-wizards">4.3. Wizards</h3>
+<ul>
+<li>Al abrir un <em>wizard</em> desaparecen el Navbar y el Footer.
+</li><li>Los tabs muestran solo el nombre, sin número. El activo va resaltado, los anteriores en negro y los siguientes en gris.
+</li><li>La barra Atrás / Siguiente queda <strong>fija abajo</strong>.
+</li><li>Cada paso lleva un título que formula la decisión.
+</li></ul>
+<hr>
+<h2 id="5-roles-de-usuario">5. Roles de usuario</h2>
+<ul>
+<li><strong>Roles del cliente:</strong> Dueño, Administrador, Encargado de compra, Recepcionista. <strong>Son solo informativos</strong>: no hay permisos por rol.
+</li><li><strong>Única excepción:</strong> si quien crea la cuenta elige <strong>Recepcionista</strong>, la tarjeta "Yo soy el recepcionista" se marca sola. En el Panel, el contacto con ese rol se propone como recepcionista de su primera sucursal.
+</li><li><strong>Roles internos de Cooltiva (panel):</strong>
+<ul>
+<li>Vendedor: Fabiana Paz y Jorge Llorenti.
+</li><li>Supervisor comercial: rol por definir.
+</li><li>Todos tienen las mismas capacidades en el panel.
+</li></ul>
+</li></ul>
+<hr>
+<h2 id="6-flujo-crear-cuenta-cliente-autogestion">6. Flujo: Crear cuenta cliente (autogestión)</h2>
+<p><strong>Secuencia:</strong> Registro → Forma jurídica → Sucursales → Recepcionista → Crédito Cooltiva → Tienda.</p>
+<p>Sin cambios funcionales respecto a la v4:</p>
+<ul>
+<li><strong>Registro:</strong> Google, rol, nombre, apellido, contraseña y términos. La barra del wizard todavía no aparece.
+</li><li><strong>Forma jurídica:</strong>
+<ul>
+<li>Persona natural: CI.
+</li><li>Empresa unipersonal y Sociedad: razón social, NIT y matrícula de comercio.
+</li></ul>
+</li><li><strong>Sucursales:</strong> mapa, Dirección y Ciudad (texto). Tocar el mapa precarga la dirección.
+</li><li><strong>Recepcionista:</strong> tarjeta "Yo soy el recepcionista". Si está desmarcada, se piden sucursal, nombre y teléfono.
+</li><li><strong>Crédito Cooltiva (opcional):</strong> tarjetas explicativas y la casilla "Quiero solicitar". Si se marca, se suben los 6 documentos (ver 11.5).
+</li><li><strong>Fin:</strong> sin pantalla de confirmación, entra directo a la Tienda.
+</li></ul>
+<hr>
+<h2 id="7-flujo-iniciar-sesion-cliente">7. Flujo: Iniciar sesión cliente</h2>
+<p>Toggle Registrar / Iniciar sesión, correo, contraseña y botón <strong>Iniciar sesión</strong>. Al ingresar llega a la <strong>Tienda</strong>.</p>
+<hr>
+<h2 id="8-flujo-panel-de-vendedores">8. Flujo: Panel de vendedores</h2>
+<p><strong>Ruta:</strong> <code>#/panel</code>. Es un panel <strong>administrativo</strong>: admite más densidad que la Tienda, pero prioriza la <strong>velocidad</strong> del vendedor.</p>
+<h3 id="8-1-acceso-y-estructura">8.1. Acceso y estructura</h3>
+<ul>
+<li><strong>Login:</strong> correo de Cooltiva y contraseña.
+</li><li><strong>Navegación:</strong>
+<ul>
+<li>Escritorio: barra lateral.
+</li><li>Mobile: barra inferior con <strong>Empresas · Nueva cuenta · Registro de cambios · Equipo</strong>.
+</li></ul>
+</li><li><strong>Barra superior:</strong> logo, "Panel de vendedores", la <strong>campana de novedades</strong> (cantidad de cambios nuevos de otros vendedores) y el perfil.
+</li><li>Se quitó "Ver tienda del cliente": el panel es independiente de la tienda.
+</li></ul>
+<h3 id="8-2-empresas">8.2. Empresas</h3>
+<ul>
+<li>Lista <strong>mínima</strong>: cada tarjeta muestra <strong>el nombre de la empresa</strong> y debajo <strong>sus usuarios</strong> (nombre, rol, correo, WhatsApp; el principal marcado como "Principal").
+</li><li>La marca <strong>"Cambios nuevos"</strong> aparece si otro vendedor editó la cuenta y aún no lo viste.
+</li><li>Buscador por empresa o usuario.
+</li><li>Tocar la empresa abre su <strong>ficha</strong>. Tocar un usuario abre la ficha con el <strong>modal de edición de ese usuario</strong>.
+</li><li>Botón <strong>+ Nueva cuenta</strong>. Si hay un alta a medio crear, aparece "Continuar".
+</li></ul>
+<h3 id="8-3-ficha-de-empresa-todo-editable">8.3. Ficha de empresa (todo editable)</h3>
+<ul>
+<li><strong>Encabezado:</strong> nombre de la empresa y el botón <strong>Hacer pedido</strong>.
+</li><li><strong>Tabs:</strong>
+</li></ul>
+<div class="tbl"><table><thead><tr><th>Tab</th><th>Qué muestra</th><th>Acciones del vendedor</th></tr></thead><tbody><tr><td data-label="Tab">Usuarios</td><td data-label="Qué muestra">Usuarios de la empresa (rol, correo, WhatsApp)</td><td data-label="Acciones del vendedor"><strong>+ Agregar usuario</strong>; <strong>Editar</strong> (incluido el contacto principal); <strong>Eliminar</strong> (no el principal)</td></tr><tr><td data-label="Tab">Datos legales</td><td data-label="Qué muestra">Nombre comercial, forma jurídica, CI o razón social / NIT / matrícula</td><td data-label="Acciones del vendedor"><strong>Editar</strong></td></tr><tr><td data-label="Tab">Sucursales</td><td data-label="Qué muestra">Tarjetas con mapa, dirección y ciudad</td><td data-label="Acciones del vendedor"><strong>+ Agregar sucursal</strong>; <strong>Editar</strong>; <strong>Eliminar</strong> (con sus recepcionistas)</td></tr><tr><td data-label="Tab">Recepcionistas</td><td data-label="Qué muestra">Agrupados por sucursal</td><td data-label="Acciones del vendedor"><strong>+ Agregar recepcionista</strong> (general o "+ Agregar aquí" por sucursal); <strong>Editar</strong>; <strong>Eliminar</strong></td></tr><tr><td data-label="Tab">Crédito</td><td data-label="Qué muestra">Estado de la solicitud y documentos cargados</td><td data-label="Acciones del vendedor"><strong>Cargar documentos</strong>; <strong>Enviar al cliente para firmar</strong>; <strong>Reenviar aviso</strong>; o <strong>Pedir que lo haga él</strong> (8.6)</td></tr><tr><td data-label="Tab">Pedidos</td><td data-label="Qué muestra">Pedidos de la empresa (los hechos por un vendedor llevan la marca "Vendedor")</td><td data-label="Acciones del vendedor"><strong>Hacer pedido para el cliente</strong> (8.8)</td></tr><tr><td data-label="Tab">Historial</td><td data-label="Qué muestra">Movimientos del registro de esa empresa</td><td data-label="Acciones del vendedor"><strong>Revertir</strong> (8.5)</td></tr></tbody></table></div>
+<h3 id="8-4-agregar-y-editar-siempre-en-modal">8.4. Agregar y editar: siempre en modal</h3>
+<ul>
+<li>Todo alta o edición se hace en un <strong>modal</strong>: usuario, datos legales, sucursal (con mapa), recepcionista, vendedor y la invitación de crédito.
+<ul>
+<li>En escritorio es una ventana centrada. En mobile, una <strong>hoja inferior</strong> con Cancelar / Guardar fijos.
+</li><li>Al editar, el modal ofrece <strong>Eliminar</strong> a la izquierda del pie.
+</li></ul>
+</li><li><strong>Eliminar</strong> siempre pide confirmación. Eliminar una sucursal también elimina sus recepcionistas, y el aviso lo indica.
+</li><li><strong>Guardar aplica el cambio al instante.</strong> Aparece el aviso "Guardado · avisamos a Jorge y Supervisor".
+</li></ul>
+<h3 id="8-5-registro-de-cambios-reemplaza-a-las-aprobaciones">8.5. Registro de cambios (reemplaza a las aprobaciones)</h3>
+<ul>
+<li><strong>Lógica:</strong> el vendedor que cambia algo no espera aprobación. El cambio se aplica, queda registrado y <strong>se notifica al resto del equipo</strong>.
+</li><li><strong>Novedades:</strong>
+<ul>
+<li>La campana y el tab "Registro de cambios" muestran cuántos cambios de otros vendedores no viste.
+</li><li>Al abrir el registro quedan vistos, y las tarjetas nuevas se marcan <strong>"Nuevo"</strong>.
+</li></ul>
+</li><li><strong>Cada movimiento muestra:</strong>
+<ul>
+<li>Quién lo hizo, en qué empresa y cuándo.
+</li><li>Qué cambió, en lista simple: "Dirección ~~antes~~ → <strong>después</strong>"; para un alta, los datos agregados; para una baja, "Se quitó de la cuenta".
+</li></ul>
+</li><li><strong>Revertir:</strong>
+<ul>
+<li>Cualquier vendedor puede revertir un cambio o el alta de una cuenta (si es suyo, el botón dice "Deshacer").
+</li><li>Pide confirmación y devuelve los datos exactamente a como estaban, incluso una sucursal eliminada con sus recepcionistas.
+</li><li>La reversión también queda registrada y se avisa al autor.
+</li><li>Revertir un alta saca la cuenta de Empresas.
+</li><li><strong>No se revierten</strong> las acciones del cliente (autoregistro, solicitud de crédito).
+</li></ul>
+</li><li><strong>Filtros:</strong> por empresa y por persona.
+</li></ul>
+<h3 id="8-6-credito-el-vendedor-prepara-el-cliente-firma">8.6. Crédito: el vendedor prepara, el cliente firma</h3>
+<ul>
+<li><strong>Regla:</strong> el vendedor puede <strong>ayudar a armar la solicitud</strong> (subir los documentos), pero la <strong>firma electrónica y la autorización las hace siempre el cliente desde su celular o PC</strong>, porque el registro de la firma digital tiene que salir de su dispositivo. El vendedor <strong>no firma, no autoriza ni envía la solicitud por el cliente</strong>, y no crea ni edita el contrato.
+</li><li><strong>Fases de la solicitud</strong> (la ve el vendedor en la pestaña Crédito de la ficha):
+</li></ul>
+<div class="tbl"><table><thead><tr><th>Fase</th><th>Qué pasa</th><th>Acciones del vendedor</th></tr></thead><tbody><tr><td data-label="Fase"><strong>Sin crédito</strong></td><td data-label="Qué pasa">El cliente no ha iniciado nada</td><td data-label="Acciones del vendedor"><strong>Cargar sus documentos</strong>, o <strong>Pedir que lo haga él</strong> (correo y WhatsApp)</td></tr><tr><td data-label="Fase"><strong>En preparación</strong></td><td data-label="Qué pasa">El vendedor ya cargó documentos (ej. "4 de 6")</td><td data-label="Acciones del vendedor"><strong>Editar documentos</strong>; <strong>Enviar al cliente para firmar</strong></td></tr><tr><td data-label="Fase"><strong>Pendiente de firma</strong></td><td data-label="Qué pasa">Se envió al cliente; falta que firme y envíe</td><td data-label="Acciones del vendedor"><strong>Editar documentos</strong>; <strong>Reenviar aviso</strong></td></tr><tr><td data-label="Fase"><strong>Solicitado · en revisión</strong></td><td data-label="Qué pasa">El cliente firmó y envió</td><td data-label="Acciones del vendedor">Solo lectura: quién cargó cada documento y la fecha de la firma</td></tr><tr><td data-label="Fase"><strong>Aprobado</strong></td><td data-label="Qué pasa">Crédito vigente</td><td data-label="Acciones del vendedor">Solo lectura: condiciones y contrato firmado</td></tr></tbody></table></div>
+<ul>
+<li><strong>Cargar documentos (modal):</strong> las 6 ranuras (NIT, SEPREC, Formularios 200/400, Poder, Carnet anverso y reverso). Se puede <strong>guardar a medias</strong> y continuar otro día: lo que falte lo puede subir el cliente. Cada archivo queda marcado como <strong>"cargado por [vendedor]"</strong>. Es un cambio como cualquier otro: se aplica al instante, queda en el Registro con el antes y después, avisa al equipo y otro vendedor puede <strong>revertirlo</strong>, mientras el cliente no haya firmado.
+</li><li><strong>Enviar al cliente para firmar (modal):</strong> muestra destinatario (nombre, correo, WhatsApp) y, si faltan, qué documentos faltan ("El cliente los sube antes de firmar"). <strong>Se puede enviar incompleta.</strong> Al enviar, el cliente recibe <strong>un correo y un WhatsApp</strong> con el enlace. Queda en el Registro ("Envió el crédito para firmar").
+</li><li><strong>Sin notificaciones dentro de la tienda:</strong> el aviso al cliente es <strong>solo por correo y WhatsApp</strong>. La tienda no muestra banners ni avisos de "crédito listo para firmar", para no sumar carga cognitiva.
+</li><li><strong>Lo que ve el cliente al entrar:</strong> Mi Cuenta → Crédito (o la opción Crédito del pago) muestra la misma solicitud, con los documentos ya cargados y la marca "Cargado por [vendedor]". Puede reemplazar cualquiera, subir los que falten, <strong>firmar</strong>, marcar la <strong>autorización</strong> y <strong>Enviar solicitud</strong> (11.5).
+</li><li><strong>Aprobado y en revisión:</strong> el vendedor solo lee; el contrato lo firma el cliente.
+</li></ul>
+<h3 id="8-7-nueva-cuenta-wizard-de-5-pasos">8.7. Nueva cuenta (wizard de 5 pasos)</h3>
+<p><strong>Secuencia:</strong> Contacto → Forma jurídica → Sucursales y recepcionistas → Crédito → Revisar y crear.</p>
+<ol>
+<li><strong>Contacto:</strong> nombre comercial de la empresa, nombre, apellido, rol (tarjetas), correo y WhatsApp. <strong>Un solo contacto</strong>: los demás usuarios se agregan después, desde la ficha.
+</li><li><strong>Forma jurídica:</strong> igual que en la autogestión.
+</li><li><strong>Sucursales y recepcionistas:</strong> en un solo paso, porque los recepcionistas están atados a la sucursal.
+<ul>
+<li>Cada sucursal es una tarjeta con su mapa, dirección y ciudad (Editar · Quitar) y, debajo, sus recepcionistas (Editar · Quitar).
+</li><li>Cada tarjeta tiene <strong>"+ Agregar recepcionista"</strong>, y al final siempre está <strong>"+ Agregar sucursal / otra sucursal"</strong>. Todo en modales.
+</li><li>Al guardar una sucursal nueva se abre directamente <strong>"Nuevo recepcionista"</strong> para ella. Si el contacto es Recepcionista, se asigna solo.
+</li><li>Si a una sucursal le falta recepcionista, la tarjeta se marca y ofrece "El contacto principal recibe aquí".
+</li><li><strong>Siguiente</strong> exige al menos una sucursal, y cada sucursal con al menos un recepcionista.
+</li></ul>
+</li><li><strong>Crédito (opcional):</strong> "Sin crédito por ahora" (por defecto) o "Pedirle que solicite crédito" (le llega el enlace por correo y WhatsApp). Si quiere ayudarle con los documentos, lo hace después de crear la cuenta, desde su ficha → Crédito (8.6).
+</li><li><strong>Revisar y crear:</strong>
+<ul>
+<li>Resumen por sección, con "Editar" en cada una.
+</li><li>Casilla "Enviar el acceso al cliente por correo y WhatsApp", marcada por defecto.
+</li><li><strong>Crear cuenta:</strong> la cuenta <strong>queda activa al instante</strong>, se registra y se avisa al equipo.
+</li><li>Al crearla, el vendedor llega a la ficha con el aviso "Cuenta creada. Enviamos el acceso a…".
+</li></ul>
+</li><li><strong>Guardar y salir:</strong> el alta queda guardada y se continúa luego desde Empresas.
+</li></ol>
+<h3 id="8-8-hacer-pedido-para-el-cliente-modo-vendedor">8.8. Hacer pedido para el cliente (modo vendedor)</h3>
+<ul>
+<li>Abre la <strong>tienda real</strong> con la cuenta del cliente y un <strong>banner negro</strong>: "Modo vendedor · compras para [empresa]", con el botón <strong>Volver al panel</strong>.
+</li><li>En este modo solo se accede a <strong>Tienda, Pedidos y el wizard de compra</strong>. Los datos de la cuenta se editan desde el panel.
+</li><li><strong>El vendedor no puede firmar ni solicitar el crédito desde la tienda del cliente</strong>: la firma es del cliente, desde su dispositivo. La preparación de la solicitud se hace en el panel (8.6).
+</li><li>El pedido queda a nombre del vendedor (marca "Vendedor") y en el registro.
+</li></ul>
+<h3 id="8-9-equipo">8.9. Equipo</h3>
+<ul>
+<li>Lista de personas de Cooltiva con acceso: nombre, cargo, correo y WhatsApp.
+</li><li><strong>+ Agregar vendedor</strong> y <strong>Editar</strong>, en modal. El cambio se aplica y queda en el registro.
+</li></ul>
+<hr>
+<h2 id="9-flujo-proceso-de-compra">9. Flujo: Proceso de compra</h2>
+<p><strong>Secuencia común:</strong> Tienda → Producto → Sucursal → Entrega → Pago → Confirmar → Pedido realizado → Pedidos realizados.</p>
+<ul>
+<li><strong>Lógica:</strong> todo viene precargado. Si hay una sola sucursal, o un solo recepcionista en la sucursal elegida, quedan elegidos.
+</li></ul>
+<h3 id="9-1-tienda">9.1. Tienda</h3>
+<ul>
+<li>Solo <strong>Papa</strong> y <strong>Café</strong>, como tarjetas con foto, nombre y casilla; se pueden elegir uno o ambos.
+</li><li>Junto a <strong>Comprar</strong> se indica cuántos productos van seleccionados.
+</li><li>La tienda ocupa todo el ancho del contenido. En mobile, la barra Comprar queda fija abajo.
+</li><li><strong>Saldo del crédito visible</strong> en el menú de Mi Cuenta (ver 4.2), para que el cliente sepa cuánto puede comprar antes de elegir sus productos.
+</li></ul>
+<h3 id="9-2-reglas-del-wizard-de-compra">9.2. Reglas del wizard de compra</h3>
+<ul>
+<li><strong>Tabs:</strong> Producto, Sucursal, Entrega, Pago, Confirmar.
+</li><li><strong>"Tu pedido":</strong>
+<ul>
+<li>Escritorio: panel lateral fijo con el <strong>estado de tu crédito</strong> arriba, los productos, Sucursal / Entrega / Pago ("Por elegir" hasta completarse) y el Total.
+</li><li>Mobile: barra fija sobre los botones, <strong>siempre con el estado del crédito</strong>, que abre una hoja inferior con el mismo contenido:
+<ul>
+<li>Primera línea: "Tu pedido · N productos" y el total.
+</li><li>Segunda línea (con crédito vigente): "Crédito disponible Bs X · te quedarían Bs Y" y una barra de uso. Se actualiza en vivo al cambiar cantidades, en los 4 pasos.
+</li><li><strong>Si el pedido supera el crédito</strong>, toda la barra se invierte (fondo negro, texto blanco) con "Supera tu crédito por Bs Z", para que el cliente lo vea antes de llegar a Pago.
+</li><li>En solicitud en revisión dice "Crédito: solicitud en revisión"; sin crédito no aparece.
+</li></ul>
+</li><li><strong>Bloque "Tu crédito"</strong> (siempre visible, sin clic; solo con crédito vigente): Línea total, <strong>Disponible</strong> y una barra de uso. Si Pago = Crédito, suma <strong>Después de este pedido</strong>.
+</li><li><strong>Si el total supera el disponible</strong>, el bloque se marca con una alerta: "El total supera tu crédito disponible en Bs X". Con Pago = Crédito, además se pide elegir otro método o reducir el pedido y no se puede continuar. Con otro método de pago solo informa.
+</li><li>En solicitud en revisión muestra "Solicitud en revisión"; sin crédito no aparece.
+</li><li>No aparece en Confirmar.
+</li></ul>
+</li><li><strong>Edición de datos de la cuenta durante la compra:</strong> se hace en el modal de cuenta (11.2).
+</li></ul>
+<h3 id="9-3-tab-1-producto">9.3. Tab 1: Producto</h3>
+<ul>
+<li>Un <strong>acordeón</strong> por producto. Cada tarjeta abierta muestra en la cabecera la foto, la categoría, "Producto 1 de 2", el nombre, el precio por kg y el progreso ("2 de 4 elegidos" o "Listo").
+</li><li><strong>Cada decisión es un bloque</strong> con título, una explicación corta y una marca de completado:
+<ol>
+<li><strong>Tamaño comercial</strong> (Papines, Cuarta, Tercera, Segunda, Primera, Chapara, Super), con la referencia del tamaño elegido: diámetro, peso, unidades por kg y comparación.
+</li><li><strong>Cantidad:</strong> número + <strong>@ / kg</strong> (1 @ = 11,5 kg; muestra la equivalencia).
+</li><li><strong>Servicio de planta:</strong> Natural / Lavada, con su recargo y su explicación.
+</li><li><strong>Garantía de reposición:</strong> Con / Sin, con su recargo. Con reposición muestra sus beneficios.
+</li></ol>
+</li><li><strong>Pie:</strong> desglose del precio por kg (base + lavada + reposición = precio × kg), el <strong>subtotal</strong> y "Falta elegir…".
+</li><li><strong>Siguiente</strong> valida el producto abierto y pasa al siguiente sin configurar.
+</li></ul>
+<h3 id="9-4-tab-2-sucursal">9.4. Tab 2: Sucursal</h3>
+<ul>
+<li>Tarjetas con mapa, dirección y ciudad, cada una con <strong>Editar</strong>, que abre el modal de cuenta.
+</li><li><strong>+ Crear sucursal</strong>: abre el modal vacío, y la sucursal nueva queda elegida.
+</li></ul>
+<h3 id="9-5-tab-3-entrega">9.5. Tab 3: Entrega</h3>
+<ol>
+<li><strong>Día de entrega:</strong> carrusel de fechas hábiles.
+</li><li><strong>Franja de entrega:</strong> el cliente solo elige entre dos opciones: <strong>Mañana (9:00 a 12:00)</strong> o <strong>Tarde (14:00 a 17:00)</strong>. Es obligatoria. Los pedidos muestran "Mañana · 9:00 a 12:00" o "Tarde · 14:00 a 17:00".
+</li><li><strong>Recepción:</strong> recepcionistas <strong>de la sucursal elegida</strong> (con su sucursal, para reiterarla) y <strong>Editar</strong>. <strong>+ Agregar recepcionista</strong> abre el modal.
+</li><li><strong>Instrucciones de preparación y entrega (opcional).</strong>
+</li></ol>
+<h3 id="9-6-tab-4-pago-bifurcacion">9.6. Tab 4: Pago (bifurcación)</h3>
+<p>Selector: <strong>Crédito Cooltiva</strong>, <strong>Pago con QR</strong>, <strong>Contraentrega</strong>.</p>
+<ul>
+<li><strong>Crédito Cooltiva según el estado:</strong>
+<ul>
+<li><strong>Aprobado:</strong> la opción muestra "Disponible Bs X" (o "Supera tu disponible (Bs X)" si el pedido lo excede) y el enlace "Ver crédito" (abre el detalle, 11.4). Muestra el contrato con scroll; las tarjetas Plazo, Disponible antes y Disponible después; <strong>Firmar con mouse / Firmar con el dedo</strong> o <strong>Cargar firma</strong>; y "Leí el contrato" / "Firmo digitalmente".
+</li><li><strong>Sin crédito:</strong> la opción aparece deshabilitada con el enlace <strong>"Solicitar crédito"</strong>, que abre el modal de solicitud (11.5).
+</li><li><strong>Solicitado:</strong> deshabilitada, con la nota "Solicitud en revisión".
+</li></ul>
+</li><li><strong>Pago con QR:</strong> código QR con el monto.
+</li><li><strong>Contraentrega:</strong> "Prepara el monto exacto en efectivo, o ten tu tarjeta lista si el repartidor lleva POS".
+</li></ul>
+<h3 id="9-7-tab-5-confirmar">9.7. Tab 5: Confirmar</h3>
+<ul>
+<li>Tarjetas por área con <strong>Editar</strong> y el total.
+</li><li>Solo en la rama Crédito: la tarjeta del contrato (con la firma) y <strong>Descargar contrato</strong>.
+</li><li>Botón <strong>Confirmar pedido</strong>.
+</li></ul>
+<h3 id="9-8-pedido-realizado">9.8. Pedido realizado</h3>
+<p>Confirmación centrada con el número de pedido y <strong>Ver pedidos realizados</strong>.</p>
+<hr>
+<h2 id="10-flujo-responsables-antes-empleados">10. Flujo: Responsables (antes "Empleados")</h2>
+<p><strong>Ubicación:</strong> Mi Cuenta → tab <strong>Agregar responsable</strong>. En el modal de cuenta: sección <strong>Responsables</strong>.</p>
+<ul>
+<li><strong>Invitar:</strong> únicos inputs <strong>Correo electrónico</strong> y <strong>WhatsApp</strong>. <strong>Enviar invitación</strong> se habilita al completarlos.
+</li><li><strong>Pantalla de éxito:</strong> "Invitación enviada", con el correo y el WhatsApp. Acciones: Invitar a otra persona / Ver responsables.
+</li><li><strong>Lista:</strong> cada responsable muestra su correo y WhatsApp con <strong>Eliminar</strong> (con confirmación). <strong>Ya no se editan.</strong>
+</li><li><strong>Lógica:</strong> el invitado entra a la cuenta de la empresa con todo precargado.
+</li></ul>
+<hr>
+<h2 id="11-mi-cuenta-y-modal-de-cuenta">11. Mi Cuenta y modal de cuenta</h2>
+<h3 id="11-1-mi-cuenta">11.1. Mi Cuenta</h3>
+<ul>
+<li><strong>Sucursales:</strong> listado con mapa, Editar y Eliminar; <strong>+ Nueva sucursal</strong>.
+</li><li><strong>Recepcionistas:</strong>
+<ul>
+<li>Listado con su sucursal, Editar y Eliminar.
+</li><li><strong>+ Agregar recepcionista:</strong> se elige la sucursal y luego <em>Crear nuevo</em> o <em>Elegir existente</em> (de otra sucursal).
+</li></ul>
+</li><li><strong>Crédito:</strong> ver 11.4 a 11.6.
+</li><li><strong>Responsables:</strong> ver sección 10.
+</li></ul>
+<h3 id="11-2-modal-de-cuenta-desde-la-compra">11.2. Modal de cuenta (desde la compra)</h3>
+<ul>
+<li>Ventana con el <strong>menú contextual</strong> a la izquierda (<em>Sucursales, Recepcionistas, Crédito, Responsables, Configuración</em>) y el bloque de edición a la derecha. En mobile ocupa toda la pantalla.
+</li><li>Se abre <strong>en la sección exacta</strong> que se quiere cambiar.
+</li><li><strong>Agregar recepcionista en el modal:</strong> sucursal + nombre + teléfono, siempre crea uno nuevo (sin el toggle de Mi Cuenta).
+</li><li><strong>Crédito en el modal:</strong>
+<ul>
+<li>Si está aprobado, muestra el estado de success.
+</li><li>Si no hay crédito, muestra la <strong>solicitud</strong> (11.5) con Cancelar / <strong>Enviar solicitud</strong>.
+</li></ul>
+</li></ul>
+<h3 id="11-3-separacion-de-flujos-de-mi-cuenta">11.3. Separación de flujos de Mi Cuenta</h3>
+<ul>
+<li><strong>Sucursales:</strong> listado → crear → editar → eliminar.
+</li><li><strong>Recepcionistas:</strong> listado → agregar (crear nuevo / elegir existente) → editar → eliminar.
+</li><li><strong>Crédito:</strong> aprobado / solicitar / solicitud enviada.
+</li><li><strong>Responsables:</strong> invitar → invitación enviada → eliminar.
+</li></ul>
+<h3 id="11-4-credito-aprobado">11.4. Crédito aprobado</h3>
+<p>Es el mismo contenido en <strong>Mi Cuenta → Crédito</strong> y en el <strong>modal de cuenta → Crédito</strong>; no hay un lugar nuevo. No se edita.</p>
+<ul>
+<li><strong>Encabezado:</strong> "Tu crédito está aprobado" y la fecha de aprobación.
+</li><li><strong>Resumen:</strong> <strong>Línea total</strong>, <strong>Usado</strong>, <strong>Disponible</strong> (destacado), <strong>Plazo</strong>, y una barra de uso.
+</li><li><strong>Contrato:</strong> con los datos de la empresa y de la línea, con scroll, la fecha en que se firmó y el botón <strong>Descargar contrato</strong>.
+</li><li>El detalle por pedido <strong>no va aquí</strong>: vive en cada pedido de Mi Cuenta → Pedidos (sección 12).
+</li><li>En el modal las tarjetas y el contrato se apilan en una columna.
+</li></ul>
+<h3 id="11-5-solicitar-credito-nuevo">11.5. Solicitar crédito (nuevo)</h3>
+<p>Se muestra en Mi Cuenta → Crédito y en el modal de cuenta cuando el cliente <strong>no tiene crédito aprobado ni solicitado</strong>. El cliente lo hace <strong>desde su propio dispositivo</strong>. Si un vendedor ya cargó documentos (8.6), el formulario llega con ellos y el texto introductorio dice: "Tu asesor de Cooltiva ya cargó tus documentos. Revísalos, sube lo que falte, firma y envía".</p>
+<ul>
+<li><strong>Tarjetas explicativas:</strong> qué es y sus beneficios.
+</li><li><strong>Documentos</strong> (el cliente puede reemplazar cualquiera, incluso los que cargó el vendedor):
+<ul>
+<li>NIT (archivo único).
+</li><li>SEPREC (archivo único).
+</li><li>Formularios 200/400 (hasta 6).
+</li><li>Poder del representante (varios).
+</li><li>Carnet en dos ranuras: anverso y reverso.
+</li></ul>
+</li><li><strong>Firma electrónica:</strong> se dibuja con el dedo en mobile o con el mouse en escritorio, con la opción "Borrar firma".
+</li><li><strong>Autorización:</strong> casilla "Autorizo a Cooltiva a revisar mis documentos para evaluar mi crédito".
+</li><li><strong>Enviar solicitud:</strong> exige los 6 documentos, la firma y la autorización. El crédito pasa a <strong>"Solicitado"</strong> y el Panel lo ve en el registro ("El cliente firmó y envió la solicitud de Crédito Cooltiva desde su dispositivo", con "documentos cargados por [vendedor]" cuando hubo ayuda).
+</li></ul>
+<h3 id="11-6-solicitud-enviada-nuevo">11.6. Solicitud enviada (nuevo)</h3>
+<p>"Solicitud enviada", con la fecha y los documentos recibidos, y el mensaje: "Te avisaremos por correo y WhatsApp cuando tu crédito esté aprobado".</p>
+<hr>
+<h2 id="12-pedidos-realizados">12. Pedidos realizados</h2>
+<ul>
+<li>Mi Cuenta → Pedidos, <strong>agrupados por mes</strong>, en <strong>tarjetas horizontales</strong> y sin estado.
+</li><li><strong>Cada tarjeta:</strong> número, fecha y hora, productos (nombre, configuración, cantidad y precio), entrega, sucursal, recepcionista, método de pago y total.
+</li><li>El pedido recién hecho aparece marcado como "Nuevo".
+</li><li><strong>Pedidos pagados con crédito</strong> llevan dentro de su tarjeta el bloque <strong>"Crédito en este pedido"</strong>, con tres tarjetas:
+<ul>
+<li><strong>Disponible antes</strong> del pedido.
+</li><li><strong>Este pedido</strong> (el monto descontado).
+</li><li><strong>Disponible después</strong> (lo que sobra del crédito, destacado).
+</li><li>Más una barra de uso, la <strong>línea total</strong> y el <strong>vencimiento</strong> (entrega + plazo).
+</li><li>Cada pedido conserva los valores del momento en que se hizo, aunque después cambie el crédito. Los pedidos con QR o contraentrega no llevan este bloque porque no usan el crédito.
+</li></ul>
+</li></ul>
+<hr>
+<h2 id="13-resumen-de-logica-de-producto-no-visible-en-wireframes">13. Resumen de lógica de producto (no visible en wireframes)</h2>
+<ol>
+<li><strong>Roles sin permisos:</strong> el rol es informativo.
+</li><li><strong>Recepcionista automático:</strong> el rol Recepcionista marca "Yo soy el recepcionista". En el panel, se asigna a la primera sucursal.
+</li><li><strong>Recepcionistas atados a sucursales:</strong> en la compra solo se ofrecen los de la sucursal elegida.
+</li><li><strong>Instrucciones por pedido:</strong> se escriben en cada compra, no en el perfil del recepcionista.
+</li><li><strong>Forma jurídica:</strong> define los datos legales que se piden.
+</li><li><strong>Todo precargado:</strong> con una sola sucursal o un solo recepcionista, quedan elegidos.
+</li><li><strong>Crédito: el vendedor prepara, el cliente firma:</strong> el vendedor sube documentos y envía la solicitud a firmar; la firma, la autorización y el envío final son del cliente desde su dispositivo. El aviso es solo por correo y WhatsApp.
+</li><li><strong>Crédito listo:</strong> no se edita; se muestra un estado de success.
+</li><li><strong>Responsables:</strong> se invitan con correo y WhatsApp, y solo se eliminan (no se editan).
+</li><li><strong>0 clicks first:</strong> sin confirmación final en el onboarding del cliente.
+</li><li><strong>Panel · confianza con trazabilidad:</strong> los cambios del vendedor se aplican al instante, se registran con su valor anterior y se notifica al equipo. Otro vendedor puede revertirlos.
+</li><li><strong>Panel · alta inmediata:</strong> la cuenta creada por un vendedor queda activa y el cliente recibe su acceso por correo y WhatsApp.
+</li><li><strong>Modo vendedor:</strong> el vendedor puede comprar por el cliente, pero no editar sus datos ni firmar el crédito desde la tienda.
+</li></ol>
+<hr>
+<h2 id="14-puntos-pendientes-de-definicion">14. Puntos pendientes de definición</h2>
+<ul>
+<li><strong>Configuración:</strong> contenido del tab en Mi Cuenta.
+</li><li><strong>Evaluación del crédito:</strong>
+<ul>
+<li>Quién aprueba la solicitud (Cooltiva o la financiera) y cómo fija la línea y el plazo.
+</li><li>Qué ve el cliente si su solicitud se rechaza.
+</li></ul>
+</li><li><strong>Firma del contrato en cada pedido con crédito:</strong> hoy el cliente firma el contrato en Pago en cada pedido, además de la firma de la solicitud. Ahora que el contrato vive en su cuenta (firmado y descargable), evaluar si la segunda firma es redundante. No se modificó.
+</li><li><strong>Supervisor comercial:</strong> quién ocupa el rol.
+</li><li><strong>Correos y WhatsApp:</strong> contenido de los mensajes de acceso, de la invitación de crédito y de los avisos al equipo.
+</li><li><strong>Medio de acceso del cliente autogestionado:</strong> el registro pide nombre, apellido, rol y contraseña; Iniciar sesión usa correo.
+</li></ul>
+<hr>
+<h2 id="15-comportamiento-responsive-y-patrones-mobile">15. Comportamiento responsive y patrones mobile</h2>
+<p><strong>Principio:</strong> una sola web, responsive. No hay versiones separadas para escritorio y mobile.</p>
+<p><strong>Elementos fijos:</strong></p>
+<ul>
+<li>Navbar.
+</li><li>Barra Atrás / Siguiente de los wizards.
+</li><li>"Tu pedido": lateral en escritorio; barra con hoja inferior en mobile.
+</li><li>Barra Comprar en mobile.
+</li><li>Menú de Mi Cuenta: lateral en escritorio; tabs deslizables en mobile.
+</li><li>Navegación inferior del panel en mobile.
+</li></ul>
+<p><strong>Modales:</strong></p>
+<ul>
+<li>Modal de cuenta: pantalla completa en mobile.
+</li><li>Modal del panel: hoja inferior en mobile.
+</li></ul>
+<p><strong>Patrones de uso:</strong></p>
+<ul>
+<li><strong>Campos de 16 px</strong> en mobile, para evitar el zoom de iOS.
+</li><li><strong>Áreas táctiles de al menos 44 px.</strong>
+</li><li>Tablas convertidas en tarjetas.
+</li><li>Sin desbordes horizontales (verificado en 360 y 390 px).
+</li></ul>
+<p><strong>Firma:</strong> "Firmar con mouse" en escritorio y "Firmar con el dedo" en mobile.</p>
+<hr>
+<h2 id="16-cambios-respecto-a-la-v4">16. Cambios respecto a la v4</h2>
+<div class="tbl"><table><thead><tr><th>Área</th><th>v4</th><th>v5</th></tr></thead><tbody><tr><td data-label="Área">Formato</td><td data-label="v4">Wireframes planos (PNG)</td><td data-label="v5">Prototipo navegable responsive, con vista mobile en la misma URL</td></tr><tr><td data-label="Área">Vendedores</td><td data-label="v4">Panel pendiente de arquitectura</td><td data-label="v5">Panel de vendedores completo (sección 8)</td></tr><tr><td data-label="Área">Gobierno de cambios</td><td data-label="v4">—</td><td data-label="v5">Sin aprobaciones previas: aplicar al instante, registrar, avisar al equipo y revertir</td></tr><tr><td data-label="Área">Empleados</td><td data-label="v4">"Agregar empleado", con editar</td><td data-label="v5">"<strong>Agregar responsable</strong>"; solo eliminar</td></tr><tr><td data-label="Área">Crédito sin aprobar</td><td data-label="v4">Pendiente de definición</td><td data-label="v5">El cliente <strong>lo solicita</strong> (documentos + firma electrónica) desde Mi Cuenta o el modal. El vendedor puede <strong>preparar los documentos</strong> y <strong>enviarla a firmar</strong> (correo y WhatsApp); la firma es siempre del cliente</td></tr><tr><td data-label="Área">Pago con crédito sin aprobar</td><td data-label="v4">Pendiente</td><td data-label="v5">Enlace "Solicitar crédito" o nota "Solicitud en revisión"</td></tr><tr><td data-label="Área">Producto</td><td data-label="v4">Cabecera + dos columnas</td><td data-label="v5">Bloques por decisión, con progreso y subtotal</td></tr><tr><td data-label="Área">Franja horaria</td><td data-label="v4">Input de texto</td><td data-label="v5">Solo <strong>Mañana (9 a 12)</strong> o <strong>Tarde (14 a 17)</strong></td></tr><tr><td data-label="Área">Saldo del crédito</td><td data-label="v4">No se mostraba</td><td data-label="v5">Siempre visible en el menú de Mi Cuenta, en el panel "Tu pedido" del wizard y, en mobile, en la barra fija (que se invierte si el pedido lo supera)</td></tr><tr><td data-label="Área">Navbar en Mi Cuenta</td><td data-label="v4">Botón "Mi cuenta"</td><td data-label="v5">Sin botón dentro de Mi Cuenta: solo el nombre de la empresa</td></tr><tr><td data-label="Área">Pedidos</td><td data-label="v4">Sin información de crédito</td><td data-label="v5">Cada pedido a crédito muestra disponible antes, este pedido y disponible después</td></tr><tr><td data-label="Área">Crédito vigente</td><td data-label="v4">Línea, plazo y disponible</td><td data-label="v5">Resumen con usado, pedidos con vencimiento, contrato y descarga</td></tr><tr><td data-label="Área">Modal · agregar recepcionista</td><td data-label="v4">Toggle crear / elegir existente</td><td data-label="v5">Siempre crea uno nuevo (el toggle queda solo en Mi Cuenta)</td></tr><tr><td data-label="Área">Tienda</td><td data-label="v4">Contenido acotado</td><td data-label="v5">Ocupa todo el ancho del contenido</td></tr></tbody></table></div>
+<p class="foot">Versión 5.3 · 30 de noviembre de 2026. El detalle de cada cambio con fecha está en <a href="#registro-de-actualizaciones">Registro de actualizaciones</a>.</p>
+</main>
+</div>
+<script>
+(function () {
+  var links = [].slice.call(document.querySelectorAll('.toc a'));
+  var heads = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+  function on() {
+    var cur = 0;
+    heads.forEach(function (h, i) { if (h && h.getBoundingClientRect().top < 120) cur = i; });
+    links.forEach(function (a, i) { a.classList.toggle('on', i === cur); });
+  }
+  window.addEventListener('scroll', on, { passive: true }); on();
+  [].forEach.call(document.querySelectorAll('.toc-m a'), function (a) { a.addEventListener('click', function () { a.closest('details').removeAttribute('open'); }); });
+})();
+</script>
+</body>
+</html>

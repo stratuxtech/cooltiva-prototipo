@@ -2,7 +2,7 @@
 
 **Proyecto:** Reestructuración de Arquitectura de Información y User Flows — Plataforma Cooltiva
 **Etapa:** Fase 1 / Parte 1
-**Versión:** 5.4 · 18 de diciembre de 2026 (reemplaza a la v4; ver *Registro de actualizaciones* y la sección 16, *Cambios respecto a la v4*)
+**Versión:** 5.5 · 18 de diciembre de 2026 (reemplaza a la v4; ver *Registro de actualizaciones* y la sección 16, *Cambios respecto a la v4*)
 **Documento base de referencia:** *"Mapa Mental del Cliente y Flujo de Metadatos de Compra B2B — Cooltiva"*
 **Prototipo navegable:** https://cooltiva-prototipo.vercel.app (una sola URL, responsive; la vista mobile se activa desde la pestaña **DEMO → Vista → Mobile**)
 
@@ -21,6 +21,7 @@ Cada cambio nuevo se agrega aquí con su fecha, de lo más reciente a lo más an
 
 | Fecha | Versión | Qué cambió | Secciones |
 |---|---|---|---|
+| 18 dic 2026 | 5.5 | **El mensaje pasa a ser "Por WhatsApp te sale más caro":** la publicidad compara **Web contra WhatsApp, llamada o correo** en dos filas (envío gratis desde Bs 300 contra Bs 1.000; regalo de papa en el primer pedido: sí contra no). En **Registrar e Iniciar sesión** es una card **fija abajo** que acompaña el scroll; en la **Tienda**, un **panel propio a la derecha** (escritorio) o una **franja fija arriba** (mobile). El wizard, Confirmar, Pedido realizado y Pedidos muestran **cuánto ahorra ese pedido frente a WhatsApp** (envío + regalo valorizado); en Confirmar lo que costaría por otro canal va tachado y Pedido realizado lo muestra en grande. **Mobile:** el menú pasa a la **derecha del navbar** y trae las secciones de Mi cuenta (se quita la fila de pestañas). **Producto:** se quitan las marcas de check junto a cada paso. **Panel:** **Notificaciones** pasa al menú izquierdo como sección propia (sin campana arriba). | 2.5, 4.1, 4.2, 6, 7, 8.1, 8.5, 9.1–9.3, 9.7, 9.8, 12, 13, 14, 15, 16, 17 |
 | 18 dic 2026 | 5.4 | **Beneficios por pedir en la web:** componente fijo **"Solo en la web"** (envío gratis desde Bs 300 en la web contra Bs 1.000 por WhatsApp, llamada o correo; 1 kg de papa de tercera por arroba en el primer pedido web) en inicio, tienda, resumen del wizard, barra mobile, confirmar, pedido realizado y pedidos. Debajo de Bs 300 el total suma Bs 35 de envío. La tienda achica los productos y muestra el beneficio a la derecha. **Panel:** se quita **"Hacer pedido"**: el vendedor ya no hace pedidos por el cliente. La ficha muestra el regalo del primer pedido y cada pedido su envío y regalo. | 1, 2.5, 3, 8.3, 8.7, 8.8, 9, 12, 13, 14, 15, 17 |
 | 30 nov 2026 | 5.3 | **Crédito en cada pedido:** los pedidos pagados con crédito muestran disponible antes, este pedido y disponible después, con vencimiento. **Estado del crédito en mobile:** la barra fija "Tu pedido" muestra siempre el crédito disponible y se invierte si el pedido lo supera. **Navbar:** dentro de Mi Cuenta ya no hay botón "Mi cuenta" (solo el nombre de la empresa). **DEMO:** permite configurar estado, línea, usado y plazo del crédito. El detalle por pedido sale de la pantalla Crédito. | 1, 4.1, 9.2, 9.6, 11.4, 12 |
 | 30 nov 2026 | 5.2 | **Saldo del crédito siempre visible** (información fija, sin clic) en el menú de Mi Cuenta y en el panel "Tu pedido" del wizard, con alerta si el pedido supera el disponible. **Entrega:** el cliente solo elige **Mañana (9:00 a 12:00)** o **Tarde (14:00 a 17:00)**, en lugar de Desde/Hasta. **Crédito vigente:** resumen (línea, usado, disponible, plazo), contrato con fecha de firma y descarga. | 4.2, 9.1, 9.2, 9.5, 9.6, 11.4 |
@@ -92,6 +93,7 @@ Se eliminan las pantallas que no aportan una decisión. Ejemplo: al terminar el 
 ### 2.5. Principio "la web conviene más que WhatsApp"
 - La meta comercial es que el cliente HORECA **deje de pedir por WhatsApp, llamada o correo** y pida solo por la web, aunque al principio le cueste.
 - El **beneficio** (envío gratis desde un monto menor y regalo en el primer pedido) compensa el esfuerzo de aprender la interfaz. En cada iteración con Clarity se mide cuánto **reconoce** (o, en el peor caso, recuerda) la interfaz.
+- **El mensaje es uno solo: "Por WhatsApp te sale más caro"**. No se vende "solo en la web" como exclusividad, sino la diferencia de costo: en la web el cliente gasta menos, y cada pedido le muestra cuánto ahorró frente a WhatsApp.
 - Por eso el beneficio es un **componente fijo y siempre igual** en todas las pantallas, y se ve también donde la web cuesta (el wizard), no solo en la entrada (sección 17).
 - **Todo pedido web lo hace el cliente desde su cuenta:** el vendedor no hace pedidos por él (8.8).
 
@@ -122,7 +124,7 @@ El proceso de compra es un solo recorrido que **se bifurca en el paso Pago**. *T
 - La página de inicio original se mantiene como enlace **Inicio** en el Navbar.
 - **Sin sesión:** "Iniciar sesión" y "Registrarse". **Con sesión:** el botón "Mi cuenta", que lleva a la Tienda.
 - **Dentro de Mi Cuenta no hay botón "Mi cuenta"** (no haría nada y parecería que abre algo). En su lugar, la barra muestra solo el nombre de la empresa con sesión, como texto. El botón reaparece fuera de Mi Cuenta (Inicio, Nosotros, Contacto). En el menú hamburguesa tampoco se muestra dentro de Mi Cuenta.
-- En mobile, menú hamburguesa con un panel lateral.
+- **En mobile hay un solo menú, a la derecha del navbar** (v5.5). Con sesión iniciada trae primero las secciones de **Mi cuenta** (Tienda, Pedidos, Sucursales, Recepcionistas, Crédito, Agregar responsable, Configuración), después Inicio, Nosotros y Contacto, y abajo Cerrar sesión. Sin sesión trae las páginas públicas e Iniciar sesión / Registrarse.
 - El pie de página incluye el enlace **Panel de vendedores**, de uso interno.
 
 ### 4.2. Mi Cuenta
@@ -136,6 +138,7 @@ Reemplaza a la barra lateral de categorías. Tiene estos únicos tabs:
 7. **Configuración**
 8. *(Más abajo)* **Cerrar sesión**
 
+- **En mobile no hay fila de pestañas arriba del contenido:** las secciones viven en el menú de la derecha del navbar (4.1). Eso libera el espacio de arriba para la publicidad fija de la Tienda (17.3).
 - **Saldo del crédito siempre visible:** con crédito vigente, debajo de los tabs aparece una tarjeta informativa (no es un botón) con **Disponible Bs X de Bs Y**, una barra de uso y "Usado · Plazo". Se ve en todas las pantallas de Mi Cuenta, y en mobile arriba del contenido. No se repite en el tab Crédito, donde va el detalle completo (11.4). Si la solicitud está en revisión, la tarjeta dice "En revisión"; sin crédito no aparece.
 
 ### 4.3. Wizards
@@ -170,7 +173,7 @@ Sin cambios funcionales respecto a la v4:
 - **Recepcionista:** tarjeta "Yo soy el recepcionista". Si está desmarcada, se piden sucursal, nombre y teléfono.
 - **Crédito Cooltiva (opcional):** tarjetas explicativas y la casilla "Quiero solicitar". Si se marca, se suben los 6 documentos (ver 11.5).
 - **Fin:** sin pantalla de confirmación, entra directo a la Tienda.
-- **Beneficio web:** la pantalla de Registro muestra el bloque "Solo en la web" con el regalo del primer pedido primero. Los pasos del onboarding no lo muestran, para no sumar ruido mientras se llenan datos (17.3).
+- **Beneficio web:** la pantalla de Registro lleva la card publicitaria **"Por WhatsApp te sale más caro"**, **fija abajo** y visible mientras el cliente llena el formulario (17.3). Los pasos del onboarding no la muestran, para no sumar ruido mientras se llenan datos.
 
 ---
 
@@ -178,7 +181,7 @@ Sin cambios funcionales respecto a la v4:
 
 Toggle Registrar / Iniciar sesión, correo, contraseña y botón **Iniciar sesión**. Al ingresar llega a la **Tienda**.
 
-Junto al formulario va el bloque "Solo en la web", con el envío gratis primero: es el beneficio que hace volver al cliente (17.3).
+Lleva la misma card publicitaria **fija abajo**: "Por WhatsApp te sale más caro", con la comparación Web contra WhatsApp, llamada o correo (17.3).
 
 ---
 
@@ -190,8 +193,9 @@ Junto al formulario va el bloque "Solo en la web", con el envío gratis primero:
 - **Login:** correo de Cooltiva y contraseña.
 - **Navegación:**
   - Escritorio: barra lateral.
-  - Mobile: barra inferior con **Empresas · Nueva cuenta · Registro de cambios · Equipo**.
-- **Barra superior:** logo, "Panel de vendedores", la **campana de novedades** (cantidad de cambios nuevos de otros vendedores) y el perfil.
+  - Escritorio: barra lateral con **Empresas · Notificaciones · Nueva cuenta · Registro de cambios · Equipo**.
+  - Mobile: barra inferior con **Empresas · Avisos · Nueva · Registro · Equipo**.
+- **Barra superior:** logo, "Panel de vendedores" y el perfil. **Sin campana** (v5.5): las notificaciones son una sección del menú izquierdo, con su contador (8.5).
 - Se quitó "Ver tienda del cliente": el panel es independiente de la tienda.
 - **El vendedor no hace pedidos por el cliente** (8.8).
 
@@ -226,8 +230,9 @@ Junto al formulario va el bloque "Solo en la web", con el envío gratis primero:
 ### 8.5. Registro de cambios (reemplaza a las aprobaciones)
 - **Lógica:** el vendedor que cambia algo no espera aprobación. El cambio se aplica, queda registrado y **se notifica al resto del equipo**.
 - **Novedades:**
-  - La campana y el tab "Registro de cambios" muestran cuántos cambios de otros vendedores no viste.
-  - Al abrir el registro quedan vistos, y las tarjetas nuevas se marcan **"Nuevo"**.
+  - **Notificaciones** (sección del menú izquierdo, v5.5) muestra con un contador cuántos cambios de otros vendedores y de los clientes no viste.
+  - Al abrirla se listan primero las **nuevas** (marcadas "Nuevo", con **Revertir**) y debajo las **anteriores** (las últimas 10). Quedan vistas al abrirla. Si no hay nuevas, lo dice: "No tienes notificaciones nuevas".
+  - El **Registro de cambios** sigue siendo el historial completo con filtros por empresa y persona.
 - **Cada movimiento muestra:**
   - Quién lo hizo, en qué empresa y cuándo.
   - Qué cambió, en lista simple: "Dirección ~~antes~~ → **después**"; para un alta, los datos agregados; para una baja, "Se quitó de la cuenta".
@@ -296,7 +301,7 @@ Junto al formulario va el bloque "Solo en la web", con el envío gratis primero:
 ### 9.1. Tienda
 - Solo **Papa** y **Café**, como tarjetas con foto, nombre y casilla; se pueden elegir uno o ambos.
 - Junto a **Comprar** se indica cuántos productos van seleccionados.
-- Las tarjetas de producto son **más chicas** y a la derecha va el bloque **"Solo en la web"** completo (17.3). En mobile, el bloque va compacto entre el título y los productos, y la barra Comprar queda fija abajo.
+- Las tarjetas de producto son **más chicas**. La publicidad **"Por WhatsApp te sale más caro"** va en un **panel propio a la derecha**, de alto completo y fijo al hacer scroll (escritorio). En mobile es una **franja fija arriba**, bajo el navbar, porque abajo ya está la barra Comprar (17.3).
 - **Saldo del crédito visible** en el menú de Mi Cuenta (ver 4.2), para que el cliente sepa cuánto puede comprar antes de elegir sus productos.
 
 ### 9.2. Reglas del wizard de compra
@@ -312,18 +317,18 @@ Junto al formulario va el bloque "Solo en la web", con el envío gratis primero:
   - **Si el total supera el disponible**, el bloque se marca con una alerta: "El total supera tu crédito disponible en Bs X". Con Pago = Crédito, además se pide elegir otro método o reducir el pedido y no se puede continuar. Con otro método de pago solo informa.
   - En solicitud en revisión muestra "Solicitud en revisión"; sin crédito no aparece.
   - No aparece en Confirmar.
-  - **Bloque "Solo en la web" (estado):** va pegado al Total, porque el envío cambia ese monto. Muestra **Envío** (Bs 35 o "Gratis ✓"), una barra hacia los Bs 300 con "Faltan Bs X para envío gratis", y **Regalo primer pedido** ("10 kg papa de tercera", o "Pide papa: +1 kg por arroba" si el pedido es solo café). Se actualiza en vivo al escribir la cantidad (17.3).
+  - **Bloque de beneficio (estado):** va pegado al Total, porque el envío cambia ese monto. Arriba, el titular **"Ahorras Bs X frente a WhatsApp"** cuando el pedido ya ahorra algo (17.2). Muestra **Envío** (Bs 35 o "Gratis ✓"), una barra hacia los Bs 300 con "Faltan Bs X para envío gratis", y **Regalo primer pedido** ("10 kg papa de tercera", o "Pide papa: +1 kg por arroba" si el pedido es solo café). Se actualiza en vivo al escribir la cantidad (17.3).
   - **Total:** suma el envío cuando corresponde, con la nota "incluye envío". El disponible del crédito se compara contra este total.
-  - **Barra mobile:** suma una tercera línea fina: "Web · Faltan Bs 80 para envío gratis · Regalo 3 kg" o "Web · Envío gratis".
+  - **Barra mobile:** suma una tercera línea fina con el ahorro primero: "Web · Ahorras Bs 18 frente a WhatsApp · Faltan Bs 90 para envío gratis". La hoja que abre la barra muestra el mismo bloque del escritorio, con el titular del ahorro.
 - **Edición de datos de la cuenta durante la compra:** se hace en el modal de cuenta (11.2).
 
 ### 9.3. Tab 1: Producto
 - Un **acordeón** por producto. Cada tarjeta abierta muestra en la cabecera la foto, la categoría, "Producto 1 de 2", el nombre, el precio por kg y el progreso ("2 de 4 elegidos" o "Listo").
-- **Cada decisión es un bloque** con título, una explicación corta y una marca de completado:
+- **Cada decisión es un bloque** con título y una explicación corta. **Sin marca de check junto al título** (v5.5): parecía un casillero para tocar y es solo información. El progreso lo da la cabecera ("2 de 4 elegidos" o "Listo") y el pie ("Falta elegir…").
   1. **Tamaño comercial** (Papines, Cuarta, Tercera, Segunda, Primera, Chapara, Super), con la referencia del tamaño elegido: diámetro, peso, unidades por kg y comparación.
   2. **Cantidad:** número + **@ / kg** (1 @ = 11,5 kg; muestra la equivalencia).
   3. **Servicio de planta:** Natural / Lavada, con su recargo y su explicación.
-  4. **Garantía de reposición:** Con / Sin, con su recargo. Con reposición muestra sus beneficios.
+  4. **Garantía de reposición:** Con / Sin, con su recargo. Con reposición muestra sus beneficios como viñetas (sin casilleros).
 - **Pie:** desglose del precio por kg (base + lavada + reposición = precio × kg), el **subtotal** y "Falta elegir…".
 - **Siguiente** valida el producto abierto y pasa al siguiente sin configurar.
 
@@ -348,12 +353,12 @@ Selector: **Crédito Cooltiva**, **Pago con QR**, **Contraentrega**.
 
 ### 9.7. Tab 5: Confirmar
 - Tarjetas por área con **Editar** y el total.
-- **Antes del total, el bloque "Solo en la web" (línea):** Subtotal, Envío ("Gratis · pedido web" o Bs 35 con lo que falta) y Regalo ("10 kg papa de tercera · Bs 0"). Debajo, la diferencia **calculada con este mismo pedido**: "Por WhatsApp, llamada o correo este pedido pagaría Bs 35 de envío y no llevaría el regalo" (17.3).
+- **Antes del total, el bloque de beneficio:** titular **"Ahorras Bs 96 frente a WhatsApp"**, calculado con este mismo pedido. Debajo, Subtotal, Envío ("Gratis" con ~~Bs 35~~ tachado) y Regalo ("10 kg papa de tercera · Bs 0" con ~~Bs 61~~ tachado). Lo tachado es lo que pagaría por WhatsApp, llamada o correo, y una línea chica lo aclara (17.3).
 - Solo en la rama Crédito: la tarjeta del contrato (con la firma) y **Descargar contrato**.
 - Botón **Confirmar pedido**.
 
 ### 9.8. Pedido realizado
-Confirmación centrada con el número de pedido, la línea "Web · Ahorraste Bs 35 de envío · Llevas 10 kg papa de tercera de regalo" (cuando corresponde) y **Ver pedidos realizados**.
+Confirmación centrada con el número de pedido, la **publicidad grande del ahorro** y **Ver pedidos realizados**. La publicidad dice "Por pedir en la web y no por WhatsApp ahorraste" con el monto en grande (por ejemplo **Bs 96**) y el desglose: Envío gratis Bs 35 · 10 kg papa de regalo Bs 61. Si el pedido no ahorró nada frente a WhatsApp, no aparece.
 
 ---
 
@@ -428,7 +433,7 @@ Se muestra en Mi Cuenta → Crédito y en el modal de cuenta cuando el cliente *
   - **Disponible después** (lo que sobra del crédito, destacado).
   - Más una barra de uso, la **línea total** y el **vencimiento** (entrega + plazo).
   - Cada pedido conserva los valores del momento en que se hizo, aunque después cambie el crédito. Los pedidos con QR o contraentrega no llevan este bloque porque no usan el crédito.
-- **Envío y regalo:** cada pedido hecho con el programa de beneficios muestra **Envío** ("Gratis · pedido web" o Bs 35), el **Regalo** si lo tuvo, y la etiqueta **"Ahorraste Bs 35 de envío"** cuando no pagó envío. Los pedidos anteriores al programa no llevan este bloque. No hay contador de ahorro acumulado.
+- **Envío y regalo:** cada pedido hecho con el programa de beneficios muestra **Envío** ("Gratis · pedido web" o Bs 35), el **Regalo** si lo tuvo, y la etiqueta **"Ahorraste Bs X frente a WhatsApp"** con el ahorro de ese pedido (envío + regalo valorizado), guardado al confirmarlo. Los pedidos anteriores al programa no llevan este bloque. No hay contador de ahorro acumulado.
 
 ---
 
@@ -448,6 +453,7 @@ Se muestra en Mi Cuenta → Crédito y en el modal de cuenta cuando el cliente *
 12. **Panel · alta inmediata:** la cuenta creada por un vendedor queda activa y el cliente recibe su acceso por correo y WhatsApp.
 13. **Pedidos solo del cliente:** el vendedor no hace pedidos por el cliente; todo pedido web lo confirma el cliente desde su cuenta.
 14. **Beneficios web:** envío gratis desde Bs 300 de subtotal (debajo, Bs 35 que se suman al total y al crédito); regalo de 1 kg de papa de tercera por arroba completa de papa en el primer pedido web que lleva papa, una vez por empresa (17.1).
+15. **Ahorro frente a WhatsApp:** envío (Bs 35 cuando la web lo da gratis y por otro canal se cobraría: subtotal de Bs 300 a Bs 999, con el cobro vigente) + regalo valorizado al precio base de la papa de tercera por kg. Se calcula por pedido y se guarda con el pedido (17.1).
 
 ---
 
@@ -466,6 +472,7 @@ Se muestra en Mi Cuenta → Crédito y en el modal de cuenta cuando el cliente *
   - Ofertas de rotación (lotes PEPS) solo en la web: chocan con "mismo precio en web y WhatsApp" y requieren lotes en el catálogo. Fase posterior.
   - Fecha de inicio: el cobro por WhatsApp rige desde enero; antes de esa fecha la línea de comparación se oculta.
   - Costo real de la yapa contra un descuento, con los precios reales.
+  - **Valor del regalo en el ahorro:** el prototipo valoriza el kg de regalo al precio base de la papa de tercera (Bs 6,10). Confirmar con comercial si se comunica así o solo en kg.
 - **Medio de acceso del cliente autogestionado:** el registro pide nombre, apellido, rol y contraseña; Iniciar sesión usa correo.
 
 ---
@@ -479,9 +486,9 @@ Se muestra en Mi Cuenta → Crédito y en el modal de cuenta cuando el cliente *
 - Barra Atrás / Siguiente de los wizards.
 - "Tu pedido": lateral en escritorio; barra con hoja inferior en mobile.
 - Barra Comprar en mobile.
-- Menú de Mi Cuenta: lateral en escritorio; tabs deslizables en mobile.
+- Menú de Mi Cuenta: lateral en escritorio; dentro del menú de la derecha del navbar en mobile.
 - Navegación inferior del panel en mobile.
-- Bloque "Solo en la web": columna derecha en escritorio (inicio y tienda); compacto arriba en mobile; tercera línea de la barra "Tu pedido".
+- Publicidad "Por WhatsApp te sale más caro": card fija abajo en Registrar e Iniciar sesión; en la Tienda, panel derecho en escritorio y franja fija arriba en mobile y tablet; tercera línea de la barra "Tu pedido".
 
 **Modales:**
 - Modal de cuenta: pantalla completa en mobile.
@@ -514,8 +521,10 @@ Se muestra en Mi Cuenta → Crédito y en el modal de cuenta cuando el cliente *
 | Pedidos | Sin información de crédito | Cada pedido a crédito muestra disponible antes, este pedido y disponible después |
 | Crédito vigente | Línea, plazo y disponible | Resumen con usado, pedidos con vencimiento, contrato y descarga |
 | Modal · agregar recepcionista | Toggle crear / elegir existente | Siempre crea uno nuevo (el toggle queda solo en Mi Cuenta) |
-| Tienda | Contenido acotado | Productos más chicos y el bloque "Solo en la web" a la derecha |
-| Beneficios web | No existían | Componente fijo "Solo en la web" en inicio, tienda, wizard, confirmar, pedido realizado y pedidos; envío de Bs 35 bajo Bs 300 (sección 17) |
+| Tienda | Contenido acotado | Productos más chicos y el panel "Por WhatsApp te sale más caro" a la derecha (franja fija arriba en mobile) |
+| Menú mobile | Hamburguesa a la izquierda y tabs de Mi Cuenta deslizables | Un solo menú a la derecha del navbar, con las secciones de Mi cuenta |
+| Notificaciones del panel | — | Sección propia en el menú izquierdo, con contador, nuevas y anteriores |
+| Beneficios web | No existían | Publicidad "Por WhatsApp te sale más caro" (Web contra WhatsApp) en acceso y tienda; ahorro frente a WhatsApp en wizard, confirmar, pedido realizado y pedidos; envío de Bs 35 bajo Bs 300 (sección 17) |
 | Pedido por el vendedor | — | No existe: el vendedor no hace pedidos por el cliente (8.8) |
 
 ---
@@ -534,46 +543,49 @@ Se muestra en Mi Cuenta → Crédito y en el modal de cuenta cuando el cliente *
 - **Pedido web** es el que confirma el cliente desde su cuenta. Como el vendedor no hace pedidos por el cliente (8.8), no hace falta explicarlo en pantalla.
 - **Bs 300** se mide sobre el subtotal de productos. Los **Bs 35** se suman al total y, si paga con crédito, descuentan del disponible.
 - **Regalo:** se cuentan arrobas completas (40 kg son 3 @ y llevan 3 kg). Se usa con el primer pedido web que lleva papa: un pedido solo de café no lo consume. El café no tiene premio propio.
+- **Ahorro frente a WhatsApp** de un pedido = envío que se cobraría por otro canal (Bs 35 si el subtotal va de Bs 300 a Bs 999 y el cobro ya rige) + kg de regalo × precio base de la papa de tercera. Debajo de Bs 300 ambos canales pagan Bs 35, y desde Bs 1.000 ambos son gratis: ahí el ahorro es solo el regalo.
 - Los pedidos anteriores al programa no muestran envío ni regalo.
 
-### 17.2. El componente "Solo en la web"
+### 17.2. El mensaje y sus piezas
 
-- **Un solo componente**, con la etiqueta fija **"Solo en la web"** y un identificador estable (`data-clarity="beneficio-web"`) para comparar sus clics en Clarity de una iteración a otra.
-- **Misma forma, misma etiqueta y mismo lugar relativo** en todas las pantallas, como el saldo del crédito, para que el cliente lo reconozca en vez de tener que recordarlo.
-- **Marcador de wireframe:** borde punteado y etiqueta negra. No usa fondo negro, que ya significa "supera tu crédito". El estilo final lo define UI.
-- **Sin párrafos:** la diferencia con los otros canales se dice con cifras, no con prohibiciones.
-- **Tres tamaños:**
+- **Un solo mensaje: "Por WhatsApp te sale más caro".** La palabra clave no es "solo en la web" sino la diferencia de costo: en la web el cliente gasta menos. Se dice con cifras, sin párrafos ni prohibiciones.
+- **Identificador estable** en todas las piezas (`data-clarity="beneficio-web"`) para comparar sus clics en Clarity de una iteración a otra.
+- **Marcador de wireframe:** borde punteado. No usa fondo negro, que ya significa "supera tu crédito". El estilo final lo define UI.
+- **Cuatro piezas:**
 
-| Tamaño | Dónde | Contenido |
+| Pieza | Dónde | Contenido |
 |---|---|---|
-| Completo | Inicio y Tienda | Envío gratis desde Bs 300 (si es menos, Bs 35) · Primer pedido: +1 kg de papa por cada arroba · "Por WhatsApp, llamada o correo: envío gratis desde Bs 1.000 y sin regalo" |
-| Estado | Resumen "Tu pedido" del wizard | Envío (Bs 35 o Gratis ✓), barra hacia Bs 300 con "Faltan Bs X para envío gratis" y el regalo en kg |
-| Línea | Confirmar, Pedido realizado, Pedidos y la barra mobile | El resultado del pedido en una o dos filas |
+| Comparación (la publicidad) | Registrar, Iniciar sesión y Tienda | Titular "Por WhatsApp te sale más caro" y una tabla de dos filas, **Web** (en negrita) contra **WhatsApp, llamada o correo** (en gris): Envío gratis desde **Bs 300** / Bs 1.000 · Papa de regalo, 1.er pedido **+1 kg por @** / No |
+| Estado | Resumen "Tu pedido" del wizard y su hoja en mobile | Titular "Ahorras Bs X frente a WhatsApp", Envío (Bs 35 o Gratis ✓), barra hacia Bs 300 con "Faltan Bs X para envío gratis" y el regalo en kg |
+| Línea | Barra "Tu pedido" en mobile | "Web · Ahorras Bs X frente a WhatsApp · Faltan Bs Y para envío gratis" |
+| Ahorro | Confirmar, Pedido realizado y Pedidos | Cuánto ahorró **ese** pedido frente a WhatsApp. En Confirmar, lo del otro canal va tachado; en Pedido realizado, el monto en grande con su desglose |
 
 - **Estados:**
-  - Regalo disponible o ya usado: si ya se usó, la línea del regalo desaparece.
+  - Regalo disponible o ya usado: si ya se usó, la fila del regalo desaparece.
   - Subtotal debajo o encima de Bs 300: barra con lo que falta, o "Gratis ✓".
-  - Cobro por otros canales vigente o no: antes de enero se oculta la comparación con WhatsApp, llamada o correo.
+  - Cobro por otros canales vigente o no: antes de enero la fila del envío no aplica (por otro canal también sería gratis) y se oculta. Si además el regalo ya se usó, no hay publicidad.
+  - Pedido sin ahorro frente a WhatsApp (por ejemplo, Bs 1.000 o más con el regalo ya usado): no se muestra titular de ahorro.
 
 ### 17.3. Por pantalla
 
 | Pantalla | Dónde va | Qué muestra |
 |---|---|---|
-| Inicio · Registrar | Escritorio: a la derecha del formulario. Mobile: compacto, arriba del selector Registrar / Iniciar sesión | Completo, con el **regalo primero** (cliente nuevo) |
-| Inicio · Iniciar sesión | Igual | Completo, con el **envío primero** (el beneficio que lo hace volver) |
+| Registrar | **Card fija abajo**, que acompaña el scroll mientras llena el formulario (escritorio y mobile) | Comparación |
+| Iniciar sesión | Igual | Comparación |
 | Onboarding | — | No se muestra |
-| Tienda | Escritorio: columna derecha; productos más chicos al centro y el crédito a la izquierda. Mobile: compacto entre el título y los productos | Completo; sin la línea del regalo si ya se usó |
+| Tienda | Escritorio: **panel propio a la derecha**, de alto completo y fijo al hacer scroll; productos más chicos al centro y el crédito a la izquierda. Mobile y tablet: **franja fija arriba**, bajo el navbar (abajo está la barra Comprar) | Comparación; sin la fila del regalo si ya se usó |
 | Wizard (Producto a Pago) | Resumen "Tu pedido", pegado al Total | Estado. El Total incluye el envío |
-| Wizard · barra mobile | Tercera línea de la barra | "Web · Faltan Bs X para envío gratis · Regalo N kg" |
-| Confirmar | Antes del Total | Subtotal, Envío y Regalo, y la diferencia calculada con este pedido |
-| Pedido realizado | Debajo del número de pedido | "Ahorraste Bs 35 de envío · Llevas N kg papa de tercera de regalo" |
-| Pedidos | Dentro de cada tarjeta | Envío, Regalo y "Ahorraste Bs 35 de envío" |
+| Wizard · barra mobile | Tercera línea de la barra | Línea |
+| Wizard · hoja "Tu pedido" (mobile) | Igual que el resumen de escritorio | Estado |
+| Confirmar | Antes del Total | Ahorro: titular, Subtotal, Envío y Regalo con lo del otro canal tachado |
+| Pedido realizado | Debajo del número de pedido, en grande | "Por pedir en la web y no por WhatsApp ahorraste **Bs X**" y el desglose |
+| Pedidos | Dentro de cada tarjeta | Envío, Regalo y "Ahorraste Bs X frente a WhatsApp" |
 | Crédito, Configuración, Sucursales, Recepcionistas y navbar | — | No se muestra: sin avisos dentro de la tienda |
 
-**La diferencia en Confirmar** depende del pedido:
-- Subtotal entre Bs 300 y Bs 1.000: "Por WhatsApp, llamada o correo este pedido pagaría Bs 35 de envío" (y "no llevaría el regalo", si lo lleva).
-- Subtotal de Bs 1.000 o más, con regalo: "Por WhatsApp, llamada o correo este pedido no llevaría el regalo".
-- Subtotal debajo de Bs 300: se muestra lo que falta para el envío gratis.
+**El ahorro de un pedido** (17.1), con ejemplos:
+- 10 @ de papa (Bs 673) en el primer pedido: Bs 35 de envío + 10 kg de regalo (Bs 61) = **Bs 96**.
+- 3 @ de papa (Bs 210) en el primer pedido: los dos canales pagan Bs 35; ahorra el regalo, 3 kg = **Bs 18**, y la barra dice cuánto falta para el envío gratis.
+- Solo café por Bs 350: **Bs 35** de envío; el regalo sigue disponible para un pedido con papa.
 
 ### 17.4. Panel de vendedores
 - **Ficha:** "Regalo primer pedido web: Disponible" o "Usado · pedido #N, fecha" (8.3).

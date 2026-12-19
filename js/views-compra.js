@@ -190,8 +190,8 @@
   }
   function pstep(id, key, title, help, done, body, errKey) {
     return '<section class="pstep' + (done ? ' is-done' : '') + C.errCls(errKey) + '" id="pstep-' + key + '-' + id + '">' +
-      '<div class="pstep-head"><span class="pstep-mark" aria-hidden="true">' + C.icon('check', 13) + '</span>' +
-      '<div><h3 class="pstep-title">' + title + '</h3><p class="pstep-help">' + help + '</p></div></div>' +
+      // sin marca de check junto al título: parecía un casillero para tocar y es solo información
+      '<div class="pstep-head"><div><h3 class="pstep-title">' + title + '</h3><p class="pstep-help">' + help + '</p></div></div>' +
       '<div class="pstep-body">' + body + C.err(errKey) + '</div></section>';
   }
   function opt(id, field, value, label, price, desc, selected) {
@@ -236,7 +236,7 @@
         opt(id, 'garantia', 'con', 'Con reposición', '+' + String(p.garantiaPct).replace('.', ',') + '%' + garPerKg, C.GARANTIA_DESC.con, it.garantia === 'con') +
         opt(id, 'garantia', 'sin', 'Sin reposición', 'Sin recargo', C.GARANTIA_DESC.sin, it.garantia === 'sin') +
         '</div>' +
-        (it.garantia === 'con' ? '<ul class="benefits reveal">' + C.GARANTIA_BENEFICIOS.map(function (b) { return '<li><span class="box is-on" aria-hidden="true">' + C.icon('check', 13) + '</span>' + e(b) + '</li>'; }).join('') + '</ul>' : ''),
+        (it.garantia === 'con' ? '<ul class="benefits reveal">' + C.GARANTIA_BENEFICIOS.map(function (b) { return '<li>' + e(b) + '</li>'; }).join('') + '</ul>' : ''),
         'p.' + id + '.garantia');
 
     return '<article class="card card-strong pcard is-open">' +
@@ -597,20 +597,20 @@
       bar: { left: C.btn('Atrás', { action: 'compraBack', arg: 4 }), right: C.btn('Confirmar pedido', { primary: true, action: 'placeOrder' }) }
     });
   });
-  /* Subtotal, envío y regalo + la diferencia con otros canales, calculada con ESTE pedido */
+  /* Subtotal, envío y regalo. Titular: cuánto ahorra ESTE pedido frente a WhatsApp.
+     Lo que pagaría por otro canal va tachado al lado (se entiende sin explicarlo). */
   function confirmTotals() {
-    const B = C.BENEFICIO, env = C.envioCalc(C.cartSubtotal()), r = C.regaloCalc();
+    const B = C.BENEFICIO, env = C.envioCalc(C.cartSubtotal()), r = C.regaloCalc(), ah = C.ahorroCarrito();
     const kv = function (k, v) { return '<div class="kv-row"><dt>' + k + '</dt><dd>' + v + '</dd></div>'; };
+    const tachado = function (v) { return ' <s class="bweb-otro" title="Por WhatsApp, llamada o correo">' + v + '</s>'; };
     const rows = kv('Subtotal', C.bs(env.subtotal)) +
-      kv('Envío', env.gratis ? '<strong>Gratis</strong> · pedido web' : C.bs(B.costoEnvio) + ' <span class="muted small">· faltan ' + C.bs(env.falta) + ' para envío gratis</span>') +
-      (r.kg ? kv('Regalo primer pedido', '<strong>' + C.regaloTexto(r.kg) + '</strong> · Bs 0') : '');
-    // Contraste personalizado: qué pasaría con este mismo pedido por WhatsApp, llamada o correo
-    let vs = '';
-    const pagaria = C.cobroOtros() && env.gratis && env.subtotal < B.umbralOtros;
-    if (pagaria) vs = 'Por WhatsApp, llamada o correo este pedido pagaría ' + C.bs(B.costoEnvio) + ' de envío' + (r.kg ? ' y no llevaría el regalo' : '');
-    else if (r.kg) vs = 'Por WhatsApp, llamada o correo este pedido no llevaría el regalo';
-    return '<section class="bweb is-linea" data-clarity="beneficio-web" aria-label="Beneficios de pedir en la web">' + '<p class="bweb-tag">Solo en la web</p>' +
-      '<dl class="kv">' + rows + '</dl>' + (vs ? '<p class="bweb-vs">' + vs + '</p>' : '') + '</section>';
+      kv('Envío', env.gratis ? '<strong>Gratis</strong>' + (ah.envio ? tachado(C.bs(ah.envio)) : '') : C.bs(B.costoEnvio) + ' <span class="muted small">· faltan ' + C.bs(env.falta) + ' para envío gratis</span>') +
+      (r.kg ? kv('Regalo primer pedido', '<strong>' + C.regaloTexto(r.kg) + '</strong> · Bs 0' + tachado(C.bs(ah.regalo))) : '');
+    const head = ah.total
+      ? '<p class="bweb-ahorro is-lg"><span class="bweb-pill">Web</span>Ahorras <strong>' + C.bs(ah.total) + '</strong> frente a WhatsApp</p>'
+      : '<p class="bweb-tag">Solo en la web</p>';
+    return '<section class="bweb is-linea" data-clarity="beneficio-web" aria-label="Beneficios de pedir en la web">' + head +
+      '<dl class="kv">' + rows + '</dl>' + (ah.total ? '<p class="bweb-vs">Tachado: lo que pagarías por WhatsApp, llamada o correo</p>' : '') + '</section>';
   }
   A.downloadContract = function () { C.toast('Descargando contrato.pdf (simulado)'); };
 
@@ -628,7 +628,7 @@
       id: a.nextPedido++,
       creado: C.isoDate(C.DEMO_TODAY) + 'T' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0'),
       entregaFecha: cart.fecha, franja: cart.franja.trim(), sucursal: s.dir, recepcionista: r.nombre,
-      pago: PAGOS[cart.pago], total: total, subtotal: env.subtotal, envio: env.costo,
+      pago: PAGOS[cart.pago], total: total, subtotal: env.subtotal, envio: env.costo, ahorro: C.ahorroWeb(env.subtotal, reg.kg),
       items: cart.selected.map(function (id) { const c = C.itemCalc(id); return { name: c.p.name, config: c.config, qty: c.qtyLabel, price: Math.round(c.total) }; })
     };
     // El regalo se usa con el primer pedido web que lleva arrobas de papa
@@ -647,13 +647,20 @@
     if (!C.S.session.loggedIn) return { redirect: '/acceso?modo=login' };
     if (!C.S.lastOrderId) return { redirect: '/cuenta/pedidos' };
     const o = C.S.account.pedidos.find(function (x) { return x.id === C.S.lastOrderId; }) || {};
-    const gano = [];
-    if (o.envio === 0) gano.push('Ahorraste ' + C.bs(C.BENEFICIO.costoEnvio) + ' de envío');
-    if (o.regaloKg) gano.push('Llevas ' + C.regaloTexto(o.regaloKg) + ' de regalo');
-    const extra = gano.length ? '<span class="bweb-done" data-clarity="beneficio-web"><span class="bweb-pill">Web</span>' + gano.join(' · ') + '</span>' : '';
+    // Publicidad grande: cuánto ahorró por pedir en la web y no por WhatsApp
+    const ah = o.envio != null ? C.ahorroPedido(o) : { total: 0 };
+    const det = [];
+    const fila = function (k, v) { return '<div><dt>' + k + '</dt><dd>' + C.bs(v) + '</dd></div>'; };
+    if (ah.envio) det.push(fila('Envío gratis', ah.envio));
+    if (o.regaloKg) det.push(fila(o.regaloKg + ' kg papa de regalo', ah.regalo));
+    const promo = ah.total
+      ? '<section class="ahorro-hero" data-clarity="beneficio-web" aria-label="Lo que ahorraste por pedir en la web">' +
+        '<p class="ahorro-k">Por pedir en la web y no por WhatsApp ahorraste</p><p class="ahorro-v">' + C.bs(ah.total) + '</p>' +
+        '<dl class="ahorro-det">' + det.join('') + '</dl></section>'
+      : '';
     return {
       layout: 'plain', title: 'Pedido realizado',
-      html: C.success('Pedido realizado', 'Pedido #' + C.S.lastOrderId + extra, C.btn('Ver pedidos realizados', { primary: true, block: true, action: 'seeOrders' }))
+      html: C.success('Pedido realizado', 'Pedido #' + C.S.lastOrderId, C.btn('Ver pedidos realizados', { primary: true, block: true, action: 'seeOrders' }), promo)
     };
   });
   A.seeOrders = function () {

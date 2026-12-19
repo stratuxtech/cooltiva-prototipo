@@ -24,15 +24,12 @@
     }).join('');
     const n = sel.length;
     const label = n === 0 ? 'Ningún producto seleccionado' : (n === 1 ? '1 producto seleccionado' : n + ' productos seleccionados');
-    // Beneficio web: columna derecha en escritorio; en mobile, compacto entre el título y los productos
-    const bweb = function (compact) { return C.beneficioWeb({ lead: 'envio', regalo: C.regaloDisponible(), compact: compact }); };
-    const html = '<div class="tienda-grid"><div class="tienda-main">' + head('Tienda', '', 'Elige uno o ambos productos.') +
-      '<div class="show-m">' + bweb(true) + '</div>' +
+    // La publicidad (Web vs WhatsApp) la pone el layout: panel derecho en escritorio, fija arriba en mobile
+    const html = '<div class="tienda-main">' + head('Tienda', '', 'Elige uno o ambos productos.') +
       '<div class="prod-grid">' + cards + '</div>' +
       '<div class="buy-bar"><span class="buy-count' + (n ? ' is-on' : '') + '">' + label + '</span>' +
-      C.btn('Comprar', { primary: true, action: 'comprar', disabled: n === 0 }) + '</div></div>' +
-      '<aside class="tienda-side hide-m" aria-label="Beneficios de pedir en la web">' + bweb(false) + '</aside></div>';
-    return page('tienda', html, { title: 'Tienda', full: true });
+      C.btn('Comprar', { primary: true, action: 'comprar', disabled: n === 0 }) + '</div></div>';
+    return page('tienda', html, { title: 'Tienda', full: true, promo: true });
   });
 
   A.tiendaToggle = function (el) {
@@ -82,8 +79,9 @@
   function orderWeb(o) {
     if (o.envio == null) return '';
     const cell = function (k, v) { return '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>'; };
+    const ah = C.ahorroPedido(o);
     return '<section class="order-web" data-clarity="beneficio-web" aria-label="Beneficios de este pedido">' +
-      (o.envio === 0 ? '<span class="bweb-pill">Ahorraste ' + C.bs(C.BENEFICIO.costoEnvio) + ' de envío</span>' : '') +
+      (ah.total ? '<span class="bweb-pill">Ahorraste ' + C.bs(ah.total) + ' frente a WhatsApp</span>' : '') +
       '<dl class="order-web-dl">' + cell('Envío', o.envio ? C.bs(o.envio) : 'Gratis · pedido web') +
       (o.regaloKg ? cell('Regalo primer pedido', C.regaloTexto(o.regaloKg)) : '') + '</dl></section>';
   }

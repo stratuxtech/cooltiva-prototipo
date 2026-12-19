@@ -53,6 +53,7 @@
   /* ---------- Layout del panel ---------- */
   const NAV = [
     { id: 'empresas', label: 'Empresas', icon: 'building', href: '#/panel/empresas' },
+    { id: 'notificaciones', label: 'Notificaciones', short: 'Avisos', icon: 'bell', href: '#/panel/notificaciones' },
     { id: 'nueva', label: 'Nueva cuenta', short: 'Nueva', icon: 'plus', href: '#/panel/nueva/contacto' },
     { id: 'registro', label: 'Registro de cambios', short: 'Registro', icon: 'history', href: '#/panel/registro' },
     { id: 'equipo', label: 'Equipo', icon: 'users', href: '#/panel/equipo' }
@@ -63,7 +64,7 @@
     const nav = function (cls) {
       return NAV.map(function (i) {
         const on = page.nav === i.id;
-        const count = i.id === 'registro' && n ? '<span class="pn-count">' + n + '</span>' : '';
+        const count = i.id === 'notificaciones' && n ? '<span class="pn-count" aria-label="' + n + ' nuevas">' + n + '</span>' : '';
         return '<a class="' + cls + (on ? ' is-active' : '') + '" href="' + i.href + '"' + (on ? ' aria-current="page"' : '') + '>' + C.icon(i.icon, 19) +
           '<span>' + (cls === 'pn-tab' ? (i.short || i.label) : i.label) + '</span>' + count + '</a>';
       }).join('');
@@ -77,8 +78,7 @@
       : '';
     return '<div class="pn">' +
       '<header class="pn-top"><a class="pn-brand" href="#/panel/empresas"><img src="assets/logo-cooltiva.png" alt="Cooltiva" width="110" height="31"><span class="pn-brand-t">Panel de vendedores</span></a>' +
-      '<div class="pn-top-right"><a class="pn-bell" href="#/panel/registro" aria-label="Cambios nuevos del equipo: ' + n + '">' + C.icon('bell', 20) + (n ? '<span class="pn-dot">' + n + '</span>' : '') + '</a>' +
-      '<button type="button" class="pn-persona" data-action="pnPersonaMenu" aria-haspopup="menu" aria-expanded="' + !!C.ui.personaMenu + '" aria-label="Perfil: ' + e(me.nombre) + '">' + avatar(me.nombre) +
+      '<div class="pn-top-right"><button type="button" class="pn-persona" data-action="pnPersonaMenu" aria-haspopup="menu" aria-expanded="' + !!C.ui.personaMenu + '" aria-label="Perfil: ' + e(me.nombre) + '">' + avatar(me.nombre) +
       '<span class="pn-persona-t"><strong>' + e(me.nombre) + '</strong><span>' + e(me.rol) + '</span></span>' + C.icon('chevDown', 16) + '</button>' + menu + '</div></header>' +
       '<div class="pn-body"><aside class="pn-side" aria-label="Navegación del panel"><nav class="pn-nav">' + nav('pn-link') + '</nav></aside>' +
       '<main class="pn-main" id="main"><div class="pn-content' + (page.narrow ? ' is-narrow' : '') + '">' + page.html + '</div></main></div>' +
@@ -553,12 +553,26 @@
       (revertible ? '<div class="pn-entry-foot">' + C.btn(l.actor === P().persona ? 'Deshacer' : 'Revertir', { sm: true, icon: 'refresh', action: 'pnRevert', arg: l.id }) + '</div>' : '') +
       '</article>';
   }
+  /* Notificaciones: lo que cambiaron el resto del equipo y los clientes. Al abrirlas quedan vistas. */
+  C.route('/panel/notificaciones', function () {
+    const g = guard(); if (g) return g;
+    // las nuevas se calculan una vez por visita, para que no desaparezcan al re-pintar
+    if (!C.ui.notifNuevas) { C.ui.notifNuevas = unseen().map(function (l) { return l.id; }); C.ui.notifNuevas.forEach(function (id) { seenList().push(id); }); C.save(); }
+    const nuevos = C.ui.notifNuevas;
+    const deOtros = P().log.filter(function (l) { return l.actor !== P().persona; }).sort(function (a, b) { return b.fecha.localeCompare(a.fecha); });
+    const nuevas = deOtros.filter(function (l) { return nuevos.indexOf(l.id) > -1; });
+    const antes = deOtros.filter(function (l) { return nuevos.indexOf(l.id) < 0; }).slice(0, 10);
+    const list = function (arr) { return arr.map(function (l) { return entryCard(l, true, { isNew: nuevos.indexOf(l.id) > -1 }); }).join(''); };
+    const html = '<div class="pn-head"><h1 class="h1">Notificaciones</h1></div>' +
+      '<section class="pn-feed">' + (nuevas.length ? list(nuevas) : '<div class="pn-empty card card-pad">' + C.icon('bell', 22) + '<p><strong>No tienes notificaciones nuevas</strong></p><p class="muted small">Aquí aparecen los cambios que hacen otros vendedores y tus clientes.</p></div>') + '</section>' +
+      (antes.length ? '<h2 class="h3 mt-24 mb-12">Anteriores</h2><section class="pn-feed">' + list(antes) + '</section>' : '');
+    return { layout: 'panel', nav: 'notificaciones', title: 'Notificaciones', html: html, narrow: true };
+  });
+
   C.route('/panel/registro', function () {
     const g = guard(); if (g) return g;
     const d = C.ui.draft;
     const nuevos = unseen().map(function (l) { return l.id; });
-    // al abrir el registro, las novedades quedan vistas
-    nuevos.forEach(function (id) { seenList().push(id); }); C.save();
     const entries = P().log.filter(function (l) {
       if (d.rEmp && l.empresaId !== d.rEmp) return false;
       if (d.rPer && l.actor !== d.rPer) return false;

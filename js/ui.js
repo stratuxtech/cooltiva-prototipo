@@ -144,9 +144,9 @@
       '</div>';
   };
 
-  C.success = function (title, body, actions) {
+  C.success = function (title, body, actions, extra) {
     return '<div class="success"><div class="success-icon">' + C.icon('check', 30) + '</div><h2 class="h2">' + e(title) + '</h2>' +
-      (body ? '<p class="success-body">' + body + '</p>' : '') + (actions ? '<div class="success-actions">' + actions + '</div>' : '') + '</div>';
+      (body ? '<p class="success-body">' + body + '</p>' : '') + (extra || '') + (actions ? '<div class="success-actions">' + actions + '</div>' : '') + '</div>';
   };
 
   C.pending = function (title, text) {
@@ -179,10 +179,12 @@
   };
 
   /* ===== Beneficios por pedir en la web =====
-     Un solo componente ("beneficio-web", nombre fijo para Clarity) en tres tamaños:
-     · completo (inicio y tienda): las reglas y la diferencia con WhatsApp, llamada o correo
-     · estado (resumen del wizard): cuánto falta para el envío gratis y cuánto regalo lleva
-     · línea (confirmar, pedidos, barra mobile): el resultado en una o dos filas */
+     Mensaje único: "Por WhatsApp te sale más caro; en la web gastas menos".
+     Todas las piezas llevan data-clarity="beneficio-web" (nombre fijo para Clarity):
+     · compara (acceso fija abajo, tienda panel derecho / fija arriba en mobile): Web vs WhatsApp en dos filas
+     · estado (resumen del wizard y su modal): cuánto ahorras, cuánto falta para el envío gratis, regalo
+     · línea (barra "Tu pedido" en mobile): el ahorro en una línea
+     · ahorro (confirmar, pedido realizado, pedidos): cuánto ahorró ESE pedido frente a WhatsApp */
   C.cobroOtros = function () { return C.S.demo.cobroOtros !== false; };
   C.regaloDisponible = function () { return !C.S.session.loggedIn || !C.S.account.regalo; };
   C.envioCalc = function (subtotal) {
@@ -200,40 +202,59 @@
   C.regaloTexto = function (kg) { return kg + ' kg papa de ' + C.BENEFICIO.regaloCalibre.toLowerCase(); };
   const bwebTag = '<p class="bweb-tag">Solo en la web</p>';
 
-  /* Completo · o.lead: 'regalo' (registro) | 'envio' (login y tienda) · o.regalo: mostrar la línea del regalo */
-  C.beneficioWeb = function (o) {
+  /* Ahorro frente a WhatsApp, llamada o correo, calculado con un pedido concreto:
+     · envío: Bs 35 si la web lo da gratis y por otro canal se cobraría (Bs 300 a Bs 999, con el cobro vigente)
+     · regalo: los kg de papa de tercera valorizados a su precio base por kg (supuesto del prototipo) */
+  C.ahorroWeb = function (subtotal, regaloKg) {
+    const B = C.BENEFICIO, s = Math.round(subtotal || 0);
+    const envio = C.cobroOtros() && s >= B.umbralWeb && s < B.umbralOtros ? B.costoEnvio : 0;
+    const regalo = Math.round((regaloKg || 0) * C.PRODUCTS.papa.sizes[B.regaloCalibre].price);
+    return { envio: envio, regalo: regalo, total: envio + regalo };
+  };
+  C.ahorroPedido = function (o) { return o.ahorro || C.ahorroWeb(o.subtotal, o.regaloKg); };
+  C.ahorroCarrito = function () { return C.ahorroWeb(C.cartSubtotal(), C.regaloCalc().kg); };
+
+  /* Comparación Web vs WhatsApp (la "publicidad"): un titular y una tabla de dos filas.
+     o.size: 'panel' (tienda escritorio) | 'strip' (tienda mobile, fija arriba) | 'bar' (acceso, fija abajo)
+     Sin el cobro vigente la fila del envío no aplica (por otros canales también sería gratis). */
+  C.compara = function (o) {
     o = o || {};
-    const B = C.BENEFICIO, conRegalo = o.regalo !== false;
-    const envio = '<li><strong>Envío gratis desde ' + C.bs(B.umbralWeb) + '</strong><span>Si es menos, el envío cuesta ' + C.bs(B.costoEnvio) + '</span></li>';
-    const regalo = '<li><strong>Primer pedido: +' + B.regaloKgPorArroba + ' kg de papa por cada arroba</strong><span>Papa de ' + B.regaloCalibre.toLowerCase() + ' de regalo, una sola vez</span></li>';
-    const items = conRegalo ? (o.lead === 'regalo' ? regalo + envio : envio + regalo) : envio;
-    const vs = C.cobroOtros()
-      ? '<p class="bweb-vs">Por WhatsApp, llamada o correo: envío gratis desde ' + C.bs(B.umbralOtros) + (conRegalo ? ' y sin regalo' : '') + '</p>'
-      : (conRegalo ? '<p class="bweb-vs">El regalo no aplica a pedidos por WhatsApp, llamada o correo</p>' : '');
-    return '<section class="bweb' + (o.compact ? ' is-compact' : '') + '" data-clarity="beneficio-web" aria-label="Beneficios de pedir en la web">' +
-      bwebTag + '<ul class="bweb-list">' + items + '</ul>' + vs + '</section>';
+    const B = C.BENEFICIO, conRegalo = o.regalo !== false && C.regaloDisponible(), conEnvio = C.cobroOtros();
+    if (!conRegalo && !conEnvio) return '';
+    const row = function (k, web, otro) { return '<tr><th scope="row">' + k + '</th><td class="is-web">' + web + '</td><td class="is-otro">' + otro + '</td></tr>'; };
+    return '<section class="vsweb is-' + (o.size || 'panel') + '" data-clarity="beneficio-web" aria-label="Por la web gastas menos que por WhatsApp">' +
+      '<p class="vsweb-h">Por WhatsApp te sale más caro</p>' +
+      '<table class="vsweb-t"><thead><tr><td></td><th scope="col" class="is-web"><span>Web</span></th><th scope="col" class="is-otro">WhatsApp<span class="vsweb-otros">, llamada o correo</span></th></tr></thead><tbody>' +
+      (conEnvio ? row('Envío gratis desde', C.bs(B.umbralWeb), C.bs(B.umbralOtros)) : '') +
+      (conRegalo ? row('Papa de regalo, 1.<sup>er</sup> pedido', '+' + B.regaloKgPorArroba + ' kg por @', 'No') : '') +
+      '</tbody></table></section>';
   };
 
-  /* Estado · dentro del resumen "Tu pedido" del wizard */
+  /* Estado · dentro del resumen "Tu pedido" del wizard (y su modal en mobile) */
   C.beneficioEstado = function () {
-    const B = C.BENEFICIO, env = C.envioCalc(C.cartSubtotal()), r = C.regaloCalc();
+    const B = C.BENEFICIO, env = C.envioCalc(C.cartSubtotal()), r = C.regaloCalc(), ah = C.ahorroCarrito();
     const row = function (k, v) { return '<div class="bweb-row"><span class="muted">' + k + '</span><span class="bweb-val">' + v + '</span></div>'; };
+    // Titular: cuánto ahorra este pedido frente a WhatsApp; si todavía no ahorra, la etiqueta de siempre
+    const tag = ah.total ? '<p class="bweb-ahorro"><span class="bweb-pill">Web</span>Ahorras <strong>' + C.bs(ah.total) + '</strong> frente a WhatsApp</p>' : bwebTag;
     const envVal = env.subtotal === 0 ? 'Gratis desde ' + C.bs(B.umbralWeb) : (env.gratis ? '<strong>Gratis</strong> ' + C.icon('check', 14) : C.bs(B.costoEnvio));
     const hint = env.gratis ? 'Tu envío es gratis por pedir en la web' : 'Faltan <strong>' + C.bs(env.falta) + '</strong> para envío gratis';
     let reg = '';
     if (r.disponible) {
       reg = row('Regalo primer pedido', r.kg ? '<strong>' + C.regaloTexto(r.kg) + '</strong>' : (r.sinPapa ? 'Pide papa: +1 kg por arroba' : '+1 kg por cada arroba de papa'));
     }
-    return '<section class="bweb is-estado" data-clarity="beneficio-web" aria-label="Beneficios de pedir en la web">' + bwebTag +
+    return '<section class="bweb is-estado" data-clarity="beneficio-web" aria-label="Beneficios de pedir en la web">' + tag +
       row('Envío', envVal) + '<div class="bweb-prog">' + C.meter(env.subtotal, B.umbralWeb, env.gratis ? 'Envío gratis alcanzado' : 'Faltan ' + C.bs(env.falta) + ' para envío gratis', 'meter-web') +
       '<p class="bweb-hint">' + hint + '</p></div>' + reg + '</section>';
   };
 
-  /* Línea · barra "Tu pedido" en mobile */
+  /* Línea · barra "Tu pedido" en mobile: primero el ahorro frente a WhatsApp, después lo que falta */
   C.beneficioLinea = function () {
-    const B = C.BENEFICIO, env = C.envioCalc(C.cartSubtotal()), r = C.regaloCalc();
-    const t = env.subtotal === 0 ? 'Envío gratis desde ' + C.bs(B.umbralWeb) : (env.gratis ? 'Envío gratis' : 'Faltan ' + C.bs(env.falta) + ' para envío gratis');
-    return '<span class="sumbar-env" data-clarity="beneficio-web"><span class="bweb-pill">Web</span><span>' + t + (r.kg ? ' · Regalo ' + r.kg + ' kg' : '') + '</span></span>';
+    const B = C.BENEFICIO, env = C.envioCalc(C.cartSubtotal()), ah = C.ahorroCarrito();
+    const parts = [];
+    if (ah.total) parts.push('Ahorras <strong>' + C.bs(ah.total) + '</strong> frente a WhatsApp');
+    if (env.subtotal > 0 && !env.gratis) parts.push('Faltan ' + C.bs(env.falta) + ' para envío gratis');
+    if (!parts.length) parts.push(env.subtotal === 0 ? 'Envío gratis desde ' + C.bs(B.umbralWeb) : 'Envío gratis');
+    return '<span class="sumbar-env" data-clarity="beneficio-web"><span class="bweb-pill">Web</span><span>' + parts.join(' · ') + '</span></span>';
   };
   /* Saldo SIEMPRE visible (menú de Mi Cuenta y arriba del contenido en mobile). No es un botón. */
   C.creditoMini = function (compact) {

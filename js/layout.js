@@ -28,24 +28,29 @@
         : '<a class="um-btn-ghost um-account" href="#/cuenta/tienda">' + C.icon('user', 18) + '<span>Mi cuenta</span></a>')
       : '<div class="um-guest"><a class="um-btn-ghost" href="#/acceso?modo=login">Iniciar sesión</a><a class="um-btn-primary" href="#/acceso?modo=registro">Registrarse</a></div>';
 
+    // Mobile: un solo menú, a la derecha. Con sesión iniciada trae las secciones de Mi cuenta
+    // (ya no hay fila de pestañas arriba del contenido) y después las páginas públicas.
     let html = '<header class="ct-header"><div class="ct-header-inner">' +
-      '<button type="button" class="ct-hamburger" aria-label="Abrir menú" data-action="drawer" data-arg="open">' + C.icon('menu', 20) + '</button>' +
       C.logo(tiendaHref()) +
       '<nav class="ct-nav" aria-label="Navegación principal">' + navLinks + '</nav>' +
       '<div class="ct-header-spacer"></div><div class="ct-actions">' + actions + '</div>' +
+      '<button type="button" class="ct-hamburger" aria-label="Abrir menú" aria-expanded="' + !!C.ui.drawer + '" data-action="drawer" data-arg="open">' + C.icon('menu', 22) + '</button>' +
       '</div></header>';
 
     if (C.ui.drawer) {
+      const accTab = (path.match(/^\/cuenta\/([^/]+)/) || [])[1];
+      const mlink = function (label, href, on) { return '<a class="ct-mobile-nav-link' + (on ? ' is-active' : '') + '" href="' + href + '"' + (on ? ' aria-current="page" data-action="drawer" data-arg="close"' : '') + '>' + label + '</a>'; };
+      const nav = logged
+        ? '<p class="eyebrow ct-mobile-eyebrow">Mi cuenta</p>' + C.ACCOUNT_TABS.map(function (t) { return mlink(t.label, '#/cuenta/' + t.id, t.id === accTab); }).join('') +
+          '<hr class="divider">' + links.filter(function (l) { return l.label !== 'Tienda'; }).map(function (l) { return mlink(l.label, l.href, l.on); }).join('')
+        : links.map(function (l) { return mlink(l.label, l.href, l.on); }).join('');
       html += '<div class="ct-mobile-overlay" data-action="drawer" data-arg="close"></div>' +
-        '<aside class="ct-mobile-sheet" aria-label="Menú">' +
-        '<div class="ct-mobile-sheet-head">' + C.logo(tiendaHref()) +
+        '<aside class="ct-mobile-sheet is-right" aria-label="Menú">' +
+        '<div class="ct-mobile-sheet-head">' + (logged ? '<span class="um-who">' + C.icon('user', 16) + '<span>' + e(C.S.account.empresa) + '</span></span>' : C.logo(tiendaHref())) +
         '<button type="button" class="ct-sheet-close" aria-label="Cerrar menú" data-action="drawer" data-arg="close">' + C.icon('x', 18) + '</button></div>' +
-        '<nav class="ct-mobile-nav">' + links.map(function (l) {
-          return '<a class="ct-mobile-nav-link' + (l.on ? ' is-active' : '') + '" href="' + l.href + '">' + l.label + '</a>';
-        }).join('') + '</nav>' +
+        '<nav class="ct-mobile-nav">' + nav + '</nav>' +
         '<div class="ct-mobile-sheet-foot">' + (logged
-          ? (inAccount ? '' : '<a class="btn btn-block" href="#/cuenta/tienda">' + C.icon('user', 18) + '<span>Mi cuenta</span></a>') +
-            '<button type="button" class="btn btn-block btn-ghost" data-action="logout">' + C.icon('logout', 18) + '<span>Cerrar sesión</span></button>'
+          ? '<button type="button" class="btn btn-block btn-ghost" data-action="logout">' + C.icon('logout', 18) + '<span>Cerrar sesión</span></button>'
           : '<a class="btn btn-block" href="#/acceso?modo=login">Iniciar sesión</a><a class="btn btn-primary btn-block" href="#/acceso?modo=registro">Registrarse</a>') +
         '</div></aside>';
     }
@@ -85,12 +90,16 @@
       const on = t.id === tab;
       return '<a class="acc-link' + (on ? ' is-active' : '') + '" href="#/cuenta/' + t.id + '"' + (on ? ' aria-current="page"' : '') + '>' + t.label + '</a>';
     }).join('');
+    // page.promo: publicidad Web vs WhatsApp · escritorio: panel a la derecha · mobile: fija arriba, bajo el navbar
+    const promo = page.promo ? C.compara({ size: 'panel' }) : '';
     return C.navbar() +
-      '<div class="acc">' +
+      (promo ? '<div class="promo-top show-m">' + C.compara({ size: 'strip' }) + '</div>' : '') +
+      '<div class="acc' + (promo ? ' has-promo' : '') + '">' +
       '<aside class="acc-side" aria-label="Mi cuenta"><p class="eyebrow acc-eyebrow">Mi cuenta</p>' +
-      '<nav class="acc-nav">' + nav + '<button type="button" class="acc-link acc-logout-m" data-action="logout">Cerrar sesión</button></nav>' + (tab === 'credito' ? '' : '<div class="hide-m">' + C.creditoMini() + '</div>') +
+      '<nav class="acc-nav">' + nav + '</nav>' + (tab === 'credito' ? '' : '<div class="hide-m">' + C.creditoMini() + '</div>') +
       '<div class="acc-side-foot"><button type="button" class="acc-link" data-action="logout">Cerrar sesión</button></div></aside>' +
       '<main class="acc-main" id="main"><div class="acc-content' + (page.wide ? ' is-wide' : '') + (page.full ? ' is-full' : '') + '">' + (tab === 'credito' ? '' : '<div class="show-m">' + C.creditoMini(true) + '</div>') + page.html + '</div></main>' +
+      (promo ? '<aside class="acc-promo hide-m" aria-label="Por la web gastas menos">' + promo + '</aside>' : '') +
       '</div>' + C.footer();
   };
 

@@ -15,12 +15,11 @@
       cls: 'seg-block auth-toggle', aria: 'Elegir acción', value: modo, action: 'authMode',
       options: [{ value: 'registro', label: 'Registrar' }, { value: 'login', label: 'Iniciar sesión' }]
     });
-    // Beneficio web junto al formulario: en Registrar manda el regalo (cliente nuevo); en Iniciar sesión, el envío (lo hace volver)
-    const bweb = C.beneficioWeb({ lead: modo === 'login' ? 'envio' : 'regalo' });
+    // Publicidad fija abajo (acompaña el scroll): por WhatsApp te sale más caro, en la web gastas menos
     return {
-      layout: 'public', mainCls: 'pub-center', title: modo === 'login' ? 'Iniciar sesión' : 'Registrarse',
-      html: '<div class="auth-wrap"><section class="auth">' + toggle + (modo === 'login' ? loginForm() : registroForm()) + '</section>' +
-        '<aside class="auth-side" aria-label="Beneficios de pedir en la web">' + bweb + '</aside></div>'
+      layout: 'public', mainCls: 'pub-center has-promo', title: modo === 'login' ? 'Iniciar sesión' : 'Registrarse',
+      html: '<section class="auth">' + toggle + (modo === 'login' ? loginForm() : registroForm()) + '</section>' +
+        '<div class="promo-bottom">' + C.compara({ size: 'bar' }) + '</div>'
     };
   });
 

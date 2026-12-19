@@ -28,7 +28,7 @@ La especificación completa está en `docs/arquitectura_de_informacion_y_user_fl
 - **Ficha:** Usuarios, Datos legales, Sucursales, Recepcionistas, Crédito, Pedidos e Historial.
   **Todo se edita, siempre en modal**; eliminar pide confirmación.
 - **Confianza con trazabilidad:** guardar aplica el cambio al instante, queda en el **Registro de cambios** con el valor
-  anterior y se avisa al equipo (campana y "Nuevo"). Otro vendedor puede **revertirlo**. No hay aprobaciones previas.
+  anterior y se avisa al equipo (sección **Notificaciones** del menú izquierdo, con contador y "Nuevo"). Otro vendedor puede **revertirlo**. No hay aprobaciones previas.
 - **Crédito:** el vendedor **prepara** la solicitud (carga los documentos en un modal, con "cargado por [vendedor]") y la
   **envía al cliente para firmar** (correo y WhatsApp, sin avisos dentro de la tienda). La firma y la autorización las hace
   siempre el cliente desde su celular o PC. Fases: Sin crédito → En preparación → Pendiente de firma → En revisión → Aprobado.
@@ -40,19 +40,27 @@ La especificación completa está en `docs/arquitectura_de_informacion_y_user_fl
 - **Regalo del primer pedido web:** la ficha muestra si está disponible o ya se usó (pedido y fecha).
 - **Equipo:** agregar y editar vendedores en modal.
 
-## Beneficios por pedir en la web (ronda 8, 18 dic 2026)
+## Beneficios por pedir en la web (rondas 8 y 9, 18 dic 2026)
 
-Meta: que el cliente HORECA deje WhatsApp, llamada y correo. Un solo componente **"Solo en la web"**
-(`C.beneficioWeb`, `C.beneficioEstado`, `C.beneficioLinea` en `js/ui.js`; reglas en `C.BENEFICIO`, `js/data.js`):
+Meta: que el cliente HORECA deje WhatsApp, llamada y correo. Mensaje único: **"Por WhatsApp te sale más caro"**
+(`C.compara`, `C.beneficioEstado`, `C.beneficioLinea`, `C.ahorroWeb` en `js/ui.js`; reglas en `C.BENEFICIO`, `js/data.js`):
 
 - Envío gratis desde **Bs 300** de subtotal en la web (debajo, Bs 35 que se suman al total y al crédito);
   por WhatsApp, llamada o correo desde Bs 1.000.
 - Primer pedido web: **1 kg de papa de tercera por arroba completa** de papa, una vez por empresa (`empresa.regalo`).
-- Dónde: inicio (registro con el regalo primero, login con el envío primero), tienda (columna derecha; compacto en mobile),
-  resumen del wizard (pegado al total), tercera línea de la barra mobile, confirmar (con la diferencia calculada con ese
-  pedido), pedido realizado y tarjetas de Pedidos. Identificador fijo para Clarity: `data-clarity="beneficio-web"`.
-- Marcador de wireframe: borde punteado + etiqueta negra (el fondo negro sigue significando "supera tu crédito").
+- **Comparación Web vs WhatsApp** (titular + tabla de dos filas): card fija abajo en Registrar e Iniciar sesión; en la
+  Tienda, panel propio a la derecha (escritorio) o franja fija arriba (mobile y tablet).
+- **Ahorro frente a WhatsApp** de cada pedido = envío que se cobraría por otro canal + regalo valorizado al precio base de
+  la papa de tercera (supuesto). Se ve en el resumen del wizard y su hoja mobile, la barra mobile, Confirmar (lo del otro
+  canal tachado), Pedido realizado (en grande) y Pedidos (`pedido.ahorro`).
+- Identificador fijo para Clarity: `data-clarity="beneficio-web"`. Marcador de wireframe: borde punteado.
 - Los pedidos de ejemplo de El Fogón son anteriores al programa: no muestran envío ni regalo y su regalo sigue disponible.
+
+## Ronda 9 (18 dic 2026)
+
+- Mobile: un solo menú a la **derecha** del navbar, con las secciones de Mi cuenta; ya no hay fila de pestañas.
+- Producto: sin marcas de check junto a cada paso (parecían casilleros) y beneficios de la garantía como viñetas.
+- Panel: **Notificaciones** es una sección del menú izquierdo (nuevas + anteriores, vacío explicado); sin campana arriba.
 
 ## Comprador: cambios de la ronda 4
 
@@ -68,7 +76,7 @@ Meta: que el cliente HORECA deje WhatsApp, llamada y correo. Un solo componente 
 - Entrar o salir de la sesión con la cuenta demo.
 - Crédito de la cuenta: **Aprobado / En revisión / Sin crédito**, con línea, usado y plazo.
 - Beneficios web: regalo del primer pedido **Disponible / Ya usado**, y si ya rige el cobro de envío por WhatsApp,
-  llamada o correo ("Todavía no" oculta la comparación).
+  llamada o correo ("Todavía no" oculta la fila del envío).
 - Rol del registro (con *Recepcionista*, se marca solo "Yo soy el recepcionista").
 - Cargar o vaciar los datos de la cuenta, para ver los estados vacíos.
 - Atajo: pedido listo para pagar.
@@ -78,7 +86,7 @@ El estado se guarda en el navegador (`localStorage`), así que un recargo no pie
 ## Estilo
 
 Blanco y negro con Arial. El único color es el logo real de Cooltiva. La navbar replica la estructura y las medidas de
-staging.cooltiva.market (64 px, sticky, hamburguesa con drawer bajo 860 px), sin lupa ni carrito. Con la sesión iniciada
+staging.cooltiva.market (64 px, sticky), sin lupa ni carrito. Bajo 860 px, un solo menú a la derecha con drawer. Con la sesión iniciada
 muestra "Mi cuenta".
 
 ## Comportamientos que el PNG no mostraba

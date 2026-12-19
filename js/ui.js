@@ -200,10 +200,21 @@
     return { disponible: true, kg: arrobas * C.BENEFICIO.regaloKgPorArroba, sinPapa: false };
   };
   C.regaloTexto = function (kg) { return kg + ' kg papa de ' + C.BENEFICIO.regaloCalibre.toLowerCase(); };
-  // Encabezado negro de las piezas del wizard cuando el pedido todavía no ahorra nada
-  const bwebTag = '<p class="bweb-band">Por WhatsApp te sale más caro</p>';
-  const bwebAhorro = function (total) { return '<p class="bweb-band">Ahorras <strong>' + C.bs(total) + '</strong> frente a WhatsApp</p>'; };
-  C.bwebBand = function (total) { return total ? bwebAhorro(total) : bwebTag; };
+  /* Franja negra del wizard (resumen, modal y Confirmar): dice lo que es verdad para ESTE pedido.
+     Solo afirma "más caro por WhatsApp" cuando hay diferencia; si no, habla del envío. */
+  C.bwebBand = function (ah, env) {
+    let t;
+    if (ah.total) t = 'Por WhatsApp te saldría <strong>' + C.bs(ah.total) + ' más caro</strong>';
+    else if (!env.subtotal) t = 'En la web, envío gratis desde ' + C.bs(C.BENEFICIO.umbralWeb);
+    else if (env.gratis) t = 'Envío gratis incluido';
+    else t = 'Te faltan <strong>' + C.bs(env.falta) + '</strong> para envío gratis';
+    return '<p class="bweb-band">' + t + '</p>';
+  };
+  /* Recordatorio de umbrales para pedidos sin diferencia de canal (solo con el cobro vigente) */
+  C.umbralesTexto = function (lead) {
+    const B = C.BENEFICIO;
+    return C.cobroOtros() ? (lead || 'En la web') + ', envío gratis desde <strong class="nw">' + C.bs(B.umbralWeb) + '</strong>. Por WhatsApp, llamada o correo, recién desde <span class="nw">' + C.bs(B.umbralOtros) + '</span>.' : '';
+  };
 
   /* Ahorro frente a WhatsApp, llamada o correo, calculado con un pedido concreto:
      · envío: Bs 35 si la web lo da gratis y por otro canal se cobraría (Bs 300 a Bs 999, con el cobro vigente)
@@ -216,6 +227,18 @@
   };
   C.ahorroPedido = function (o) { return o.ahorro || C.ahorroWeb(o.subtotal, o.regaloKg); };
   C.ahorroCarrito = function () { return C.ahorroWeb(C.cartSubtotal(), C.regaloCalc().kg); };
+  /* Todo lo ahorrado en pedidos web (Pedido realizado y Pedidos) */
+  C.ahorroAcumulado = function () {
+    return C.S.account.pedidos.reduce(function (t, o) { return t + (o.envio != null ? C.ahorroPedido(o).total : 0); }, 0);
+  };
+  /* "envío gratis (Bs 35) y 10 kg de papa de regalo (Bs 61)" */
+  C.ahorroDetalle = function (ah, kg) {
+    const p = [];
+    if (ah.envio) p.push('envío gratis (' + C.bs(ah.envio) + ')');
+    if (kg) p.push(kg + ' kg de papa de regalo (' + C.bs(ah.regalo) + ')');
+    const t = p.join(' y ');
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  };
 
   /* Publicidad "Por WhatsApp te sale más caro": bloque negro con redacción de landing (sin tablas).
      o.size: 'bar' (acceso, fija abajo) | 'panel' (tienda escritorio, columna derecha) | 'strip' (tienda mobile, fija arriba)
@@ -254,13 +277,15 @@
   C.beneficioEstado = function () {
     const B = C.BENEFICIO, env = C.envioCalc(C.cartSubtotal()), r = C.regaloCalc(), ah = C.ahorroCarrito();
     const row = function (k, v) { return '<div class="bweb-row"><span class="muted">' + k + '</span><span class="bweb-val">' + v + '</span></div>'; };
-    // Titular: cuánto ahorra este pedido frente a WhatsApp; si todavía no ahorra, la etiqueta de siempre
-    const tag = C.bwebBand(ah.total);
+    const tag = C.bwebBand(ah, env);
     const envVal = env.subtotal === 0 ? 'Gratis desde ' + C.bs(B.umbralWeb) : (env.gratis ? '<strong>Gratis</strong> ' + C.icon('check', 14) : C.bs(B.costoEnvio));
-    const hint = env.gratis ? 'Tu envío es gratis por pedir en la web' : 'Faltan <strong>' + C.bs(env.falta) + '</strong> para envío gratis';
+    // La ayuda no repite la franja: si la franja ya dice lo que falta, compara con WhatsApp
+    const hint = env.gratis
+      ? (ah.envio ? 'Por WhatsApp pagarías ' + C.bs(ah.envio) + ' de envío' : 'Envío gratis alcanzado')
+      : (ah.total || !C.cobroOtros() ? 'Faltan <strong>' + C.bs(env.falta) + '</strong> para envío gratis' : 'Por WhatsApp necesitarías ' + C.bs(B.umbralOtros) + ' para no pagarlo');
     let reg = '';
     if (r.disponible) {
-      reg = row('Regalo primer pedido', r.kg ? '<strong>' + C.regaloTexto(r.kg) + '</strong>' : (r.sinPapa ? 'Pide papa: +1 kg por arroba' : '+1 kg por cada arroba de papa'));
+      reg = row('Papa de regalo', r.kg ? '<strong>' + r.kg + ' kg gratis</strong>' : (r.sinPapa ? 'Pide papa: +1 kg por arroba' : '+1 kg por cada arroba de papa'));
     }
     return '<section class="bweb is-estado" data-clarity="beneficio-web" aria-label="Beneficios de pedir en la web">' + tag +
       row('Envío', envVal) + '<div class="bweb-prog">' + C.meter(env.subtotal, B.umbralWeb, env.gratis ? 'Envío gratis alcanzado' : 'Faltan ' + C.bs(env.falta) + ' para envío gratis', 'meter-web') +
@@ -271,7 +296,7 @@
   C.beneficioLinea = function () {
     const B = C.BENEFICIO, env = C.envioCalc(C.cartSubtotal()), ah = C.ahorroCarrito();
     const parts = [];
-    if (ah.total) parts.push('Ahorras <strong>' + C.bs(ah.total) + '</strong> frente a WhatsApp');
+    if (ah.total) parts.push('Por WhatsApp, <strong>' + C.bs(ah.total) + ' más caro</strong>');
     if (env.subtotal > 0 && !env.gratis) parts.push('Faltan ' + C.bs(env.falta) + ' para envío gratis');
     if (!parts.length) parts.push(env.subtotal === 0 ? 'Envío gratis desde ' + C.bs(B.umbralWeb) : 'Envío gratis');
     return '<span class="sumbar-env" data-clarity="beneficio-web"><span class="bweb-pill">Web</span><span>' + parts.join(' · ') + '</span></span>';

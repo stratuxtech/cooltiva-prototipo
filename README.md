@@ -15,7 +15,7 @@ Para ver cómo se ve en mobile no hay otro link: en la pestaña **DEMO → Vista
 la misma página se muestra dentro de un teléfono (360 / 390 / 430 px) y mantiene la pantalla en la que estabas.
 "Ver en escritorio" vuelve. También funciona abriéndola en un celular real.
 
-- **Mapa de flujos:** `index.html#/mapa` lista las 45 pantallas del cliente (1a … 7a) las 21 del panel (8a … 8u) y las 9 de beneficios web (9a … 9i).
+- **Mapa de flujos:** `index.html#/mapa` lista las 45 pantallas del cliente (1a … 7a) las 21 del panel (8a … 8u) y las 11 de beneficios web (9a … 9k).
   Tocar una abre ese estado con sus datos de ejemplo y desde ahí el flujo sigue siendo navegable.
 
 ## Panel de vendedores (flujo 8)
@@ -55,6 +55,13 @@ Meta: que el cliente HORECA deje WhatsApp, llamada y correo. Mensaje único: **"
   canal tachado), Pedido realizado (en grande) y Pedidos (`pedido.ahorro`).
 - Identificador fijo para Clarity: `data-clarity="beneficio-web"`. Firma visual: bloque o franja negra; sin bordes punteados.
 - Los pedidos de ejemplo de El Fogón son anteriores al programa: no muestran envío ni regalo y su regalo sigue disponible.
+
+## Ronda 11 (18 dic 2026)
+
+- El mensaje se adapta a cada pantalla y solo dice "más caro por WhatsApp" cuando es verdad para ese pedido (`C.bwebBand(ah, env)`).
+- Confirmar: ahorras (envío), ganas (regalo) y los dos totales, web contra WhatsApp. Resumen "Tu pedido" sin fotos.
+- Pedido realizado siempre informa (con o sin diferencia) y suma lo ahorrado en total (`C.ahorroAcumulado`).
+- Pedidos: resumen de lo ahorrado arriba y, en cada tarjeta, "Por WhatsApp, este pedido te salía Bs X más caro".
 
 ## Ronda 10 (18 dic 2026)
 

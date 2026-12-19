@@ -75,21 +75,29 @@
       '<dl class="order-pay"><div><dt>Pago</dt><dd>' + e(o.pago) + '</dd></div><div><dt>Total</dt><dd class="order-total">' + C.bs(o.total) + '</dd></div></dl>' +
       orderWeb(o) + orderCredit(o) + '</article>';
   };
-  /* Envío y regalo del pedido (solo pedidos hechos con el programa de beneficios web) */
+  /* Lo que ganó este pedido por hacerse en la web (solo pedidos hechos con el programa de beneficios web) */
   function orderWeb(o) {
     if (o.envio == null) return '';
-    const cell = function (k, v) { return '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>'; };
     const ah = C.ahorroPedido(o);
-    return '<section class="order-web" data-clarity="beneficio-web" aria-label="Beneficios de este pedido">' +
-      (ah.total ? '<span class="bweb-pill">Ahorraste ' + C.bs(ah.total) + ' frente a WhatsApp</span>' : '') +
-      '<dl class="order-web-dl">' + cell('Envío', o.envio ? C.bs(o.envio) : 'Gratis · pedido web') +
-      (o.regaloKg ? cell('Regalo primer pedido', C.regaloTexto(o.regaloKg)) : '') + '</dl></section>';
+    const body = ah.total
+      ? '<p class="order-web-t">Por WhatsApp, este pedido te salía <strong>' + C.bs(ah.total) + ' más caro</strong>.</p>' +
+        '<p class="order-web-d">' + C.ahorroDetalle(ah, o.regaloKg) + ' por pedirlo en la web.</p>'
+      : '<p class="order-web-d">Envío ' + (o.envio ? C.bs(o.envio) : 'gratis') + '</p>';
+    return '<section class="order-web" data-clarity="beneficio-web" aria-label="Lo que ganaste con este pedido">' + body + '</section>';
+  }
+  /* Encabezado de Pedidos: todo lo ahorrado pidiendo en la web */
+  function ahorroResumen() {
+    const acum = C.ahorroAcumulado();
+    if (!acum) return '';
+    return '<section class="ahorro-resumen" data-clarity="beneficio-web" aria-label="Lo que llevas ahorrado">' +
+      '<p class="ahorro-resumen-t">Por WhatsApp, tus pedidos te habrían costado <strong>' + C.bs(acum) + ' más</strong>.</p>' +
+      '<p class="ahorro-resumen-d">Es lo que llevas ahorrado pidiendo en la web, entre envíos gratis y papa de regalo.</p></section>';
   }
 
   C.route('/cuenta/pedidos', function () {
     const g = guard(); if (g) return g;
     const list = C.S.account.pedidos.slice().sort(function (a, b) { return b.creado.localeCompare(a.creado); });
-    let html = head('Pedidos realizados');
+    let html = head('Pedidos realizados') + ahorroResumen();
     if (!list.length) {
       html += '<div class="empty"><p class="h3">Aún no tienes pedidos</p><p class="muted">Cuando hagas tu primera compra aparecerá aquí.</p>' + '<a class="btn btn-primary mt-16" href="#/cuenta/tienda">Ir a la tienda</a></div>';
     } else {

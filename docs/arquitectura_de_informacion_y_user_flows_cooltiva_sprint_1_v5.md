@@ -2,7 +2,7 @@
 
 **Proyecto:** Reestructuración de Arquitectura de Información y User Flows — Plataforma Cooltiva
 **Etapa:** Fase 1 / Parte 1
-**Versión:** 5.6 · 18 de diciembre de 2026 (reemplaza a la v4; ver *Registro de actualizaciones* y la sección 16, *Cambios respecto a la v4*)
+**Versión:** 5.7 · 18 de diciembre de 2026 (reemplaza a la v4; ver *Registro de actualizaciones* y la sección 16, *Cambios respecto a la v4*)
 **Documento base de referencia:** *"Mapa Mental del Cliente y Flujo de Metadatos de Compra B2B — Cooltiva"*
 **Prototipo navegable:** https://cooltiva-prototipo.vercel.app (una sola URL, responsive; la vista mobile se activa desde la pestaña **DEMO → Vista → Mobile**)
 
@@ -21,6 +21,7 @@ Cada cambio nuevo se agrega aquí con su fecha, de lo más reciente a lo más an
 
 | Fecha | Versión | Qué cambió | Secciones |
 |---|---|---|---|
+| 18 dic 2026 | 5.7 | **El mensaje se adapta a cada pantalla y solo dice "más caro por WhatsApp" cuando es verdad para ese pedido.** Resumen "Tu pedido": franja "Por WhatsApp te saldría Bs X más caro" (o, sin diferencia, "Envío gratis incluido" / "Te faltan Bs X para envío gratis") y **sin foto de producto**. **Confirmar:** cuánto **ahorras** (envío), cuánto **ganas** (regalo) y los dos totales: "En la web pagas Bs X. Por WhatsApp pagarías Bs Y". **Pedido realizado:** siempre informa: con diferencia, "Pidiendo en la web te ahorraste Bs X" con desglose; sin diferencia, "Tu envío va gratis" y los umbrales para los próximos pedidos; y lo **ahorrado en total**. **Pedidos:** arriba, "Por WhatsApp, tus pedidos te habrían costado Bs X más"; en cada tarjeta, "Por WhatsApp, este pedido te salía Bs X más caro" con el detalle. Escenarios DEMO 9j y 9k. | 9, 17.2, 17.3 |
 | 18 dic 2026 | 5.6 | **La publicidad se rediseña como sección de landing:** bloque **negro** con titular "Por WhatsApp te sale más caro. En la web gastas menos." y frases cortas con negrita; **sin tablas ni bordes punteados**. En la **Tienda** de escritorio es la **tercera columna**, con cifras grandes (Bs 300 con Bs 1.000 tachado, +1 kg) y un ejemplo por beneficio. Pedido realizado muestra el ahorro en un bloque negro. En el wizard, el bloque de beneficios lleva borde continuo y **franja negra** con el ahorro. **Footer oculto** en toda la web (no eliminado): queda un **microfooter tipo banderín** (© 2026 Cooltiva · Términos). | 4.1, 4.3, 17.2, 17.3 |
 | 18 dic 2026 | 5.5 | **El mensaje pasa a ser "Por WhatsApp te sale más caro":** la publicidad compara **Web contra WhatsApp, llamada o correo** en dos filas (envío gratis desde Bs 300 contra Bs 1.000; regalo de papa en el primer pedido: sí contra no). En **Registrar e Iniciar sesión** es una card **fija abajo** que acompaña el scroll; en la **Tienda**, un **panel propio a la derecha** (escritorio) o una **franja fija arriba** (mobile). El wizard, Confirmar, Pedido realizado y Pedidos muestran **cuánto ahorra ese pedido frente a WhatsApp** (envío + regalo valorizado); en Confirmar lo que costaría por otro canal va tachado y Pedido realizado lo muestra en grande. **Mobile:** el menú pasa a la **derecha del navbar** y trae las secciones de Mi cuenta (se quita la fila de pestañas). **Producto:** se quitan las marcas de check junto a cada paso. **Panel:** **Notificaciones** pasa al menú izquierdo como sección propia (sin campana arriba). | 2.5, 4.1, 4.2, 6, 7, 8.1, 8.5, 9.1–9.3, 9.7, 9.8, 12, 13, 14, 15, 16, 17 |
 | 18 dic 2026 | 5.4 | **Beneficios por pedir en la web:** componente fijo **"Solo en la web"** (envío gratis desde Bs 300 en la web contra Bs 1.000 por WhatsApp, llamada o correo; 1 kg de papa de tercera por arroba en el primer pedido web) en inicio, tienda, resumen del wizard, barra mobile, confirmar, pedido realizado y pedidos. Debajo de Bs 300 el total suma Bs 35 de envío. La tienda achica los productos y muestra el beneficio a la derecha. **Panel:** se quita **"Hacer pedido"**: el vendedor ya no hace pedidos por el cliente. La ficha muestra el regalo del primer pedido y cada pedido su envío y regalo. | 1, 2.5, 3, 8.3, 8.7, 8.8, 9, 12, 13, 14, 15, 17 |
@@ -557,15 +558,15 @@ Se muestra en Mi Cuenta → Crédito y en el modal de cuenta cuando el cliente *
 | Pieza | Dónde | Contenido |
 |---|---|---|
 | Publicidad | Registrar, Iniciar sesión y Tienda | Titular **"Por WhatsApp te sale más caro. En la web gastas menos."** y dos frases: "**Envío gratis desde Bs 300.** Por WhatsApp, llamada o correo, desde Bs 1.000." · "**+1 kg de papa de regalo** por cada arroba de tu primer pedido." En la Tienda de escritorio, además, cifras grandes (**Bs 300** con ~~Bs 1.000~~, **+1 kg**) y un ejemplo por beneficio |
-| Estado | Resumen "Tu pedido" del wizard y su hoja en mobile | Franja negra "Ahorras Bs X frente a WhatsApp" (o "Por WhatsApp te sale más caro" si aún no ahorra), Envío (Bs 35 o Gratis ✓), barra hacia Bs 300 con "Faltan Bs X para envío gratis" y el regalo en kg |
-| Línea | Barra "Tu pedido" en mobile | "Web · Ahorras Bs X frente a WhatsApp · Faltan Bs Y para envío gratis" |
-| Ahorro | Confirmar, Pedido realizado y Pedidos | Cuánto ahorró **ese** pedido frente a WhatsApp. En Confirmar, lo del otro canal va tachado; en Pedido realizado, el monto en grande con su desglose |
+| Estado | Resumen "Tu pedido" del wizard y su hoja en mobile (sin foto de producto) | Franja negra según el pedido: "Por WhatsApp te saldría **Bs X más caro**"; si no hay diferencia, "En la web, envío gratis desde Bs 300" (vacío), "Te faltan Bs X para envío gratis" o "Envío gratis incluido". Debajo: Envío, barra hacia Bs 300 con su ayuda ("Por WhatsApp pagarías Bs 35 de envío" / "Faltan Bs X") y "Papa de regalo: N kg gratis" |
+| Línea | Barra "Tu pedido" en mobile | "Web · Por WhatsApp, Bs X más caro · Faltan Bs Y para envío gratis" |
+| Ahorro | Confirmar, Pedido realizado y Pedidos | Cuánto ahorra y gana **ese** pedido frente a WhatsApp, dicho según la pantalla (17.3). Pedido realizado y Pedidos suman además **lo ahorrado en total** en pedidos web |
 
 - **Estados:**
   - Regalo disponible o ya usado: si ya se usó, la fila del regalo desaparece.
   - Subtotal debajo o encima de Bs 300: barra con lo que falta, o "Gratis ✓".
   - Cobro por otros canales vigente o no: antes de enero la fila del envío no aplica (por otro canal también sería gratis) y se oculta. Si además el regalo ya se usó, no hay publicidad.
-  - Pedido sin ahorro frente a WhatsApp (por ejemplo, Bs 1.000 o más con el regalo ya usado): no se muestra titular de ahorro.
+  - Pedido sin diferencia con WhatsApp (por ejemplo, Bs 1.000 o más con el regalo ya usado): **nunca se dice "más caro por WhatsApp"**, porque para ese pedido no es cierto. Se habla del envío ("Envío gratis incluido") y se recuerdan los umbrales para los próximos pedidos.
 
 ### 17.3. Por pantalla
 
@@ -578,9 +579,9 @@ Se muestra en Mi Cuenta → Crédito y en el modal de cuenta cuando el cliente *
 | Wizard (Producto a Pago) | Resumen "Tu pedido", pegado al Total | Estado. El Total incluye el envío |
 | Wizard · barra mobile | Tercera línea de la barra | Línea |
 | Wizard · hoja "Tu pedido" (mobile) | Igual que el resumen de escritorio | Estado |
-| Confirmar | Antes del Total | Ahorro: titular, Subtotal, Envío y Regalo con lo del otro canal tachado |
-| Pedido realizado | Debajo del número de pedido, bloque negro | "Pediste en la web y ahorraste" **Bs X** en grande, el desglose y "Por WhatsApp, este pedido te costaba **Bs X más**" |
-| Pedidos | Dentro de cada tarjeta | Envío, Regalo y "Ahorraste Bs X frente a WhatsApp" |
+| Confirmar | Antes del Total (la pantalla con más datos) | Franja "Por WhatsApp te saldría **Bs X más caro**"; Subtotal; Envío "Gratis" con "**Ahorras Bs 35**: por WhatsApp se cobra"; Papa de regalo "N kg · Bs 0" con "**Ganas Bs 61**: por WhatsApp no hay regalo"; cierre "En la web pagas **Bs X** y te llevas N kg de papa. Por WhatsApp pagarías **Bs Y**, sin regalo." Sin diferencia: "Envío gratis incluido" y "Tus próximos pedidos: en la web, envío gratis desde Bs 300; por WhatsApp, llamada o correo, recién desde Bs 1.000" |
+| Pedido realizado | Debajo del número de pedido, bloque negro, **siempre** | Con diferencia: "Pidiendo en la web te ahorraste" **Bs X** en grande; "Envío gratis · Por WhatsApp lo pagabas" y "N kg de papa de regalo · Llegan con este pedido"; "Por WhatsApp, este pedido te salía **Bs X más caro**". Sin diferencia: "Tu envío va gratis" (o "Tu próximo envío puede ser gratis") con los umbrales. En ambos: "Pidiendo en la web ya llevas **Bs X** ahorrados" si hay pedidos web anteriores con ahorro |
+| Pedidos | Arriba de la lista, bloque negro; y dentro de cada tarjeta | Arriba: "Por WhatsApp, tus pedidos te habrían costado **Bs X más**. Es lo que llevas ahorrado pidiendo en la web." En cada tarjeta: "Por WhatsApp, este pedido te salía **Bs X más caro**" y "Envío gratis (Bs 35) y 10 kg de papa de regalo (Bs 61) por pedirlo en la web"; sin diferencia, solo "Envío gratis" o "Envío Bs 35" |
 | Crédito, Configuración, Sucursales, Recepcionistas y navbar | — | No se muestra: sin avisos dentro de la tienda |
 
 **El ahorro de un pedido** (17.1), con ejemplos:

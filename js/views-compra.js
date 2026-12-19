@@ -93,7 +93,7 @@
     const cart = C.S.cart;
     const items = cart.selected.map(function (id) {
       const c = C.itemCalc(id);
-      return '<li class="sum-item"><span class="ph ph-thumb" aria-hidden="true"></span><div class="sum-item-main"><strong>' + e(c.p.name) + '</strong>' +
+      return '<li class="sum-item"><div class="sum-item-main"><strong>' + e(c.p.name) + '</strong>' +
         (c.complete ? '<span class="muted small">' + e(c.config) + '</span><span class="muted small">' + e(c.qtyLabel) + '</span>' : '<span class="muted small">Por configurar</span>') +
         '</div><strong class="sum-price">' + (c.complete ? C.bs(c.total) : '') + '</strong></li>';
     }).join('');
@@ -597,17 +597,22 @@
       bar: { left: C.btn('Atrás', { action: 'compraBack', arg: 4 }), right: C.btn('Confirmar pedido', { primary: true, action: 'placeOrder' }) }
     });
   });
-  /* Subtotal, envío y regalo. Titular: cuánto ahorra ESTE pedido frente a WhatsApp.
-     Lo que pagaría por otro canal va tachado al lado (se entiende sin explicarlo). */
+  /* Confirmar: la pantalla con más datos. Dice cuánto paga en la web, cuánto ahorra (envío),
+     cuánto gana (regalo) y cuánto pagaría por WhatsApp. Sin tachados que haya que interpretar. */
   function confirmTotals() {
     const B = C.BENEFICIO, env = C.envioCalc(C.cartSubtotal()), r = C.regaloCalc(), ah = C.ahorroCarrito();
-    const kv = function (k, v) { return '<div class="kv-row"><dt>' + k + '</dt><dd>' + v + '</dd></div>'; };
-    const tachado = function (v) { return ' <s class="bweb-otro" title="Por WhatsApp, llamada o correo">' + v + '</s>'; };
+    const total = Math.round(C.cartTotal());
+    const kv = function (k, v, sub) { return '<div class="kv-row"><dt>' + k + (sub ? '<span class="bweb-sub">' + sub + '</span>' : '') + '</dt><dd>' + v + '</dd></div>'; };
     const rows = kv('Subtotal', C.bs(env.subtotal)) +
-      kv('Envío', env.gratis ? '<strong>Gratis</strong>' + (ah.envio ? tachado(C.bs(ah.envio)) : '') : C.bs(B.costoEnvio) + ' <span class="muted small">· faltan ' + C.bs(env.falta) + ' para envío gratis</span>') +
-      (r.kg ? kv('Regalo primer pedido', '<strong>' + C.regaloTexto(r.kg) + '</strong> · Bs 0' + tachado(C.bs(ah.regalo))) : '');
-    return '<section class="bweb is-linea" data-clarity="beneficio-web" aria-label="Beneficios de pedir en la web">' + C.bwebBand(ah.total) +
-      '<dl class="kv">' + rows + '</dl>' + (ah.total ? '<p class="bweb-vs">Tachado: lo que pagarías por WhatsApp, llamada o correo</p>' : '') + '</section>';
+      kv('Envío', env.gratis ? '<strong>Gratis</strong>' : C.bs(B.costoEnvio),
+        ah.envio ? '<strong>Ahorras ' + C.bs(ah.envio) + '</strong>: por WhatsApp se cobra' : (!env.gratis && ah.total ? 'Faltan ' + C.bs(env.falta) + ' para envío gratis' : '')) +
+      (r.kg ? kv('Papa de regalo', '<strong>' + r.kg + ' kg</strong> · Bs 0', '<strong>Ganas ' + C.bs(ah.regalo) + '</strong>: por WhatsApp no hay regalo') : '');
+    const foot = ah.total
+      ? 'En la web pagas <strong>' + C.bs(total) + '</strong>' + (r.kg ? ' y te llevas ' + r.kg + ' kg de papa' : '') +
+        '. Por WhatsApp pagarías <strong>' + C.bs(total + ah.envio) + '</strong>' + (r.kg ? ', sin regalo' : '') + '.'
+      : C.umbralesTexto('Tus próximos pedidos: en la web');
+    return '<section class="bweb is-linea" data-clarity="beneficio-web" aria-label="Lo que ganas por pedir en la web">' + C.bwebBand(ah, env) +
+      '<dl class="kv">' + rows + '</dl>' + (foot ? '<p class="bweb-foot">' + foot + '</p>' : '') + '</section>';
   }
   A.downloadContract = function () { C.toast('Descargando contrato.pdf (simulado)'); };
 
@@ -644,18 +649,27 @@
     if (!C.S.session.loggedIn) return { redirect: '/acceso?modo=login' };
     if (!C.S.lastOrderId) return { redirect: '/cuenta/pedidos' };
     const o = C.S.account.pedidos.find(function (x) { return x.id === C.S.lastOrderId; }) || {};
-    // Publicidad grande: cuánto ahorró por pedir en la web y no por WhatsApp
-    const ah = o.envio != null ? C.ahorroPedido(o) : { total: 0 };
-    const det = [];
-    const fila = function (k, v) { return '<div><dt>' + k + '</dt><dd>' + C.bs(v) + '</dd></div>'; };
-    if (ah.envio) det.push(fila('Envío gratis', ah.envio));
-    if (o.regaloKg) det.push(fila(o.regaloKg + ' kg papa de regalo', ah.regalo));
-    const promo = ah.total
-      ? '<section class="ahorro-hero" data-clarity="beneficio-web" aria-label="Lo que ahorraste por pedir en la web">' +
-        '<p class="ahorro-k">Pediste en la web y ahorraste</p><p class="ahorro-v">' + C.bs(ah.total) + '</p>' +
+    // Cierre del pedido: lo que ganó por pedirlo en la web (o, si no hubo diferencia, por qué seguir pidiendo aquí)
+    const ah = o.envio != null ? C.ahorroPedido(o) : { total: 0 }, acum = C.ahorroAcumulado();
+    const fila = function (k, sub, v) { return '<div><dt>' + k + '<span>' + sub + '</span></dt><dd>' + C.bs(v) + '</dd></div>'; };
+    const acumTxt = acum > ah.total ? '<p class="ahorro-acum">Pidiendo en la web ya llevas <strong>' + C.bs(acum) + '</strong> ahorrados.</p>' : '';
+    let promo = '';
+    if (ah.total) {
+      const det = [];
+      if (ah.envio) det.push(fila('Envío gratis', 'Por WhatsApp lo pagabas', ah.envio));
+      if (o.regaloKg) det.push(fila(o.regaloKg + ' kg de papa de regalo', 'Llegan con este pedido', ah.regalo));
+      promo = '<section class="ahorro-hero" data-clarity="beneficio-web" aria-label="Lo que ganaste por pedir en la web">' +
+        '<p class="ahorro-k">Pidiendo en la web te ahorraste</p><p class="ahorro-v">' + C.bs(ah.total) + '</p>' +
         '<dl class="ahorro-det">' + det.join('') + '</dl>' +
-        '<p class="ahorro-f">Por WhatsApp, este pedido te costaba <strong>' + C.bs(ah.total) + ' más</strong>.</p></section>'
-      : '';
+        '<p class="ahorro-f">Por WhatsApp, este pedido te salía <strong>' + C.bs(ah.total) + ' más caro</strong>.</p>' + acumTxt + '</section>';
+    } else if (o.envio != null) {
+      const txt = C.umbralesTexto(o.envio ? 'La próxima vez: en la web' : 'Sigue pidiendo aquí: en la web');
+      if (txt || acum) {
+        promo = '<section class="ahorro-hero is-soft" data-clarity="beneficio-web" aria-label="Por qué pedir en la web">' +
+          '<p class="ahorro-t">' + (o.envio ? 'Tu próximo envío puede ser gratis' : 'Tu envío va gratis') + '</p>' +
+          (txt ? '<p class="ahorro-f">' + txt + '</p>' : '') + (acum ? '<p class="ahorro-acum">Pidiendo en la web ya llevas <strong>' + C.bs(acum) + '</strong> ahorrados.</p>' : '') + '</section>';
+      }
+    }
     return {
       layout: 'plain', title: 'Pedido realizado',
       html: C.success('Pedido realizado', 'Pedido #' + C.S.lastOrderId, C.btn('Ver pedidos realizados', { primary: true, block: true, action: 'seeOrders' }), promo)

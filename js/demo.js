@@ -166,7 +166,9 @@
       ['9f', 'Pedido solo café (sin regalo)', function () { base(true); webCart('cafe', 'Primera', '5'); C.go('/compra/producto'); }],
       ['9g', 'Regalo ya usado', function () { base(true); C.S.account.regalo = { fecha: '2026-11-12', pedido: 1043 }; C.go('/cuenta/tienda'); }],
       ['9h', 'Pedido realizado con beneficios', function () { base(true); webCart('papa', 'Segunda', '10', true); C.createOrder(); C.save(); C.go('/compra/realizado'); }],
-      ['9i', 'Pedidos: envío y regalo en la tarjeta', function () { base(true); webCart('papa', 'Segunda', '10', true); C.createOrder(); C.save(); C.goWith('/cuenta/pedidos', { highlightOrder: true }); }]
+      ['9i', 'Pedidos: envío y regalo en la tarjeta', function () { base(true); webCart('papa', 'Segunda', '10', true); C.createOrder(); C.save(); C.goWith('/cuenta/pedidos', { highlightOrder: true }); }],
+      ['9j', 'Confirmar · pedido grande sin diferencia (regalo usado)', function () { base(true); C.S.account.regalo = { fecha: '2026-11-12', pedido: 1043 }; webCart('papa', 'Segunda', '20', true); C.go('/compra/confirmar'); }],
+      ['9k', 'Pedido realizado sin diferencia (ya ahorró antes)', function () { base(true); webCart('papa', 'Segunda', '10', true); C.createOrder(); webCart('papa', 'Segunda', '20', true); C.createOrder(); C.save(); C.go('/compra/realizado'); }]
     ] }
   ];
   /* Pedido de un solo producto (en arrobas si es papa, en kg si es café); listo para confirmar si toConfirm */

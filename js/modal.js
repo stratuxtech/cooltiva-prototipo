@@ -16,7 +16,6 @@
   /* arg: 'suc:new' | 'suc:<id>' | 'rec:new' | 'rec:<id>' | 'credito' | '<seccion>' */
   C.openModal = function (arg) {
     const ui = C.ui;
-    if (C.S.acting && arg !== 'credito') { C.toast('En modo vendedor, estos datos se editan desde el panel'); return; }
     ui.errors = {};
     const [kind, id] = arg.split(':');
     if (kind === 'suc') {
@@ -138,7 +137,7 @@
     }
     if (m.section === 'credito') {
       const st = C.S.account.credito.estado;
-      const canReq = st !== 'aprobado' && st !== 'solicitado' && !C.S.acting;
+      const canReq = st !== 'aprobado' && st !== 'solicitado';
       return {
         title: canReq ? 'Solicitar Crédito Cooltiva' : 'Crédito Cooltiva',
         body: C.creditoContent({ inModal: true }),

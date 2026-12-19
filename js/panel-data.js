@@ -65,10 +65,11 @@
       empleados: [{ id: 'he1', nombre: 'Lucía', apellido: 'Justiniano', rol: 'Encargado de compra', email: 'lucia.j@hotelriopirai.bo', wa: '+591 7000 1101' }],
       credito: { estado: 'aprobado', linea: 25000, plazo: 30, usado: 8400, aprobado: '2026-08-20', docs: C.fullDocs() },
       pedidos: [
-        { id: 2210, creado: '2026-11-10T08:05', entregaFecha: '2026-11-11', franja: 'Mañana · 9:00 a 12:00', sucursal: 'Av. San Martín 1890, Equipetrol', recepcionista: 'Daniela Ortiz', pago: 'Crédito Cooltiva', total: 8400, credito: { linea: 25000, antes: 25000, despues: 16600, plazo: 30 }, porVendedor: 'Jorge Llorenti',
+        { id: 2210, creado: '2026-11-10T08:05', entregaFecha: '2026-11-11', franja: 'Mañana · 9:00 a 12:00', sucursal: 'Av. San Martín 1890, Equipetrol', recepcionista: 'Daniela Ortiz', pago: 'Crédito Cooltiva', total: 8400, subtotal: 8400, envio: 0, regaloKg: 90, credito: { linea: 25000, antes: 25000, despues: 16600, plazo: 30 },
           items: [{ name: 'Papa', config: 'Primera · Lavada · Con reposición', qty: '90 @', price: 7300 }, { name: 'Café', config: 'Super · Lavada · Con reposición', qty: '14 kg', price: 1100 }] }
       ],
-      nextPedido: 2211
+      nextPedido: 2211,
+      regalo: { fecha: '2026-11-10', pedido: 2210 }
     };
     const donarosa = {
       id: 'donarosa', estado: 'activa', origen: 'autoregistro', creadoPor: 'Autoregistro del cliente', creado: '2026-10-03T19:20', actualizado: '2026-11-05T12:00',
@@ -80,10 +81,11 @@
       empleados: [],
       credito: { estado: 'no', linea: 0, plazo: 30, usado: 0, docs: C.emptyDocs() },
       pedidos: [
-        { id: 3102, creado: '2026-11-05T11:40', entregaFecha: '2026-11-06', franja: 'Tarde · 14:00 a 17:00', sucursal: 'Calle España 350', recepcionista: 'Rosa Gutiérrez', pago: 'Contraentrega', total: 2140,
+        { id: 3102, creado: '2026-11-05T11:40', entregaFecha: '2026-11-06', franja: 'Tarde · 14:00 a 17:00', sucursal: 'Calle España 350', recepcionista: 'Rosa Gutiérrez', pago: 'Contraentrega', total: 2140, subtotal: 2140, envio: 0, regaloKg: 25,
           items: [{ name: 'Papa', config: 'Segunda · Natural · Sin reposición', qty: '25 @', price: 2140 }] }
       ],
-      nextPedido: 3103
+      nextPedido: 3103,
+      regalo: { fecha: '2026-11-05', pedido: 3102 }
     };
     const altura = {
       id: 'altura', estado: 'activa', origen: 'autoregistro', creadoPor: 'Autoregistro del cliente', creado: '2026-11-15T16:45', actualizado: '2026-11-15T16:45',
@@ -94,7 +96,7 @@
       recepcionistas: [{ id: 'ar1', nombre: 'Tomás Arteaga', tel: '7255 6677', sucursalId: 'a1' }],
       empleados: [],
       credito: { estado: 'solicitado', linea: 0, plazo: 30, usado: 0, solicitado: '2026-11-15T16:50', docs: C.fullDocs() },
-      pedidos: [], nextPedido: 4001
+      pedidos: [], nextPedido: 4001, regalo: null
     };
     const andino = {
       id: 'andino', estado: 'activa', origen: 'vendedor', creadoPor: 'Jorge Llorenti', creado: '2026-11-18T09:12', actualizado: '2026-11-18T09:12',
@@ -105,7 +107,7 @@
       recepcionistas: [{ id: 'cr1', nombre: 'Germán Quisbert', tel: '7322 0909', sucursalId: 'c1' }],
       empleados: [{ id: 'ce1', nombre: 'Iván', apellido: 'Copa', rol: 'Encargado de compra', email: 'compras@cateringandino.bo', wa: '+591 7322 1010' }],
       credito: { estado: 'no', linea: 0, plazo: 30, usado: 0, docs: C.emptyDocs(), invitado: { fecha: '2026-11-18T09:12', por: 'Jorge Llorenti' } },
-      pedidos: [], nextPedido: 5001
+      pedidos: [], nextPedido: 5001, regalo: null
     };
     return { fogon: fogon, hotel: hotel, donarosa: donarosa, altura: altura, andino: andino };
   };
@@ -121,8 +123,7 @@
       { id: 'l7', fecha: '2026-11-15T16:50', actor: 'cliente', accion: 'credito', empresaId: 'altura', texto: 'El cliente solicitó Crédito Cooltiva desde su celular' },
       { id: 'l6', fecha: '2026-11-15T16:45', actor: 'cliente', accion: 'alta', empresaId: 'altura', texto: 'El cliente creó su cuenta por autoregistro' },
       { id: 'l5', fecha: '2026-11-12T15:40', actor: 'fabiana', accion: 'cambio', empresaId: 'fogon', texto: 'Editó 1 dato',
-        ops: [{ op: 'update', coll: 'recepcionistas', id: 'r2', value: { tel: '7145 9821' }, before: { id: 'r2', nombre: 'María Quispe', tel: '7145 0000', sucursalId: 's1' } }] },
-      { id: 'l3', fecha: '2026-11-10T08:05', actor: 'jorge', accion: 'pedido', empresaId: 'hotel', texto: 'Creó el pedido #2210 para el cliente (Bs 8.400)' }
+        ops: [{ op: 'update', coll: 'recepcionistas', id: 'r2', value: { tel: '7145 9821' }, before: { id: 'r2', nombre: 'María Quispe', tel: '7145 0000', sucursalId: 's1' } }] }
     ];
     // Fabiana ya vio lo suyo y lo viejo; le quedan como novedad los cambios recientes de Jorge
     return { loggedIn: false, persona: 'fabiana', equipo: C.clone(C.PERSONAS), log: log, nueva: C.emptyNueva(), seen: { fabiana: ['l3', 'l5', 'l6', 'l7'], jorge: ['l3', 'l5', 'l6', 'l7', 'l8', 'l9'], sup: [] } };

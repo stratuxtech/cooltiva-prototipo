@@ -29,8 +29,13 @@
       qtyLabel: qty > 0 ? (String(it.qty).replace('.', ',') + (it.unit === '@' ? ' @' : ' kg')) : ''
     };
   };
-  C.cartTotal = function () {
+  /* Subtotal = productos · Total = productos + envío (Bs 35 si el subtotal no llega a Bs 300) */
+  C.cartSubtotal = function () {
     return C.S.cart.selected.reduce(function (sum, id) { return sum + C.itemCalc(id).total; }, 0);
+  };
+  C.cartTotal = function () {
+    const s = C.cartSubtotal();
+    return s + C.envioCalc(s).costo;
   };
   C.deliveryDates = function () {
     const out = [], d = new Date(C.DEMO_TODAY);
@@ -95,9 +100,12 @@
     const s = C.sucById(cart.sucursalId), r = C.recById(cart.recepId);
     const entrega = cart.fecha && cart.franja && r ? C.fmtDay(cart.fecha) + ' · ' + e(cart.franja) + '<br>' + e(r.nombre) : '';
     const row = function (k, v) { return '<div class="sum-row"><span class="muted">' + k + '</span><span class="sum-val' + (v ? '' : ' is-empty') + '">' + (v || 'Por elegir') + '</span></div>'; };
+    const env = C.envioCalc(C.cartSubtotal());
+    // El beneficio va pegado al total: el envío cambia ese monto
     return '<h2 class="h3 sum-title">Tu pedido</h2>' + creditSummary() + '<ul class="sum-items">' + items + '</ul>' +
       row('Sucursal', s ? e(s.dir) : '') + row('Entrega', entrega) + row('Pago', cart.pago ? PAGOS[cart.pago] : '') +
-      '<div class="sum-total"><span>Total</span><strong>' + C.bs(C.cartTotal()) + '</strong></div>';
+      C.beneficioEstado() +
+      '<div class="sum-total"><span>Total' + (env.costo ? '<span class="muted small sum-total-note">incluye envío</span>' : '') + '</span><strong>' + C.bs(C.cartTotal()) + '</strong></div>';
   };
   /* Estado del crédito: siempre visible en el panel derecho del wizard */
   function creditSummary() {
@@ -127,7 +135,7 @@
     }
     return '<button type="button" class="sumbar-btn' + (over ? ' is-over' : '') + '" data-action="sheet" data-arg="open" aria-haspopup="dialog">' +
       '<span class="sumbar-l"><span class="sumbar-row"><span><strong>Tu pedido</strong><span class="sumbar-n"> · ' + n + (n === 1 ? ' producto' : ' productos') + '</span></span>' +
-      '<span class="sumbar-total"><strong>' + C.bs(C.cartTotal()) + '</strong>' + C.icon('chevUp', 18) + '</span></span>' + cred + '</span></button>';
+      '<span class="sumbar-total"><strong>' + C.bs(C.cartTotal()) + '</strong>' + C.icon('chevUp', 18) + '</span></span>' + cred + C.beneficioLinea() + '</span></button>';
   };
   C.live.summary = function () {
     const s = document.getElementById('summary'); if (s) s.innerHTML = C.summaryHTML();
@@ -578,6 +586,7 @@
       box('Sucursal', 1, kv('Dirección', e(C.sucLabel(s)))) +
       box('Entrega', 2, kv('Día y franja', C.fmtDay(cart.fecha) + ' · ' + e(cart.franja)) + kv('Recibe', e(r.nombre) + (r.tel ? ' · ' + e(r.tel) : '')) + (cart.instrucciones.trim() ? kv('Instrucciones', e(cart.instrucciones)) : '')) +
       box('Pago', 3, kv('Método', PAGOS[cart.pago]) + (isCred ? kv('Plazo', C.credito().plazo + ' días') : '')) +
+      confirmTotals() +
       '<div class="grand-total"><span>Total</span><strong>' + C.bs(C.cartTotal()) + '</strong></div></div>';
     const contrato = isCred ? '<aside class="card card-pad contract-confirm"><h2 class="h3">Contrato</h2><div class="contract-body contract-body-sm" tabindex="0" aria-label="Contrato firmado">' + C.contratoHTML() +
       (firmaImg ? '<div class="signed"><img src="' + firmaImg + '" alt="Tu firma"><span class="muted small">Firmado por ' + e(C.S.account.user.nombre + ' ' + C.S.account.user.apellido) + '</span></div>' : '') + '</div>' +
@@ -588,6 +597,21 @@
       bar: { left: C.btn('Atrás', { action: 'compraBack', arg: 4 }), right: C.btn('Confirmar pedido', { primary: true, action: 'placeOrder' }) }
     });
   });
+  /* Subtotal, envío y regalo + la diferencia con otros canales, calculada con ESTE pedido */
+  function confirmTotals() {
+    const B = C.BENEFICIO, env = C.envioCalc(C.cartSubtotal()), r = C.regaloCalc();
+    const kv = function (k, v) { return '<div class="kv-row"><dt>' + k + '</dt><dd>' + v + '</dd></div>'; };
+    const rows = kv('Subtotal', C.bs(env.subtotal)) +
+      kv('Envío', env.gratis ? '<strong>Gratis</strong> · pedido web' : C.bs(B.costoEnvio) + ' <span class="muted small">· faltan ' + C.bs(env.falta) + ' para envío gratis</span>') +
+      (r.kg ? kv('Regalo primer pedido', '<strong>' + C.regaloTexto(r.kg) + '</strong> · Bs 0') : '');
+    // Contraste personalizado: qué pasaría con este mismo pedido por WhatsApp, llamada o correo
+    let vs = '';
+    const pagaria = C.cobroOtros() && env.gratis && env.subtotal < B.umbralOtros;
+    if (pagaria) vs = 'Por WhatsApp, llamada o correo este pedido pagaría ' + C.bs(B.costoEnvio) + ' de envío' + (r.kg ? ' y no llevaría el regalo' : '');
+    else if (r.kg) vs = 'Por WhatsApp, llamada o correo este pedido no llevaría el regalo';
+    return '<section class="bweb is-linea" data-clarity="beneficio-web" aria-label="Beneficios de pedir en la web">' + '<p class="bweb-tag">Solo en la web</p>' +
+      '<dl class="kv">' + rows + '</dl>' + (vs ? '<p class="bweb-vs">' + vs + '</p>' : '') + '</section>';
+  }
   A.downloadContract = function () { C.toast('Descargando contrato.pdf (simulado)'); };
 
   A.placeOrder = function () {
@@ -599,19 +623,16 @@
     const cart = C.S.cart, a = C.S.account;
     const s = C.sucById(cart.sucursalId), r = C.recById(cart.recepId);
     const now = new Date();
-    const total = Math.round(C.cartTotal());
+    const total = Math.round(C.cartTotal()), env = C.envioCalc(C.cartSubtotal()), reg = C.regaloCalc();
     const order = {
       id: a.nextPedido++,
       creado: C.isoDate(C.DEMO_TODAY) + 'T' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0'),
       entregaFecha: cart.fecha, franja: cart.franja.trim(), sucursal: s.dir, recepcionista: r.nombre,
-      pago: PAGOS[cart.pago], total: total,
+      pago: PAGOS[cart.pago], total: total, subtotal: env.subtotal, envio: env.costo,
       items: cart.selected.map(function (id) { const c = C.itemCalc(id); return { name: c.p.name, config: c.config, qty: c.qtyLabel, price: Math.round(c.total) }; })
     };
-    // Pedido hecho por un vendedor en nombre del cliente: queda a su nombre y en el registro
-    if (C.S.acting) {
-      order.porVendedor = C.S.acting.seller;
-      C.S.panel.log.unshift({ id: C.uid('l'), fecha: order.creado, actor: C.S.panel.persona, accion: 'pedido', empresaId: C.S.activeEmpresa, texto: 'Creó el pedido #' + order.id + ' para el cliente (' + C.bs(total) + ')' });
-    }
+    // El regalo se usa con el primer pedido web que lleva arrobas de papa
+    if (reg.kg) { order.regaloKg = reg.kg; a.regalo = { fecha: C.isoDate(C.DEMO_TODAY), pedido: order.id }; }
     if (cart.pago === 'credito') { const cr = C.credito(); order.credito = { linea: cr.linea, antes: cr.disponible, despues: cr.disponible - total, plazo: cr.plazo }; }
     a.pedidos.push(order);
     a.actualizado = order.creado;
@@ -625,9 +646,14 @@
   C.route('/compra/realizado', function () {
     if (!C.S.session.loggedIn) return { redirect: '/acceso?modo=login' };
     if (!C.S.lastOrderId) return { redirect: '/cuenta/pedidos' };
+    const o = C.S.account.pedidos.find(function (x) { return x.id === C.S.lastOrderId; }) || {};
+    const gano = [];
+    if (o.envio === 0) gano.push('Ahorraste ' + C.bs(C.BENEFICIO.costoEnvio) + ' de envío');
+    if (o.regaloKg) gano.push('Llevas ' + C.regaloTexto(o.regaloKg) + ' de regalo');
+    const extra = gano.length ? '<span class="bweb-done" data-clarity="beneficio-web"><span class="bweb-pill">Web</span>' + gano.join(' · ') + '</span>' : '';
     return {
       layout: 'plain', title: 'Pedido realizado',
-      html: C.success('Pedido realizado', 'Pedido #' + C.S.lastOrderId, C.btn('Ver pedidos realizados', { primary: true, block: true, action: 'seeOrders' }))
+      html: C.success('Pedido realizado', 'Pedido #' + C.S.lastOrderId + extra, C.btn('Ver pedidos realizados', { primary: true, block: true, action: 'seeOrders' }))
     };
   });
   A.seeOrders = function () {

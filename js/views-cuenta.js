@@ -24,10 +24,14 @@
     }).join('');
     const n = sel.length;
     const label = n === 0 ? 'Ningún producto seleccionado' : (n === 1 ? '1 producto seleccionado' : n + ' productos seleccionados');
-    const html = head('Tienda', '', 'Elige uno o ambos productos.') +
+    // Beneficio web: columna derecha en escritorio; en mobile, compacto entre el título y los productos
+    const bweb = function (compact) { return C.beneficioWeb({ lead: 'envio', regalo: C.regaloDisponible(), compact: compact }); };
+    const html = '<div class="tienda-grid"><div class="tienda-main">' + head('Tienda', '', 'Elige uno o ambos productos.') +
+      '<div class="show-m">' + bweb(true) + '</div>' +
       '<div class="prod-grid">' + cards + '</div>' +
       '<div class="buy-bar"><span class="buy-count' + (n ? ' is-on' : '') + '">' + label + '</span>' +
-      C.btn('Comprar', { primary: true, action: 'comprar', disabled: n === 0 }) + '</div>';
+      C.btn('Comprar', { primary: true, action: 'comprar', disabled: n === 0 }) + '</div></div>' +
+      '<aside class="tienda-side hide-m" aria-label="Beneficios de pedir en la web">' + bweb(false) + '</aside></div>';
     return page('tienda', html, { title: 'Tienda', full: true });
   });
 
@@ -72,8 +76,17 @@
       '<dl class="order-meta"><div><dt>Entrega</dt><dd>' + C.fmtDay(o.entregaFecha) + ' · ' + e(o.franja) + '</dd></div>' +
       '<div><dt>Sucursal</dt><dd>' + e(o.sucursal) + '</dd></div><div><dt>Recibe</dt><dd>' + e(o.recepcionista) + '</dd></div></dl>' +
       '<dl class="order-pay"><div><dt>Pago</dt><dd>' + e(o.pago) + '</dd></div><div><dt>Total</dt><dd class="order-total">' + C.bs(o.total) + '</dd></div></dl>' +
-      orderCredit(o) + '</article>';
+      orderWeb(o) + orderCredit(o) + '</article>';
   };
+  /* Envío y regalo del pedido (solo pedidos hechos con el programa de beneficios web) */
+  function orderWeb(o) {
+    if (o.envio == null) return '';
+    const cell = function (k, v) { return '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>'; };
+    return '<section class="order-web" data-clarity="beneficio-web" aria-label="Beneficios de este pedido">' +
+      (o.envio === 0 ? '<span class="bweb-pill">Ahorraste ' + C.bs(C.BENEFICIO.costoEnvio) + ' de envío</span>' : '') +
+      '<dl class="order-web-dl">' + cell('Envío', o.envio ? C.bs(o.envio) : 'Gratis · pedido web') +
+      (o.regaloKg ? cell('Regalo primer pedido', C.regaloTexto(o.regaloKg)) : '') + '</dl></section>';
+  }
 
   C.route('/cuenta/pedidos', function () {
     const g = guard(); if (g) return g;
@@ -334,7 +347,6 @@
           return '<li class="' + (f.length ? 'is-ok' : 'is-missing') + '"><span class="pn-doc-mark" aria-hidden="true">' + C.icon(f.length ? 'check' : 'x', 13) + '</span><span><strong>' + C.DOC_LABELS[k] + '</strong></span></li>';
         }).join('') + '</ul>';
     }
-    if (C.S.acting) return '<p class="muted">La firma la hace el cliente desde su dispositivo. Prepara la solicitud desde el panel: ficha de la empresa → Crédito.</p>';
     // si un vendedor ya cargó documentos, el formulario llega con ellos
     if (!C.ui.draft.cdocs || C.ui.draft.cdocsFor !== C.S.account.id) {
       C.ui.draft.cdocs = C.clone(Object.assign(C.emptyDocs(), c.docs || {}));

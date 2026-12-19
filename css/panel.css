@@ -184,11 +184,6 @@ td .pn-badge { margin-left: 6px; }
 .pn-login-card img { height: 34px; width: auto; align-self: flex-start; }
 .pn-login-back { align-self: center; }
 
-/* Modo vendedor dentro de la tienda */
-.acting { position: sticky; top: 0; z-index: 45; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px var(--ct-gutter); background: var(--ink); color: #fff; font-size: 14px; }
-.acting > span { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.acting .btn { background: #fff; color: var(--ink); border-color: #fff; min-height: 34px; }
-body:has(.acting) .ct-header, body:has(.acting) .wz-head { top: 50px; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1100px) {
@@ -244,8 +239,6 @@ body:has(.acting) .ct-header, body:has(.acting) .wz-head { top: 50px; }
   .pn-users { padding: 8px; }
   .pn-users tr { margin-bottom: 6px; }
   .pn-login-card { padding: 24px 20px; }
-  .acting { font-size: 13px; padding: 8px 12px; }
-  body:has(.acting) .ct-header, body:has(.acting) .wz-head { top: 50px; }
   .wz-head-right { position: absolute; right: var(--ct-gutter); top: 15px; }
 }
 
@@ -267,6 +260,8 @@ html.is-embedded .demo-tab { top: 62%; }
 
 /* ---------- Ronda 3: panel más simple ---------- */
 .mb-12 { margin-bottom: 12px; }
+.mb-8 { margin-bottom: 8px; }
+.mt-12 { margin-top: 12px; }
 .pn-search { display: block; margin-bottom: 14px; }
 .pn-filters { display: flex; gap: 12px; flex-wrap: wrap; }
 .pn-filters .field { flex: 1; min-width: 180px; }
@@ -341,7 +336,7 @@ html { -webkit-tap-highlight-color: transparent; }
   button.link, a.link { min-height: 44px; display: inline-flex; align-items: center; padding: 0 4px; }
   .link.pn-login-back { align-self: center; justify-content: center; }
   .file-x { width: 40px; height: 40px; }
-  .btn-sm, .acting .btn { min-height: 44px; }
+  .btn-sm { min-height: 44px; }
   .item-actions { align-items: center; }
   .pn-line { min-height: 48px; }
 }
@@ -419,3 +414,10 @@ p.pn-entry-foot { justify-content: flex-start; }
 /* Crédito preparado por el vendedor */
 .pn-credit-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 @media (max-width: 640px) { .pn-credit-actions .btn { flex: 1 1 100%; } }
+
+/* Beneficios web en el panel: regalo del primer pedido, yapa en pedidos y mensaje de bienvenida */
+.pn-hero-meta { flex-basis: 100%; margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; }
+.pn-regalo { margin-top: 4px; font-size: 13px; }
+.pn-msg { margin: 12px 0 0; padding: 12px 14px; border-left: 3px solid var(--ink); background: var(--surface); font-size: 14px; }
+.pn-msg p { margin: 4px 0; }
+.pn-msg .eyebrow { margin: 0 0 6px; }

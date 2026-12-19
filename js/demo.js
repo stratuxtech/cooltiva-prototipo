@@ -151,13 +151,33 @@
       ['8n', 'Nueva cuenta · crédito', function () { pbase(); fillNueva(3); C.go('/panel/nueva/credito'); }],
       ['8o', 'Nueva cuenta · revisar y crear', function () { pbase(); fillNueva(4); C.go('/panel/nueva/revisar'); }],
       ['8p', 'Cuenta creada (aviso al equipo)', function () { pbase(); fillNueva(4); A.pnNSubmit(); }],
-      ['8q', 'Modo vendedor: pedido para el cliente', function () { pbase(); A.pnActAs({ dataset: { arg: 'hotel' } }); }],
+      ['8q', 'Pedidos del cliente: envío y regalo', function () { pbase(); C.go('/panel/empresa/hotel/pedidos'); }],
       ['8r', 'Equipo · editar vendedor', function () { pbase(); C.go('/panel/equipo'); C._after = function () { A.pmOpen({ dataset: { arg: 'seller:jorge' } }); }; }],
       ['8s', 'Crédito · cargar documentos del cliente', function () { pbase(); C.go('/panel/empresa/donarosa/credito'); C._after = function () { A.pmOpen({ dataset: { arg: 'creddocs:x' } }); }; }],
       ['8t', 'Crédito · enviar al cliente para firmar', function () { pbase(); C.S.empresas.donarosa.credito.docs = C.partialDocs('Fabiana Paz'); C.go('/panel/empresa/donarosa/credito'); C._after = function () { A.pmOpen({ dataset: { arg: 'firma:x' } }); }; }],
       ['8u', 'Crédito · pendiente de firma del cliente', function () { pbase(); const c = C.S.empresas.donarosa.credito; c.docs = C.partialDocs('Fabiana Paz'); c.enviadoFirma = { fecha: '2026-11-24T09:40', por: 'Fabiana Paz' }; C.go('/panel/empresa/donarosa/credito'); }]
+    ] },
+    { flow: '9 · Beneficios web', items: [
+      ['9a', 'Inicio · registrar (manda el regalo)', function () { base(false); C.go('/acceso?modo=registro'); }],
+      ['9b', 'Inicio · iniciar sesión (manda el envío)', function () { base(false); C.go('/acceso?modo=login'); }],
+      ['9c', 'Tienda con beneficios', function () { base(true); C.go('/cuenta/tienda'); }],
+      ['9d', 'Pedido bajo Bs 300 (paga envío)', function () { base(true); webCart('papa', 'Tercera', '3'); C.go('/compra/producto'); }],
+      ['9e', 'Confirmar · 10 @ con envío gratis y regalo', function () { base(true); webCart('papa', 'Segunda', '10', true); C.go('/compra/confirmar'); }],
+      ['9f', 'Pedido solo café (sin regalo)', function () { base(true); webCart('cafe', 'Primera', '5'); C.go('/compra/producto'); }],
+      ['9g', 'Regalo ya usado', function () { base(true); C.S.account.regalo = { fecha: '2026-11-12', pedido: 1043 }; C.go('/cuenta/tienda'); }],
+      ['9h', 'Pedido realizado con beneficios', function () { base(true); webCart('papa', 'Segunda', '10', true); C.createOrder(); C.save(); C.go('/compra/realizado'); }],
+      ['9i', 'Pedidos: envío y regalo en la tarjeta', function () { base(true); webCart('papa', 'Segunda', '10', true); C.createOrder(); C.save(); C.goWith('/cuenta/pedidos', { highlightOrder: true }); }]
     ] }
   ];
+  /* Pedido de un solo producto (en arrobas si es papa, en kg si es café); listo para confirmar si toConfirm */
+  function webCart(id, size, qty, toConfirm) {
+    const c = C.S.cart;
+    c.selected = [id]; c.open = id;
+    c.items = {}; c.items[id] = { size: size, qty: qty, unit: id === 'papa' ? '@' : 'kg', servicio: 'Natural', garantia: 'sin' };
+    c.maxStep = 0;
+    if (!toConfirm) return;
+    c.sucursalId = 's1'; c.fecha = C.deliveryDates()[1]; c.franja = 'Mañana · 9:00 a 12:00'; c.recepId = 'r1'; c.pago = 'qr'; c.maxStep = 4;
+  }
   function pbase() { base(false); C.S.panel.loggedIn = true; C.S.panel.persona = 'fabiana'; }
   function sinCredito() { C.S.account.credito = { estado: 'no', linea: 0, plazo: 30, usado: 0, docs: C.emptyDocs() }; }
   function fillNueva(step) {
@@ -246,6 +266,7 @@
         '<div class="select-wrap"><select class="input select" data-bind="panel.persona" data-rerender aria-label="Perfil">' +
         S.panel.equipo.map(function (p) { return '<option value="' + p.id + '"' + (S.panel.persona === p.id ? ' selected' : '') + '>' + e(p.nombre + ' · ' + p.rol) + '</option>'; }).join('') + '</select>' + C.icon('chevDown', 16) + '</div>' +
         '<p class="hint mt-8">Cambia de perfil para ver los cambios de otro vendedor como novedad y revertirlos.</p></section>' +
+        beneficiosDemo(false) +
         '<p class="demo-foot muted small">Ruta actual: <code>#' + e(path) + '</code></p></div></aside>';
     }
     return head +
@@ -259,6 +280,7 @@
       '<section class="demo-sec"><h3 class="demo-h">Crédito Cooltiva de la cuenta</h3>' +
       C.segmented({ cls: 'seg-block seg-sm', value: cred === 'aprobado' ? 'aprobado' : (cred === 'solicitado' ? 'solicitado' : 'no'), action: 'demoCredito', options: [{ value: 'aprobado', label: 'Aprobado' }, { value: 'solicitado', label: 'En revisión' }, { value: 'no', label: 'Sin crédito' }] }) +
       (cred === 'aprobado' ? creditDemoFields() : '<p class="hint mt-8">' + (cred === 'solicitado' ? 'La solicitud queda en revisión.' : 'El pago con crédito queda deshabilitado.') + '</p>') + '</section>' +
+      beneficiosDemo(true) +
 
       '<section class="demo-sec"><h3 class="demo-h">Rol en el registro</h3>' +
       '<div class="select-wrap"><select class="input select" data-bind="onb.reg.rol" data-live="demoRol" aria-label="Rol"><option value="">Sin elegir</option>' +
@@ -275,6 +297,22 @@
       '<p class="demo-foot muted small">Ruta actual: <code>#' + e(path) + '</code></p>' +
       '</div></aside>';
   };
+
+  /* Beneficios web: regalo del primer pedido y si ya rige el cobro de envío por otros canales */
+  function beneficiosDemo(conRegalo) {
+    const S = C.S;
+    return '<section class="demo-sec"><h3 class="demo-h">Beneficios web</h3>' +
+      (conRegalo ? '<p class="small mb-8">Regalo del primer pedido</p>' +
+        C.segmented({ cls: 'seg-block seg-sm', value: S.account.regalo ? 'usado' : 'disponible', action: 'demoRegalo', aria: 'Regalo del primer pedido', options: [{ value: 'disponible', label: 'Disponible' }, { value: 'usado', label: 'Ya usado' }] }) : '') +
+      '<p class="small mb-8' + (conRegalo ? ' mt-12' : '') + '">Envío por WhatsApp, llamada o correo</p>' +
+      C.segmented({ cls: 'seg-block seg-sm', value: C.cobroOtros() ? 'si' : 'no', action: 'demoCobro', aria: 'Cobro por otros canales', options: [{ value: 'si', label: 'Desde enero (rige)' }, { value: 'no', label: 'Todavía no' }] }) +
+      '<p class="hint mt-8">Con “Todavía no” se oculta la comparación con WhatsApp, llamada o correo.</p></section>';
+  }
+  A.demoRegalo = function (el) {
+    C.S.account.regalo = el.dataset.arg === 'usado' ? { fecha: '2026-11-12', pedido: (C.S.account.pedidos[0] || {}).id || 1001 } : null;
+    C.set();
+  };
+  A.demoCobro = function (el) { C.S.demo.cobroOtros = el.dataset.arg === 'si'; C.set(); };
 
   A.demoToggle = function () { C.ui.demoOpen = !C.ui.demoOpen; C.renderOverlays(); };
   A.demoReset = function () {

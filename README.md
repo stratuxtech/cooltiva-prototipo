@@ -15,7 +15,7 @@ Para ver cómo se ve en mobile no hay otro link: en la pestaña **DEMO → Vista
 la misma página se muestra dentro de un teléfono (360 / 390 / 430 px) y mantiene la pantalla en la que estabas.
 "Ver en escritorio" vuelve. También funciona abriéndola en un celular real.
 
-- **Mapa de flujos:** `index.html#/mapa` lista las 45 pantallas del cliente (1a … 7a) y las 18 del panel (8a … 8r).
+- **Mapa de flujos:** `index.html#/mapa` lista las 45 pantallas del cliente (1a … 7a) las 21 del panel (8a … 8u) y las 9 de beneficios web (9a … 9i).
   Tocar una abre ese estado con sus datos de ejemplo y desde ahí el flujo sigue siendo navegable.
 
 ## Panel de vendedores (flujo 8)
@@ -35,8 +35,24 @@ La especificación completa está en `docs/arquitectura_de_informacion_y_user_fl
   También puede solo **pedirle que lo haga él**.
 - **Nueva cuenta (5 pasos):** Contacto → Forma jurídica → Sucursales y recepcionistas → Crédito → Revisar y crear.
   Siempre se puede agregar otra sucursal u otro recepcionista (en modal). La cuenta queda activa al crearla.
-- **Hacer pedido para el cliente:** tienda real en *modo vendedor* (solo Tienda y Pedidos).
+- **Pedidos:** solo lectura. **El vendedor no hace pedidos por el cliente** (se quitó "Hacer pedido" y el modo vendedor):
+  todo pedido web lo confirma el cliente desde su cuenta. Cada pedido muestra su envío y su regalo (yapa).
+- **Regalo del primer pedido web:** la ficha muestra si está disponible o ya se usó (pedido y fecha).
 - **Equipo:** agregar y editar vendedores en modal.
+
+## Beneficios por pedir en la web (ronda 8, 18 dic 2026)
+
+Meta: que el cliente HORECA deje WhatsApp, llamada y correo. Un solo componente **"Solo en la web"**
+(`C.beneficioWeb`, `C.beneficioEstado`, `C.beneficioLinea` en `js/ui.js`; reglas en `C.BENEFICIO`, `js/data.js`):
+
+- Envío gratis desde **Bs 300** de subtotal en la web (debajo, Bs 35 que se suman al total y al crédito);
+  por WhatsApp, llamada o correo desde Bs 1.000.
+- Primer pedido web: **1 kg de papa de tercera por arroba completa** de papa, una vez por empresa (`empresa.regalo`).
+- Dónde: inicio (registro con el regalo primero, login con el envío primero), tienda (columna derecha; compacto en mobile),
+  resumen del wizard (pegado al total), tercera línea de la barra mobile, confirmar (con la diferencia calculada con ese
+  pedido), pedido realizado y tarjetas de Pedidos. Identificador fijo para Clarity: `data-clarity="beneficio-web"`.
+- Marcador de wireframe: borde punteado + etiqueta negra (el fondo negro sigue significando "supera tu crédito").
+- Los pedidos de ejemplo de El Fogón son anteriores al programa: no muestran envío ni regalo y su regalo sigue disponible.
 
 ## Comprador: cambios de la ronda 4
 
@@ -50,7 +66,9 @@ La especificación completa está en `docs/arquitectura_de_informacion_y_user_fl
 - Reiniciar el demo (vuelve a los datos de ejemplo de las dos plataformas).
 - Ir a cualquier pantalla o al mapa de flujos.
 - Entrar o salir de la sesión con la cuenta demo.
-- Crédito de la cuenta: **Aprobado / Sin crédito**.
+- Crédito de la cuenta: **Aprobado / En revisión / Sin crédito**, con línea, usado y plazo.
+- Beneficios web: regalo del primer pedido **Disponible / Ya usado**, y si ya rige el cobro de envío por WhatsApp,
+  llamada o correo ("Todavía no" oculta la comparación).
 - Rol del registro (con *Recepcionista*, se marca solo "Yo soy el recepcionista").
 - Cargar o vaciar los datos de la cuenta, para ver los estados vacíos.
 - Atajo: pedido listo para pagar.

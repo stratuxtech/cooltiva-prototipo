@@ -613,3 +613,66 @@ body[data-layout="bare"] { background: var(--surface); }
 
 /* DEMO: metadata del crédito */
 .demo-cred { display: flex; flex-direction: column; gap: 8px; }
+
+/* ---------- Beneficio web · componente fijo "Solo en la web" ----------
+   Marcador de wireframe propio (borde punteado + etiqueta negra), distinto del
+   fondo negro que significa "supera tu crédito". El diseño visual final lo define UI. */
+.bweb { border: 2px dashed var(--ink); border-radius: var(--r); padding: 16px 16px 14px; background: var(--bg); display: flex; flex-direction: column; gap: 10px; }
+.bweb-tag { align-self: flex-start; margin: 0; padding: 3px 9px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.bweb-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.bweb-list li { display: flex; flex-direction: column; gap: 2px; }
+.bweb-list strong { font-size: 17px; line-height: 1.25; }
+.bweb-list span { font-size: 13px; color: var(--muted); }
+.bweb-vs { margin: 0; padding-top: 10px; border-top: 1px solid var(--line-2); font-size: 13px; color: var(--muted); }
+.bweb.is-compact { padding: 12px 14px; gap: 8px; margin: 0 0 16px; }
+.bweb.is-compact .bweb-list { gap: 6px; }
+.bweb.is-compact .bweb-list strong { font-size: 15px; }
+.bweb.is-compact .bweb-list span { display: none; }
+.bweb.is-compact .bweb-vs { padding-top: 8px; font-size: 12px; }
+.bweb-pill { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .03em; white-space: nowrap; }
+
+/* Inicio: formulario + beneficio a la derecha; en mobile, compacto arriba */
+.auth-wrap { width: 100%; max-width: 820px; display: grid; grid-template-columns: minmax(0, 440px) 320px; gap: 48px; align-items: start; justify-content: center; }
+.auth-side { position: sticky; top: calc(var(--header-h) + 24px); margin-top: 62px; }
+@media (max-width: 860px) {
+  .auth-wrap { grid-template-columns: minmax(0, 1fr); max-width: 440px; gap: 18px; }
+  .auth-side { order: -1; position: static; margin: 0; }
+  .auth-side .bweb { padding: 12px 14px; gap: 8px; }
+  .auth-side .bweb-list { gap: 6px; }
+  .auth-side .bweb-list strong { font-size: 15px; }
+  .auth-side .bweb-list span { display: none; }
+  .auth-side .bweb-vs { padding-top: 8px; font-size: 12px; }
+}
+
+/* Tienda: productos más chicos y el beneficio en la columna derecha */
+.tienda-grid { display: grid; grid-template-columns: minmax(0, 620px) 300px; gap: 32px; align-items: start; }
+.tienda-side { position: sticky; top: calc(var(--header-h) + 24px); }
+.tienda-main .prod-photo { aspect-ratio: 4 / 3; }
+@media (max-width: 1100px) { .tienda-grid { grid-template-columns: minmax(0, 1fr) 260px; gap: 24px; } }
+@media (max-width: 760px) { .tienda-grid { display: block; } }
+
+/* Wizard: estado dentro de "Tu pedido", pegado al total */
+.summary .bweb.is-estado, .summary-sheet .bweb.is-estado { margin: 12px 14px 4px; padding: 12px 14px; gap: 8px; }
+.bweb-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 14px; }
+.bweb-val { text-align: right; display: inline-flex; align-items: center; gap: 4px; }
+.bweb-prog { display: flex; flex-direction: column; gap: 4px; }
+.bweb-hint { margin: 0; font-size: 12px; }
+.meter-web { height: 6px; }
+.meter-web > span { background: repeating-linear-gradient(45deg, var(--ink) 0 4px, #555 4px 8px); }
+.sum-total-note { display: block; font-weight: 400; }
+.sumbar-env { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.sumbar-btn.is-over .sumbar-env { color: #fff; }
+.sumbar-btn.is-over .bweb-pill { background: #fff; color: var(--ink); }
+
+/* Confirmar: subtotal, envío y regalo con el contraste de este pedido */
+.bweb.is-linea .kv { margin: 0; }
+.bweb.is-linea .bweb-vs { color: var(--ink); font-weight: 700; }
+
+/* Pedido realizado y Pedidos */
+.bweb-done { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; color: var(--ink); font-weight: 700; }
+.order-web { grid-column: 1 / -1; border-top: 1px dashed var(--ink); padding-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.order-web .bweb-pill { order: 2; }
+.order-web-dl { margin: 0; display: flex; gap: 28px; flex-wrap: wrap; }
+.order-web-dl dt { font-size: 12px; color: var(--muted); }
+.order-web-dl dd { margin: 0; font-size: 14px; font-weight: 700; }
+@media (max-width: 560px) { .order-web { flex-direction: column; align-items: flex-start; } .order-web .bweb-pill { order: 0; } }

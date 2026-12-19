@@ -1,8 +1,9 @@
 /* =========================================================
    PANEL DE VENDEDORES
    Empresas · Ficha (todo editable, en modales) · Registro de
-   cambios (con "Revertir") · Nueva cuenta (wizard) · Equipo ·
-   Modo vendedor (comprar por el cliente)
+   cambios (con "Revertir") · Nueva cuenta (wizard) · Equipo.
+   El vendedor NO hace pedidos por el cliente: todo pedido web lo
+   confirma el cliente desde su cuenta (por eso recibe los beneficios web).
 
    Lógica de confianza: el vendedor guarda y el cambio se aplica
    al instante. Se avisa al resto del equipo y queda en el
@@ -256,17 +257,28 @@
 
   function tabPedidos(id, v) {
     const list = v.pedidos.slice().sort(function (a, b) { return b.creado.localeCompare(a.creado); });
-    const head = secHead('Pedidos', C.btn('Hacer pedido para el cliente', { primary: true, icon: 'store', action: 'pnActAs', arg: id }));
+    // Los pedidos los hace siempre el cliente desde la web: el panel solo los muestra
+    const head = secHead('Pedidos') + '<p class="muted mb-12">Los pedidos los hace el cliente desde su cuenta en la web.</p>';
     if (!list.length) return head + '<div class="empty"><p class="h3">Sin pedidos todavía</p></div>';
     return head + '<table class="pn-table"><thead><tr><th>Pedido</th><th>Entrega</th><th>Pago</th><th class="ta-r">Total</th></tr></thead><tbody>' +
       list.map(function (o) {
-        return '<tr><td data-label="Pedido"><strong>#' + o.id + '</strong>' + (o.porVendedor ? badge('Vendedor', 'neutral') : '') + '<span class="muted small pn-sub">' + e(o.items.map(function (i) { return i.name + ' ' + i.qty; }).join(' · ')) + '</span></td>' +
-          '<td data-label="Entrega">' + C.fmtDay(o.entregaFecha) + ' · ' + e(o.franja) + '</td><td data-label="Pago">' + e(o.pago) + '</td><td data-label="Total" class="ta-r"><strong>' + C.bs(o.total) + '</strong></td></tr>';
+        // envío y regalo: logística necesita saber que tiene que cargar la yapa
+        const env = o.envio == null ? '' : '<span class="muted small pn-sub">' + (o.envio ? 'Envío ' + C.bs(o.envio) : 'Envío gratis · pedido web') + '</span>';
+        const reg = o.regaloKg ? '<span class="pn-sub pn-regalo">' + badge('Regalo', 'ok') + ' ' + o.regaloKg + ' kg papa de ' + C.BENEFICIO.regaloCalibre.toLowerCase() + '</span>' : '';
+        return '<tr><td data-label="Pedido"><strong>#' + o.id + '</strong><span class="muted small pn-sub">' + e(o.items.map(function (i) { return i.name + ' ' + i.qty; }).join(' · ')) + '</span>' + reg + '</td>' +
+          '<td data-label="Entrega">' + C.fmtDay(o.entregaFecha) + ' · ' + e(o.franja) + '</td><td data-label="Pago">' + e(o.pago) + '</td><td data-label="Total" class="ta-r"><strong>' + C.bs(o.total) + '</strong>' + env + '</td></tr>';
       }).join('') + '</tbody></table>';
   }
   function tabHistorial(id) {
     const list = P().log.filter(function (l) { return l.empresaId === id; });
     return secHead('Historial') + (list.length ? '<div class="pn-feed">' + list.map(function (l) { return entryCard(l, false, {}); }).join('') + '</div>' : '<p class="muted">Sin movimientos.</p>');
+  }
+
+  /* Regalo del primer pedido web: le sirve al vendedor para acompañar el primer pedido */
+  function regaloMeta(v) {
+    const r = v.regalo;
+    return '<p class="pn-hero-meta"><span class="muted">Regalo primer pedido web</span> ' +
+      (r ? badge('Usado', 'neutral') + ' <span class="muted small">pedido #' + r.pedido + ' · ' + C.fmtDate(r.fecha) + '</span>' : badge('Disponible', 'ok')) + '</p>';
   }
 
   C.route('/panel/empresa/:id/:tab', function (params) {
@@ -285,7 +297,7 @@
     const html = (C.ui.flash ? '<div class="pn-banner is-sent">' + C.icon('check', 18) + '<span>' + e(C.ui.flash) + '</span></div>' : '') +
       '<nav class="pn-crumbs" aria-label="Ruta"><a href="#/panel/empresas">' + C.icon('arrowLeft', 16) + ' Empresas</a></nav>' +
       '<header class="pn-emp-hero"><div class="pn-emp-id">' + avatar(v.empresa, 'is-sq is-lg') + '<h1 class="h1">' + e(v.empresa) + '</h1>' + empBadge(v) + '</div>' +
-      '<div class="pn-hero-actions">' + C.btn('Hacer pedido', { icon: 'store', action: 'pnActAs', arg: params.id }) + '</div></header>' +
+      regaloMeta(v) + '</header>' +
       '<nav class="pn-tabs" aria-label="Secciones de la empresa">' + tabs + '</nav><div class="pn-tab-body">' + body + '</div>';
     return { layout: 'panel', nav: 'empresas', title: v.empresa, html: html };
   });
@@ -525,7 +537,7 @@
         '<div class="pn-change-body"><strong>' + e(cap(d.title)) + '</strong><div class="pn-chgs">' + detail + '</div></div></li>';
     }).join('') + '</ul>';
   }
-  const VERB = { cambio: 'editó', alta: 'creó la cuenta', reversion: 'revirtió un cambio', pedido: 'hizo un pedido', credito: 'solicitó crédito', invitacion: 'pidió al cliente que solicite crédito', firma: 'envió el crédito para firmar', equipo: 'actualizó el equipo' };
+  const VERB = { cambio: 'editó', alta: 'creó la cuenta', reversion: 'revirtió un cambio', credito: 'solicitó crédito', invitacion: 'pidió al cliente que solicite crédito', firma: 'envió el crédito para firmar', equipo: 'actualizó el equipo' };
   function entryCard(l, withEmpresa, flags) {
     const emp = C.empresa(l.empresaId), actor = C.persona(l.actor);
     // los documentos del crédito ya no se revierten cuando el cliente firmó
@@ -748,10 +760,19 @@
       ['credito', 'Crédito', n.credito.invitar ? 'Le pediremos que solicite crédito (correo y WhatsApp)' : 'Sin crédito por ahora']
     ].map(function (s) { return '<section class="card card-pad sum-card"><div class="row-between"><h2 class="h3">' + s[1] + '</h2>' + edit(s[0]) + '</div><div class="pn-sum-body">' + s[2] + '</div></section>'; }).join('');
     const html = '<h1 class="h1 wz-title">Revisa y crea la cuenta</h1><div class="stack">' + sections + '</div>' +
-      '<section class="card card-strong card-pad mt-24">' + C.checkbox({ bind: 'panel.nueva.enviarAcceso', label: 'Enviar el acceso al cliente por correo y WhatsApp' }) +
+      '<section class="card card-strong card-pad mt-24">' + C.checkbox({ bind: 'panel.nueva.enviarAcceso', label: 'Enviar el acceso al cliente por correo y WhatsApp', rerender: true }) +
+      (n.enviarAcceso ? welcomePreview(c) : '') +
       '<p class="hint mt-8">La cuenta queda activa al crearla. Avisamos a ' + e(avisados()) + '; pueden revisarla en el registro.</p></section>';
     return nPage(i, html, C.btn('Crear cuenta', { primary: true, action: 'pnNSubmit' }));
   };
+  /* Mensaje de bienvenida: el acceso + los beneficios de pedir en la web, en una línea */
+  function welcomePreview(c) {
+    const B = C.BENEFICIO;
+    return '<blockquote class="pn-msg mt-12"><p class="eyebrow">Mensaje que recibe</p>' +
+      '<p>Hola ' + e(c.nombre || '') + ', ya tienes tu cuenta en Cooltiva: [enlace de acceso].</p>' +
+      '<p><strong>Solo pidiendo en la web:</strong> envío gratis desde ' + C.bs(B.umbralWeb) + ' y ' + B.regaloKgPorArroba + ' kg de papa de regalo por cada arroba en tu primer pedido.' +
+      (C.S.demo.cobroOtros !== false ? ' Por WhatsApp, llamada o correo, el envío es gratis desde ' + C.bs(B.umbralOtros) + ' y sin regalo.' : '') + '</p></blockquote>';
+  }
   A.pnNSubmit = function () {
     const n = N(), id = C.uid('emp'), now = C.nowISO(), c = n.contacto;
     const emp = {
@@ -760,7 +781,7 @@
       user: { nombre: c.nombre.trim(), apellido: c.apellido.trim(), rol: c.rol, email: c.email.trim(), wa: c.wa.trim() },
       formaJuridica: C.clone(n.fj), sucursales: C.clone(n.sucursales), recepcionistas: C.clone(n.recepcionistas), empleados: [],
       credito: Object.assign({ estado: 'no', linea: 0, plazo: 30, usado: 0, docs: C.emptyDocs() }, n.credito.invitar ? { invitado: { fecha: now, por: C.persona().nombre } } : {}),
-      pedidos: [], nextPedido: 6001
+      pedidos: [], nextPedido: 6001, regalo: null
     };
     C.S.empresas[id] = emp;
     const partes = ['Creó la cuenta'];
@@ -770,25 +791,5 @@
     P().nueva = C.emptyNueva();
     C.save();
     C.goWith('/panel/empresa/' + id + '/usuarios', { flash: 'Cuenta creada' + (n.enviarAcceso ? '. Enviamos el acceso a ' + emp.user.email + ' y al WhatsApp ' + emp.user.wa : '') + '. Avisamos a ' + avisados() + '.' });
-  };
-
-  /* ======================= MODO VENDEDOR (comprar por el cliente) ======================= */
-  A.pnActAs = function (el) {
-    const id = el.dataset.arg, emp = C.empresa(id);
-    if (!emp || emp.estado !== 'activa') { C.toast('La cuenta no está activa'); return; }
-    C.S.acting = { empresaId: id, seller: C.persona().nombre, back: '#/panel/empresa/' + id + '/pedidos', prevActive: C.S.activeEmpresa, prevLogged: C.S.session.loggedIn, prevCart: C.S.cart };
-    C.S.activeEmpresa = id; C.S.session.loggedIn = true; C.S.cart = C.emptyCart();
-    C.save(); C.go('/cuenta/tienda');
-  };
-  C.actingBanner = function () {
-    const a = C.S.acting, emp = C.empresa(a.empresaId);
-    return '<div class="acting" role="status"><span>' + C.icon('store', 18) + '<span><strong>Modo vendedor</strong> · compras para <strong>' + e(emp ? emp.empresa : '') + '</strong></span></span>' +
-      '<button type="button" class="btn btn-sm" data-action="actingExit">Volver al panel</button></div>';
-  };
-  A.actingExit = function () {
-    const a = C.S.acting; if (!a) return;
-    C.S.activeEmpresa = a.prevActive; C.S.session.loggedIn = a.prevLogged; C.S.cart = a.prevCart || C.emptyCart();
-    C.S.acting = null; C.save();
-    location.hash = a.back;
   };
 })();

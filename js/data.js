@@ -60,6 +60,17 @@ C.FRANJAS = [
 ];
 C.franjaTexto = function (f) { return f.label + ' · ' + f.rango; };
 
+/* Beneficios por pedir en la web (propuesta comercial dic 2026).
+   La meta es que el cliente HORECA deje WhatsApp, llamada y correo:
+   el beneficio compensa el esfuerzo de aprender la web. */
+C.BENEFICIO = {
+  umbralWeb: 300,      // envío gratis desde este subtotal, pidiendo en la web
+  umbralOtros: 1000,   // por WhatsApp, llamada o correo (cobro desde enero)
+  costoEnvio: 35,
+  regaloKgPorArroba: 1,
+  regaloCalibre: 'Tercera'
+};
+
 C.GARANTIA_BENEFICIOS = [
   'Lo que no cumpla el estándar Cooltiva de calibre y frescura se repone sin costo',
   'Recibes la cantidad que planificaste para tu cocina',
@@ -144,7 +155,10 @@ C.seedAccount = function () {
         ]
       }
     ],
-    nextPedido: 1044
+    nextPedido: 1044,
+    // Regalo del primer pedido web: null = disponible · { fecha, pedido } = ya usado.
+    // Los pedidos anteriores son del sistema previo al programa de beneficios.
+    regalo: null
   };
 };
 

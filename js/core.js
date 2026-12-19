@@ -2,12 +2,12 @@
    NÚCLEO: estado, persistencia, router, acciones y render
    ========================================================= */
 (function () {
-  const STORE_KEY = 'cooltiva-proto-v5';
+  const STORE_KEY = 'cooltiva-proto-v6';
 
   /* ---------- Estado persistente (dominio + progreso de flujos) ----------
      empresas: todas las cuentas de clientes (las ve el panel de vendedores)
-     account:  la empresa activa en la tienda (cliente logueado o la que
-               atiende un vendedor en "modo vendedor") */
+     account:  la empresa activa en la tienda (el cliente con sesión).
+               El vendedor no hace pedidos por el cliente. */
   C.wrapState = function (s) {
     Object.defineProperty(s, 'account', {
       get: function () { return s.empresas[s.activeEmpresa]; },
@@ -22,10 +22,10 @@
       session: { loggedIn: false },
       empresas: empresas,
       activeEmpresa: 'fogon',
-      acting: null,
       onb: C.emptyOnboarding(),
       cart: C.emptyCart(),
-      demo: { rol: '' },
+      // cobroOtros: ya rige el cobro de envío por WhatsApp, llamada o correo (desde enero)
+      demo: { rol: '', cobroOtros: true },
       lastOrderId: null,
       panel: C.seedPanel()
     });
@@ -175,19 +175,10 @@
     let page = C.resolve();
     if (!page) { C.go(C.S.session.loggedIn ? '/cuenta/tienda' : '/acceso'); return; }
     if (page.redirect) { C.go(page.redirect); return; }
-    // Modo vendedor: solo Tienda, Pedidos y el wizard de compra
-    if (C.S.acting) {
-      const p = C.currentPath();
-      if ((p.indexOf('/cuenta/') === 0 && !/^\/cuenta\/(tienda|pedidos)$/.test(p)) || p.indexOf('/acceso') === 0 || p.indexOf('/onboarding') === 0) {
-        if (C.toast) C.toast('En modo vendedor, los datos de la cuenta se editan desde el panel');
-        C.go('/cuenta/tienda'); return;
-      }
-    }
     C.page = page;
     document.title = (page.title ? page.title + ' · ' : '') + 'Cooltiva prototipo';
     document.body.dataset.layout = page.layout || 'public';
-    const inPanel = C.currentPath().indexOf('/panel') === 0;
-    document.getElementById('app').innerHTML = (C.S.acting && !inPanel && C.actingBanner ? C.actingBanner() : '') + C.layouts[page.layout || 'public'](page);
+    document.getElementById('app').innerHTML = C.layouts[page.layout || 'public'](page);
     C.renderOverlays();
     if (page.mount) page.mount();
     C.afterRender();

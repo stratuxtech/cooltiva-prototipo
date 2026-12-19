@@ -81,8 +81,7 @@
 
   C.layouts.cuenta = function (page) {
     const tab = page.tab;
-    // En modo vendedor solo se compra y se ven pedidos: los datos se editan desde el panel
-    const nav = C.ACCOUNT_TABS.filter(function (t) { return !C.S.acting || t.id === 'tienda' || t.id === 'pedidos'; }).map(function (t) {
+    const nav = C.ACCOUNT_TABS.map(function (t) {
       const on = t.id === tab;
       return '<a class="acc-link' + (on ? ' is-active' : '') + '" href="#/cuenta/' + t.id + '"' + (on ? ' aria-current="page"' : '') + '>' + t.label + '</a>';
     }).join('');

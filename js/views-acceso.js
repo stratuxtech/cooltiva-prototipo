@@ -15,9 +15,12 @@
       cls: 'seg-block auth-toggle', aria: 'Elegir acción', value: modo, action: 'authMode',
       options: [{ value: 'registro', label: 'Registrar' }, { value: 'login', label: 'Iniciar sesión' }]
     });
+    // Beneficio web junto al formulario: en Registrar manda el regalo (cliente nuevo); en Iniciar sesión, el envío (lo hace volver)
+    const bweb = C.beneficioWeb({ lead: modo === 'login' ? 'envio' : 'regalo' });
     return {
       layout: 'public', mainCls: 'pub-center', title: modo === 'login' ? 'Iniciar sesión' : 'Registrarse',
-      html: '<section class="auth">' + toggle + (modo === 'login' ? loginForm() : registroForm()) + '</section>'
+      html: '<div class="auth-wrap"><section class="auth">' + toggle + (modo === 'login' ? loginForm() : registroForm()) + '</section>' +
+        '<aside class="auth-side" aria-label="Beneficios de pedir en la web">' + bweb + '</aside></div>'
     };
   });
 
@@ -103,7 +106,6 @@
   };
 
   A.logout = function () {
-    if (C.S.acting) return C.actions.actingExit();
     C.S.session.loggedIn = false;
     C.S.cart = C.emptyCart();
     C.save();
@@ -325,7 +327,8 @@
       empleados: [],
       credito: { estado: conCredito ? 'solicitado' : 'no', linea: 0, plazo: 30, usado: 0, docs: C.clone(o.cred.docs) },
       pedidos: [],
-      nextPedido: 1001
+      nextPedido: 1001,
+      regalo: null
     };
     C.S.activeEmpresa = id;
     C.S.panel.log.unshift({ id: C.uid('l'), fecha: now, actor: 'cliente', accion: 'alta', empresaId: id, texto: 'El cliente creó su cuenta por autoregistro' + (conCredito ? ' y solicitó crédito' : '') });

@@ -173,9 +173,67 @@
     return { linea: c.linea, plazo: c.plazo, usado: usado, disponible: c.linea - usado, estado: c.estado, aprobado: c.aprobado };
   };
   C.fmtDate = function (iso) { const d = C.parseDate(iso); return d.getDate() + ' ' + C.MESES[d.getMonth()] + ' ' + d.getFullYear(); };
-  C.meter = function (usado, linea) {
+  C.meter = function (usado, linea, label, cls) {
     const pct = linea ? Math.min(100, Math.max(0, Math.round((usado / linea) * 100))) : 0;
-    return '<div class="meter" role="img" aria-label="Usaste ' + pct + '% de tu crédito"><span style="width:' + pct + '%"></span></div>';
+    return '<div class="meter' + (cls ? ' ' + cls : '') + '" role="img" aria-label="' + e(label || ('Usaste ' + pct + '% de tu crédito')) + '"><span style="width:' + pct + '%"></span></div>';
+  };
+
+  /* ===== Beneficios por pedir en la web =====
+     Un solo componente ("beneficio-web", nombre fijo para Clarity) en tres tamaños:
+     · completo (inicio y tienda): las reglas y la diferencia con WhatsApp, llamada o correo
+     · estado (resumen del wizard): cuánto falta para el envío gratis y cuánto regalo lleva
+     · línea (confirmar, pedidos, barra mobile): el resultado en una o dos filas */
+  C.cobroOtros = function () { return C.S.demo.cobroOtros !== false; };
+  C.regaloDisponible = function () { return !C.S.session.loggedIn || !C.S.account.regalo; };
+  C.envioCalc = function (subtotal) {
+    const B = C.BENEFICIO, s = Math.round(subtotal || 0), gratis = s >= B.umbralWeb;
+    return { subtotal: s, gratis: gratis, costo: s > 0 && !gratis ? B.costoEnvio : 0, falta: Math.max(0, B.umbralWeb - s) };
+  };
+  /* Regalo: 1 kg de papa de tercera por cada arroba completa de papa del pedido */
+  C.regaloCalc = function () {
+    if (!C.regaloDisponible()) return { disponible: false, kg: 0 };
+    const cart = C.S.cart;
+    if (cart.selected.indexOf('papa') < 0) return { disponible: true, kg: 0, sinPapa: true };
+    const arrobas = Math.floor(C.itemCalc('papa').kg / C.KG_POR_ARROBA + 1e-9);
+    return { disponible: true, kg: arrobas * C.BENEFICIO.regaloKgPorArroba, sinPapa: false };
+  };
+  C.regaloTexto = function (kg) { return kg + ' kg papa de ' + C.BENEFICIO.regaloCalibre.toLowerCase(); };
+  const bwebTag = '<p class="bweb-tag">Solo en la web</p>';
+
+  /* Completo · o.lead: 'regalo' (registro) | 'envio' (login y tienda) · o.regalo: mostrar la línea del regalo */
+  C.beneficioWeb = function (o) {
+    o = o || {};
+    const B = C.BENEFICIO, conRegalo = o.regalo !== false;
+    const envio = '<li><strong>Envío gratis desde ' + C.bs(B.umbralWeb) + '</strong><span>Si es menos, el envío cuesta ' + C.bs(B.costoEnvio) + '</span></li>';
+    const regalo = '<li><strong>Primer pedido: +' + B.regaloKgPorArroba + ' kg de papa por cada arroba</strong><span>Papa de ' + B.regaloCalibre.toLowerCase() + ' de regalo, una sola vez</span></li>';
+    const items = conRegalo ? (o.lead === 'regalo' ? regalo + envio : envio + regalo) : envio;
+    const vs = C.cobroOtros()
+      ? '<p class="bweb-vs">Por WhatsApp, llamada o correo: envío gratis desde ' + C.bs(B.umbralOtros) + (conRegalo ? ' y sin regalo' : '') + '</p>'
+      : (conRegalo ? '<p class="bweb-vs">El regalo no aplica a pedidos por WhatsApp, llamada o correo</p>' : '');
+    return '<section class="bweb' + (o.compact ? ' is-compact' : '') + '" data-clarity="beneficio-web" aria-label="Beneficios de pedir en la web">' +
+      bwebTag + '<ul class="bweb-list">' + items + '</ul>' + vs + '</section>';
+  };
+
+  /* Estado · dentro del resumen "Tu pedido" del wizard */
+  C.beneficioEstado = function () {
+    const B = C.BENEFICIO, env = C.envioCalc(C.cartSubtotal()), r = C.regaloCalc();
+    const row = function (k, v) { return '<div class="bweb-row"><span class="muted">' + k + '</span><span class="bweb-val">' + v + '</span></div>'; };
+    const envVal = env.subtotal === 0 ? 'Gratis desde ' + C.bs(B.umbralWeb) : (env.gratis ? '<strong>Gratis</strong> ' + C.icon('check', 14) : C.bs(B.costoEnvio));
+    const hint = env.gratis ? 'Tu envío es gratis por pedir en la web' : 'Faltan <strong>' + C.bs(env.falta) + '</strong> para envío gratis';
+    let reg = '';
+    if (r.disponible) {
+      reg = row('Regalo primer pedido', r.kg ? '<strong>' + C.regaloTexto(r.kg) + '</strong>' : (r.sinPapa ? 'Pide papa: +1 kg por arroba' : '+1 kg por cada arroba de papa'));
+    }
+    return '<section class="bweb is-estado" data-clarity="beneficio-web" aria-label="Beneficios de pedir en la web">' + bwebTag +
+      row('Envío', envVal) + '<div class="bweb-prog">' + C.meter(env.subtotal, B.umbralWeb, env.gratis ? 'Envío gratis alcanzado' : 'Faltan ' + C.bs(env.falta) + ' para envío gratis', 'meter-web') +
+      '<p class="bweb-hint">' + hint + '</p></div>' + reg + '</section>';
+  };
+
+  /* Línea · barra "Tu pedido" en mobile */
+  C.beneficioLinea = function () {
+    const B = C.BENEFICIO, env = C.envioCalc(C.cartSubtotal()), r = C.regaloCalc();
+    const t = env.subtotal === 0 ? 'Envío gratis desde ' + C.bs(B.umbralWeb) : (env.gratis ? 'Envío gratis' : 'Faltan ' + C.bs(env.falta) + ' para envío gratis');
+    return '<span class="sumbar-env" data-clarity="beneficio-web"><span class="bweb-pill">Web</span><span>' + t + (r.kg ? ' · Regalo ' + r.kg + ' kg' : '') + '</span></span>';
   };
   /* Saldo SIEMPRE visible (menú de Mi Cuenta y arriba del contenido en mobile). No es un botón. */
   C.creditoMini = function (compact) {

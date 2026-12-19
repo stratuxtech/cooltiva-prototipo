@@ -2,7 +2,7 @@
 
 **Proyecto:** Reestructuración de Arquitectura de Información y User Flows — Plataforma Cooltiva
 **Etapa:** Fase 1 / Parte 1
-**Versión:** 5.8 · 18 de diciembre de 2026 (reemplaza a la v4; ver *Registro de actualizaciones* y la sección 16, *Cambios respecto a la v4*)
+**Versión:** 5.9 · 18 de diciembre de 2026 (reemplaza a la v4; ver *Registro de actualizaciones* y la sección 16, *Cambios respecto a la v4*)
 **Documento base de referencia:** *"Mapa Mental del Cliente y Flujo de Metadatos de Compra B2B — Cooltiva"*
 **Prototipo navegable:** https://cooltiva-prototipo.vercel.app (una sola URL, responsive; la vista mobile se activa desde la pestaña **DEMO → Vista → Mobile**)
 
@@ -21,7 +21,8 @@ Cada cambio nuevo se agrega aquí con su fecha, de lo más reciente a lo más an
 
 | Fecha | Versión | Qué cambió | Secciones |
 |---|---|---|---|
-| 18 dic 2026 | 5.8 | **Tienda por calibre y tipo de café:** pestañas **Papa | Café**; Papa muestra los **7 calibres** y Café se agrupa **por marca y después por tipo**. Cada tarjeta tiene su cantidad (− n +): poner cantidad ya es agregarlo, así el cliente puede pedir **varios calibres y varios cafés** en una sola pantalla. Contenido de la Tienda **centrado**. **Producto (wizard):** una tarjeta por familia con sus líneas y cantidades; **servicio de planta y garantía se eligen una vez por familia** y valen para todos sus calibres o tipos. El regalo suma las arrobas de **todos** los calibres. **Panel:** el mensaje de bienvenida deja "Solo pidiendo en la web" y usa "Por WhatsApp te sale más caro". **Revisión completa del documento** contra la web (recorrido de todas las pantallas) y resumen del día por área. | 1, 2.5, 6, 7, 8.1, 8.7, 9.1–9.3, 9.7, 9.8, 12–17 |
+| 18 dic 2026 | 5.9 | **Tienda: solo se elige qué se quiere.** Cada calibre o tipo es una **tarjeta-casilla** (tocar marca o desmarca); se quitan de la Tienda la cantidad (− n +), el selector **@ \| kg** y la bajada "Elige calibres y cantidades…". Papa muestra **solo el nombre** ("Papines"), el **tamaño en imagen** y la medida ("Mínima · 2 a 3 cm"), sin "Aprox. como…" ni precio; Café conserva descripción y precio por kg. **Hasta 4 tarjetas por fila** en web, 2 en mobile. Título "Tienda" **a la izquierda**; se mantienen las pestañas Papa \| Café. Barra: "N productos elegidos" y **Comprar**. **Producto (wizard):** aquí se pone la **cantidad de cada línea** y la unidad (**Arrobas \| Kilos**, por familia); Siguiente exige cantidad en cada línea. **Publicidad "Por WhatsApp te sale más caro" con X para cerrarla** (card de acceso, columna de la Tienda y franja mobile); cerrada, queda cerrada en toda la web y la Tienda usa el ancho libre. | 9.1, 9.2, 9.3, 12, 15, 16, 17.3 |
+| 18 dic 2026 | 5.8 | **Tienda por calibre y tipo de café:** pestañas **Papa \| Café**; Papa muestra los **7 calibres** y Café se agrupa **por marca y después por tipo**. Cada tarjeta tiene su cantidad (− n +): poner cantidad ya es agregarlo, así el cliente puede pedir **varios calibres y varios cafés** en una sola pantalla. Contenido de la Tienda **centrado**. **Producto (wizard):** una tarjeta por familia con sus líneas y cantidades; **servicio de planta y garantía se eligen una vez por familia** y valen para todos sus calibres o tipos. El regalo suma las arrobas de **todos** los calibres. **Panel:** el mensaje de bienvenida deja "Solo pidiendo en la web" y usa "Por WhatsApp te sale más caro". **Revisión completa del documento** contra la web (recorrido de todas las pantallas) y resumen del día por área. | 1, 2.5, 6, 7, 8.1, 8.7, 9.1–9.3, 9.7, 9.8, 12–17 |
 | 18 dic 2026 | 5.7 | **El mensaje se adapta a cada pantalla y solo dice "más caro por WhatsApp" cuando es verdad para ese pedido.** Resumen "Tu pedido": franja "Por WhatsApp te saldría Bs X más caro" (o, sin diferencia, "Envío gratis incluido" / "Te faltan Bs X para envío gratis") y **sin foto de producto**. **Confirmar:** cuánto **ahorras** (envío), cuánto **ganas** (regalo) y los dos totales: "En la web pagas Bs X. Por WhatsApp pagarías Bs Y". **Pedido realizado:** siempre informa: con diferencia, "Pidiendo en la web te ahorraste Bs X" con desglose; sin diferencia, "Tu envío va gratis" y los umbrales para los próximos pedidos; y lo **ahorrado en total**. **Pedidos:** arriba, "Por WhatsApp, tus pedidos te habrían costado Bs X más"; en cada tarjeta, "Por WhatsApp, este pedido te salía Bs X más caro" con el detalle. Escenarios DEMO 9j y 9k. | 9, 17.2, 17.3 |
 | 18 dic 2026 | 5.6 | **La publicidad se rediseña como sección de landing:** bloque **negro** con titular "Por WhatsApp te sale más caro. En la web gastas menos." y frases cortas con negrita; **sin tablas ni bordes punteados**. En la **Tienda** de escritorio es la **tercera columna**, con cifras grandes (Bs 300 con Bs 1.000 tachado, +1 kg) y un ejemplo por beneficio. Pedido realizado muestra el ahorro en un bloque negro. En el wizard, el bloque de beneficios lleva borde continuo y **franja negra** con el ahorro. **Footer oculto** en toda la web (no eliminado): queda un **microfooter tipo banderín** (© 2026 Cooltiva · Términos). | 4.1, 4.3, 17.2, 17.3 |
 | 18 dic 2026 | 5.5 | **El mensaje pasa a ser "Por WhatsApp te sale más caro":** la publicidad compara **Web contra WhatsApp, llamada o correo** en dos filas (envío gratis desde Bs 300 contra Bs 1.000; regalo de papa en el primer pedido: sí contra no). En **Registrar e Iniciar sesión** es una card **fija abajo** que acompaña el scroll; en la **Tienda**, un **panel propio a la derecha** (escritorio) o una **franja fija arriba** (mobile). El wizard, Confirmar, Pedido realizado y Pedidos muestran **cuánto ahorra ese pedido frente a WhatsApp** (envío + regalo valorizado); en Confirmar lo que costaría por otro canal va tachado y Pedido realizado lo muestra en grande. **Mobile:** el menú pasa a la **derecha del navbar** y trae las secciones de Mi cuenta (se quita la fila de pestañas). **Producto:** se quitan las marcas de check junto a cada paso. **Panel:** **Notificaciones** pasa al menú izquierdo como sección propia (sin campana arriba). | 2.5, 4.1, 4.2, 6, 7, 8.1, 8.5, 9.1–9.3, 9.7, 9.8, 12, 13, 14, 15, 16, 17 |
@@ -32,16 +33,16 @@ Cada cambio nuevo se agrega aquí con su fecha, de lo más reciente a lo más an
 | 24 nov 2026 | 5.0 | **Panel de vendedores sin aprobaciones:** los cambios se aplican al instante, quedan en el Registro de cambios con su valor anterior, avisan al equipo y otro vendedor puede revertirlos. Todo se agrega y edita en modales. "Agregar empleado" pasa a **"Agregar responsable"** (solo eliminar). El cliente solicita su crédito desde Mi Cuenta o el modal de cuenta. Nueva cuenta en 5 pasos. Se retira "Ver tienda del cliente". | 2.2, 2.4, 8, 10, 11, 13 |
 | 18 nov 2026 | Prototipo | **Prototipo navegable** de la tienda (45 pantallas de la v4) y primera versión del **panel de vendedores**, en una sola URL responsive con vista mobile y pestaña DEMO. Ajustes de la tienda: ocupa todo el ancho, nueva tarjeta de producto, franja horaria por hora, modal de recepcionista sin toggle, mapa corregido. Panel simplificado: Empresas solo con sus usuarios, nueva cuenta sin paso de usuarios y aviso por WhatsApp al cliente. | 1, 4, 8, 9, 15 |
 
-### Resumen de los cambios del 18 de diciembre de 2026 (v5.4 a v5.8), por área
+### Resumen de los cambios del 18 de diciembre de 2026 (v5.4 a v5.9), por área
 
 | Área | Qué cambió |
 |---|---|
-| **Tienda** | Catálogo con pestañas Papa (7 calibres) y Café (por marca y tipo), cantidad en cada tarjeta, varios calibres y cafés en el mismo pedido, contenido centrado (9.1). Tres columnas en escritorio: Mi cuenta, productos y la publicidad (17.3) |
-| **Wizard · Producto** | Tarjeta por familia con sus líneas; servicio y garantía una vez por familia; sin marcas de check junto a cada paso; garantía con viñetas, sin casilleros (9.3) |
+| **Tienda** | Catálogo para elegir: pestañas Papa (7 calibres) y Café (por marca y tipo), tarjetas-casilla, hasta 4 por fila; varios calibres y cafés en el mismo pedido; sin cantidad ni unidad; título a la izquierda (9.1). Tres columnas en escritorio: Mi cuenta, productos y la publicidad, que se puede cerrar con X (17.3) |
+| **Wizard · Producto** | Tarjeta por familia con sus líneas, la cantidad de cada una y la unidad (Arrobas \| Kilos); servicio y garantía una vez por familia; sin marcas de check junto a cada paso; garantía con viñetas, sin casilleros (9.3) |
 | **Wizard · "Tu pedido"** | Una fila por calibre o tipo, sin fotos; el crédito sigue arriba; bloque de beneficios con franja negra según el pedido; Total con envío (9.2) |
 | **Confirmar** | Cuánto ahorra (envío), cuánto gana (regalo) y el total web contra WhatsApp (9.7) |
 | **Pedido realizado y Pedidos** | Siempre informan lo ganado por pedir en la web; ahorro acumulado; frase por pedido (9.8, 12) |
-| **Registrar e Iniciar sesión** | Card negra fija abajo con la publicidad (6, 7) |
+| **Registrar e Iniciar sesión** | Card negra fija abajo con la publicidad, con X para cerrarla (6, 7) |
 | **Navegación** | Mobile: un solo menú a la derecha del navbar con las secciones de Mi cuenta; sin fila de pestañas. Footer oculto y microfooter tipo banderín (4.1, 4.2) |
 | **Estilo de wireframe** | Sin bordes punteados en la parte comercial, en los botones "+ Agregar" ni en estados vacíos (quedan solo en carga de archivos, firma y "Pendiente de definición"); sin tablas en la comunicación (15, 17.2) |
 | **Beneficios web (campaña)** | Envío gratis desde Bs 300 en la web contra Bs 1.000 por otros canales, regalo de papa en el primer pedido, mensaje "Por WhatsApp te sale más caro" dicho según cada pantalla y solo cuando es cierto para ese pedido (17) |
@@ -318,21 +319,20 @@ Lleva la misma **card negra fija abajo**: "Por WhatsApp te sale más caro. En la
 - **Lógica:** todo viene precargado. Si hay una sola sucursal, o un solo recepcionista en la sucursal elegida, quedan elegidos.
 
 ### 9.1. Tienda
-Patrón de **catálogo con cantidad en la tarjeta** (el de las apps de pedidos): el cliente arma su pedido con varios calibres y varios cafés en una sola pantalla, sin pasos extra.
-- **Contenido centrado** en la columna central: título "Tienda", "Elige calibres y cantidades. Puedes combinar papa y café." y las pestañas.
-- **Navegación local: pestañas Papa | Café**, centradas, cada una con un contador de cuántas líneas lleva.
-- **Papa:** las **7 tarjetas de calibre**, de menor a mayor (Papines, Cuarta, Tercera, Segunda, Primera, Chapara, Super). Cada una muestra un círculo a escala del tamaño, el nombre, la categoría y el diámetro ("Pequeña · Ø 4–5 cm"), la referencia ("Aprox. como un huevo"), el precio por kg y la **cantidad (− n +)**.
-- **Café:** agrupado **por marca** (título de la marca) y dentro, una tarjeta **por tipo** con su descripción corta, el precio por kg y la cantidad. *Las marcas y tipos del prototipo son de ejemplo* (14).
-- **Poner cantidad ya es agregarlo:** no hay casillas que marcar. La tarjeta con cantidad queda resaltada. La cantidad se suma con + y −, o se escribe.
-- **"Cantidad en @ | kg"**, a la derecha sobre las tarjetas, vale para toda la familia (1 @ = 11,5 kg).
-- **Barra de compra** fija abajo (también en escritorio): "N productos · Bs X" (subtotal) y **Comprar**, deshabilitado hasta tener al menos una línea. En mobile, cada tarjeta es una fila: nombre y precio a la izquierda, cantidad a la derecha.
-- La publicidad **"Por WhatsApp te sale más caro"** va en la **columna derecha**, de alto completo y fija al hacer scroll (escritorio). En mobile y tablet es una **franja fija arriba**, bajo el navbar, porque abajo ya está la barra Comprar (17.3).
+Patrón de **catálogo para elegir**: en la Tienda el cliente solo marca **qué** quiere (varios calibres y varios cafés en una sola pantalla); la cantidad y la unidad se ponen en el paso Producto (9.3). Así la Tienda queda liviana y las decisiones de cantidad se toman con el precio a la vista.
+- **Título "Tienda" a la izquierda**, sin bajada. Debajo, en la misma fila, las **pestañas Papa | Café** (cada una con un contador de cuántos productos lleva elegidos) y, a la derecha, "7 calibres, de menor a mayor" o "Por marca y tipo".
+- **Cada producto es una tarjeta-casilla:** tocar la tarjeta la marca (borde negro y casilla con ✓) y volver a tocarla la desmarca. No hay cantidad (− n +) ni selector @ | kg en la Tienda.
+- **Papa:** las **7 tarjetas de calibre**, de menor a mayor (Papines, Cuarta, Tercera, Segunda, Primera, Chapara, Super). Cada una muestra **solo el nombre** ("Papines", sin "Papa"), el **tamaño en imagen** (círculo a escala) y la medida ("Mínima · 2 a 3 cm"). Sin referencia "Aprox. como…" ni precio (el precio por kg aparece en Producto).
+- **Café:** agrupado **por marca** (título de la marca) y dentro, una tarjeta **por tipo** con su descripción corta y el precio por kg. *Las marcas y tipos del prototipo son de ejemplo* (14).
+- **Grilla:** hasta **4 tarjetas por fila** en web (menos si la columna es angosta) y **2 por fila** en mobile.
+- **Barra de compra** fija abajo (también en escritorio): "N productos elegidos" y **Comprar**, deshabilitado hasta elegir al menos uno.
+- La publicidad **"Por WhatsApp te sale más caro"** va en la **columna derecha**, de alto completo y fija al hacer scroll (escritorio). En mobile y tablet es una **franja fija arriba**, bajo el navbar, porque abajo ya está la barra Comprar. **Tiene una X para cerrarla**; cerrada, la Tienda usa el ancho libre (17.3).
 - **Saldo del crédito visible** en el menú de Mi Cuenta (ver 4.2), para que el cliente sepa cuánto puede comprar antes de elegir sus productos.
 
 ### 9.2. Reglas del wizard de compra
 - **Tabs:** Producto, Sucursal, Entrega, Pago, Confirmar.
 - **"Tu pedido":**
-  - Escritorio: panel lateral fijo con el **estado de tu crédito** arriba, **una fila por calibre o tipo de café** (nombre, cantidad, servicio, garantía y precio; **sin foto**), Sucursal / Entrega / Pago ("Por elegir" hasta completarse) y el Total.
+  - Escritorio: panel lateral fijo con el **estado de tu crédito** arriba, **una fila por calibre o tipo de café** (nombre, cantidad —o "Falta la cantidad"—, servicio, garantía y precio; **sin foto**), Sucursal / Entrega / Pago ("Por elegir" hasta completarse) y el Total.
   - Mobile: barra fija sobre los botones, **siempre con el estado del crédito**, que abre una hoja inferior con el mismo contenido:
     - Primera línea: "Tu pedido · N productos" y el total.
     - Segunda línea (con crédito vigente): "Crédito disponible Bs X · te quedarían Bs Y" y una barra de uso. Se actualiza en vivo al cambiar cantidades, en los 4 pasos.
@@ -348,15 +348,15 @@ Patrón de **catálogo con cantidad en la tarjeta** (el de las apps de pedidos):
 - **Edición de datos de la cuenta durante la compra:** se hace en el modal de cuenta (11.2).
 
 ### 9.3. Tab 1: Producto
-Las cantidades ya se eligieron en la Tienda. Este paso ajusta **cada familia una sola vez**:
-- **Una tarjeta por familia** (Papa, Café) con su nombre, "N calibres" o "N tipos" y el enlace **Agregar calibres / Agregar tipos**, que vuelve a la Tienda en esa pestaña.
-- **Líneas de la familia:** cada calibre o tipo con su precio por kg y la **cantidad (− n +)**, editable aquí. Bajar a 0 la quita del pedido.
+En la Tienda se eligieron los productos. Aquí se pone **la cantidad de cada uno** y se ajusta **cada familia una sola vez**:
+- **Una tarjeta por familia** (Papa, Café) con su nombre, "N calibres" o "N tipos", el enlace **Cambiar calibres / Cambiar tipos** (vuelve a la Tienda en esa pestaña) y **"Cantidad en Arrobas | Kilos"**, que vale para toda la familia (1 @ = 11,5 kg).
+- **Líneas de la familia:** cada calibre o tipo con su precio por kg y la **cantidad (− n +)**, que también se puede escribir. Empieza vacía.
 - **Cada decisión es un bloque** con título y una explicación corta, **sin marca de check junto al título** (parecía un casillero y es solo información):
   1. **Servicio de planta:** Natural / Lavada, con su recargo y su explicación. "Vale para los N calibres".
   2. **Garantía de reposición:** Con / Sin, con su recargo (porcentaje sobre la base de cada calibre). Con reposición muestra sus beneficios como viñetas.
-- **Pie:** "Falta elegir: servicio de planta y garantía" o "Listo", y el **subtotal de la familia**.
-- **Siguiente** exige servicio y garantía en cada familia del pedido; si falta, marca el bloque.
-- *El tamaño comercial y la cantidad salieron de este paso*: ahora están en la Tienda (9.1).
+- **Pie:** "Falta: cantidad, servicio de planta y garantía" (lo que corresponda) o "Listo", y el **subtotal de la familia**.
+- **Siguiente** exige cantidad en cada línea y servicio y garantía en cada familia del pedido; si falta, marca la línea ("Escribe la cantidad") o el bloque.
+- *El tamaño comercial salió de este paso*: se elige en la Tienda (9.1).
 
 ### 9.4. Tab 2: Sucursal
 - Tarjetas con mapa, dirección y ciudad, cada una con **Editar**, que abre el modal de cuenta.
@@ -485,7 +485,7 @@ Se muestra en Mi Cuenta → Crédito y en el modal de cuenta cuando el cliente *
 13. **Pedidos solo del cliente:** el vendedor no hace pedidos por el cliente; todo pedido web lo confirma el cliente desde su cuenta.
 14. **Beneficios web:** envío gratis desde Bs 300 de subtotal (debajo, Bs 35 que se suman al total y al crédito); regalo de 1 kg de papa de tercera por arroba completa de papa, **sumando todos los calibres**, en el primer pedido web que lleva papa, una vez por empresa (17.1).
 15. **Ahorro frente a WhatsApp:** envío (Bs 35 cuando la web lo da gratis y por otro canal se cobraría: subtotal de Bs 300 a Bs 999, con el cobro vigente) + regalo valorizado al precio base de la papa de tercera por kg. Se calcula por pedido y se guarda con el pedido; Pedidos y Pedido realizado suman el acumulado (17.1).
-16. **Pedido por líneas:** cada calibre de papa y cada tipo de café es una línea con su cantidad. Servicio de planta y garantía se eligen por familia y se aplican a todas sus líneas; el precio de cada línea es base del calibre o tipo + servicio + garantía (porcentaje sobre su base).
+16. **Pedido por líneas:** cada calibre de papa y cada tipo de café elegido en la Tienda es una línea; su cantidad se pone en Producto. Servicio de planta y garantía se eligen por familia y se aplican a todas sus líneas; el precio de cada línea es base del calibre o tipo + servicio + garantía (porcentaje sobre su base).
 
 ---
 
@@ -535,7 +535,7 @@ Se muestra en Mi Cuenta → Crédito y en el modal de cuenta cuando el cliente *
 - **Áreas táctiles de al menos 44 px.**
 - Tablas convertidas en tarjetas.
 - Sin desbordes horizontales (verificado en 390, 900 y 1.366 px en todas las pantallas del mapa).
-- En la Tienda mobile cada tarjeta es una fila (nombre y precio a la izquierda, cantidad a la derecha) y las pestañas Papa | Café ocupan todo el ancho.
+- En la Tienda mobile las tarjetas-casilla van de a dos por fila y las pestañas Papa | Café ocupan todo el ancho.
 
 **Firma:** "Firmar con mouse" en escritorio y "Firmar con el dedo" en mobile.
 
@@ -551,8 +551,8 @@ Se muestra en Mi Cuenta → Crédito y en el modal de cuenta cuando el cliente *
 | Empleados | "Agregar empleado", con editar | "**Agregar responsable**"; solo eliminar |
 | Crédito sin aprobar | Pendiente de definición | El cliente **lo solicita** (documentos + firma electrónica) desde Mi Cuenta o el modal. El vendedor puede **preparar los documentos** y **enviarla a firmar** (correo y WhatsApp); la firma es siempre del cliente |
 | Pago con crédito sin aprobar | Pendiente | Enlace "Solicitar crédito" o nota "Solicitud en revisión" |
-| Tienda · selección | Papa o Café, con casilla (un calibre por producto) | Pestañas Papa (7 calibres) y Café (por marca y tipo), con cantidad en cada tarjeta: varios calibres y cafés por pedido |
-| Producto | Cabecera + dos columnas | Una tarjeta por familia con sus líneas; servicio y garantía una vez por familia |
+| Tienda · selección | Papa o Café, con casilla (un calibre por producto) | Pestañas Papa (7 calibres) y Café (por marca y tipo), con una casilla por calibre o tipo: varios calibres y cafés por pedido. La cantidad se pone en Producto |
+| Producto | Cabecera + dos columnas | Una tarjeta por familia con sus líneas y su cantidad (Arrobas \| Kilos); servicio y garantía una vez por familia |
 | Franja horaria | Input de texto | Solo **Mañana (9 a 12)** o **Tarde (14 a 17)** |
 | Saldo del crédito | No se mostraba | Siempre visible en el menú de Mi Cuenta, en el panel "Tu pedido" del wizard y, en mobile, en la barra fija (que se invierte si el pedido lo supera) |
 | Navbar en Mi Cuenta | Botón "Mi cuenta" | Sin botón dentro de Mi Cuenta: solo el nombre de la empresa |
@@ -610,10 +610,10 @@ Se muestra en Mi Cuenta → Crédito y en el modal de cuenta cuando el cliente *
 
 | Pantalla | Dónde va | Qué muestra |
 |---|---|---|
-| Registrar | **Card negra fija abajo**, que acompaña el scroll mientras llena el formulario (escritorio y mobile) | Publicidad |
+| Registrar | **Card negra fija abajo**, que acompaña el scroll mientras llena el formulario (escritorio y mobile), **con X para cerrarla** | Publicidad |
 | Iniciar sesión | Igual | Publicidad |
 | Onboarding | — | No se muestra |
-| Tienda | Escritorio: **tres columnas**: Mi cuenta y crédito a la izquierda, el catálogo centrado y la **columna negra** de la publicidad a la derecha, de alto completo y fija al hacer scroll. Mobile y tablet: **franja negra fija arriba**, bajo el navbar (abajo está la barra Comprar) | Publicidad con cifras grandes y ejemplos (escritorio) o en dos frases (mobile); sin el regalo si ya se usó |
+| Tienda | Escritorio: **tres columnas**: Mi cuenta y crédito a la izquierda, el catálogo centrado y la **columna negra** de la publicidad a la derecha, de alto completo y fija al hacer scroll. Mobile y tablet: **franja negra fija arriba**, bajo el navbar (abajo está la barra Comprar). **Con X para cerrarla**: cerrada, queda cerrada en toda la web (no es invasiva) | Publicidad con cifras grandes y ejemplos (escritorio) o en dos frases (mobile); sin el regalo si ya se usó |
 | Wizard (Producto a Pago) | Resumen "Tu pedido", pegado al Total | Estado. El Total incluye el envío |
 | Wizard · barra mobile | Tercera línea de la barra | Línea |
 | Wizard · hoja "Tu pedido" (mobile) | Igual que el resumen de escritorio | Estado |

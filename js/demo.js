@@ -310,13 +310,15 @@
         C.segmented({ cls: 'seg-block seg-sm', value: S.account.regalo ? 'usado' : 'disponible', action: 'demoRegalo', aria: 'Regalo del primer pedido', options: [{ value: 'disponible', label: 'Disponible' }, { value: 'usado', label: 'Ya usado' }] }) : '') +
       '<p class="small mb-8' + (conRegalo ? ' mt-12' : '') + '">Envío por WhatsApp, llamada o correo</p>' +
       C.segmented({ cls: 'seg-block seg-sm', value: C.cobroOtros() ? 'si' : 'no', action: 'demoCobro', aria: 'Cobro por otros canales', options: [{ value: 'si', label: 'Desde enero (rige)' }, { value: 'no', label: 'Todavía no' }] }) +
-      '<p class="hint mt-8">Con “Todavía no” la publicidad deja de mencionar el envío por WhatsApp, llamada o correo.</p></section>';
+      '<p class="hint mt-8">Con “Todavía no” la publicidad deja de mencionar el envío por WhatsApp, llamada o correo.</p>' +
+      (S.promoCerrada ? '<button type="button" class="btn btn-sm btn-block mt-12" data-action="demoPromo">Volver a mostrar la publicidad</button>' : '') + '</section>';
   }
   A.demoRegalo = function (el) {
     C.S.account.regalo = el.dataset.arg === 'usado' ? { fecha: '2026-11-12', pedido: (C.S.account.pedidos[0] || {}).id || 1001 } : null;
     C.set();
   };
   A.demoCobro = function (el) { C.S.demo.cobroOtros = el.dataset.arg === 'si'; C.set(); };
+  A.demoPromo = function () { C.S.promoCerrada = false; C.set(); };
 
   A.demoToggle = function () { C.ui.demoOpen = !C.ui.demoOpen; C.renderOverlays(); };
   A.demoReset = function () {

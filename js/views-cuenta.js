@@ -13,27 +13,38 @@
   }
 
   /* ===================== TIENDA ===================== */
-  /* Patrón de catálogo: pestañas Papa | Café y una tarjeta por calibre o tipo con su cantidad.
-     Poner cantidad ya es agregarlo: no hay casillas que marcar. */
+  /* Patrón de catálogo: pestañas Papa | Café y una tarjeta-casilla por calibre o tipo.
+     En la Tienda solo se elige QUÉ se quiere; cantidad y unidad se ponen en el paso Producto del wizard. */
   function famCount(fam) { return C.cartLines().filter(function (k) { return k.indexOf(fam + '-') === 0; }).length; }
   function varCard(L) {
-    const on = C.lineQty(L.key) > 0;
-    const top = L.fam === 'papa'
-      ? '<div class="var-top"><span class="size-dot" style="--s:' + L.size.scale + '" aria-hidden="true"></span><div class="var-name"><h3 class="h3">' + e(L.name) + '</h3><p class="muted small">' + e(L.size.tag) + ' · ' + e(L.size.dia) + '</p></div></div>' +
-        '<p class="var-ref small">' + e(L.size.ref) + '</p>'
-      : '<div class="var-top"><div class="var-name"><h3 class="h3">' + e(L.name) + '</h3><p class="muted small">' + e(L.desc) + '</p></div></div>';
-    return '<article class="var-card is-' + L.fam + (on ? ' is-on' : '') + '" id="var-' + L.key + '">' + top +
-      '<div class="var-foot"><strong class="var-price">' + C.bsKg(L.price) + '<span class="muted"> / kg</span></strong>' + C.stepper(L.key, 'tiendaBar') + '</div></article>';
+    const on = C.lineOn(L.key);
+    // Papa: solo nombre, tamaño en imagen y medida · Café: nombre, descripción y precio
+    const body = L.fam === 'papa'
+      ? '<span class="size-dot" style="--s:' + L.size.scale + '" aria-hidden="true"></span>' +
+        '<span class="var-name"><strong class="var-t">' + e(L.name) + '</strong><span class="var-d">' + e(L.size.tag) + ' · <span class="nw">' + e(L.size.dia.replace('Ø ', '').replace('–', ' a ')) + '</span></span></span>'
+      : '<span class="var-name"><strong class="var-t">' + e(L.name) + '</strong><span class="var-d">' + e(L.desc) + '</span></span>' +
+        '<span class="var-price">' + C.bsKg(L.price) + '<span class="muted"> / kg</span></span>';
+    return '<button type="button" role="checkbox" aria-checked="' + on + '" class="var-card is-' + L.fam + (on ? ' is-on' : '') + '" id="var-' + L.key + '" data-action="toggleLine" data-arg="' + L.key + '">' +
+      '<span class="var-check" aria-hidden="true">' + C.icon('check', 14) + '</span>' + body + '</button>';
   }
   function buyBar() {
     const n = C.cartLines().length;
-    const label = n === 0 ? 'Elige un calibre o un café' : '<strong>' + n + (n === 1 ? ' producto' : ' productos') + '</strong> · ' + C.bs(C.cartSubtotal());
+    const label = n === 0 ? 'Elige uno o más productos' : '<strong>' + n + (n === 1 ? ' producto elegido' : ' productos elegidos') + '</strong>';
     return '<span class="buy-count' + (n ? ' is-on' : '') + '">' + label + '</span>' + C.btn('Comprar', { primary: true, action: 'comprar', disabled: n === 0 });
   }
   C.live.tiendaBar = function () {
     const b = document.getElementById('buy-bar'); if (b) b.innerHTML = buyBar();
     C.FAMS.forEach(function (f) { const t = document.getElementById('tab-n-' + f); if (t) t.textContent = famCount(f) || ''; });
-    document.querySelectorAll('.var-card').forEach(function (el) { el.classList.toggle('is-on', C.lineQty(el.id.slice(4)) > 0); });
+    document.querySelectorAll('.var-card').forEach(function (el) {
+      const on = C.lineOn(el.id.slice(4));
+      el.classList.toggle('is-on', on); el.setAttribute('aria-checked', on);
+    });
+  };
+  /* Marcar / desmarcar sin volver a dibujar la página (no salta el scroll) */
+  A.toggleLine = function (el) {
+    const k = el.dataset.arg, lines = C.S.cart.lines;
+    if (lines[k]) delete lines[k]; else lines[k] = { qty: '' };
+    C.save(); C.live.tiendaBar();
   };
   C.route('/cuenta/tienda', function () {
     const g = guard(); if (g) return g;
@@ -44,9 +55,7 @@
       return '<button type="button" role="tab" class="tienda-tab' + (on ? ' is-on' : '') + '" aria-selected="' + on + '" data-action="tiendaTab" data-arg="' + f + '">' +
         e(C.PRODUCTS[f].name) + '<span class="tienda-tab-n" id="tab-n-' + f + '">' + (famCount(f) || '') + '</span></button>';
     }).join('') + '</div>';
-    const unit = C.segmented({ value: cart.unit[tab], action: 'setUnit', aria: 'Unidad', options: [{ value: '@', label: '@' }, { value: 'kg', label: 'kg' }] }).replace(/data-arg="/g, 'data-arg="' + tab + '|');
-    const tools = '<div class="tienda-tools"><p class="muted">' + (tab === 'papa' ? '7 calibres, de menor a mayor' : 'Por marca y tipo') + '</p>' +
-      '<div class="tienda-unit"><span class="muted small">Cantidad en</span>' + unit + '</div></div>';
+    const tools = '<div class="tienda-tools">' + tabs + '<p class="muted">' + (tab === 'papa' ? '7 calibres, de menor a mayor' : 'Por marca y tipo') + '</p></div>';
     let list;
     if (tab === 'papa') {
       list = '<div class="var-grid">' + lines.map(varCard).join('') + '</div>';
@@ -57,8 +66,8 @@
       }).join('');
     }
     // La publicidad la pone el layout: columna derecha en escritorio, fija arriba en mobile
-    const html = '<div class="tienda-main"><div class="tienda-head"><h1 class="h1">Tienda</h1><p class="lead">Elige calibres y cantidades. Puedes combinar papa y café.</p></div>' +
-      tabs + tools + list + '<div class="buy-bar" id="buy-bar">' + buyBar() + '</div></div>';
+    const html = '<div class="tienda-main"><h1 class="h1 tienda-h">Tienda</h1>' +
+      tools + list + '<div class="buy-bar" id="buy-bar">' + buyBar() + '</div></div>';
     return page('tienda', html, { title: 'Tienda', full: true, promo: true });
   });
 
@@ -67,8 +76,6 @@
   A.comprar = function () {
     const cart = C.S.cart;
     if (!C.cartLines().length) return;
-    // Se descartan las líneas en cero
-    Object.keys(cart.lines).forEach(function (k) { if (!(C.lineQty(k) > 0)) delete cart.lines[k]; });
     // Si hay una sola sucursal, se preselecciona (todo precargado)
     if (!cart.sucursalId && C.S.account.sucursales.length === 1) cart.sucursalId = C.S.account.sucursales[0].id;
     C.save();

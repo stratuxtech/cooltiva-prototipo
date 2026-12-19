@@ -15,11 +15,12 @@
       cls: 'seg-block auth-toggle', aria: 'Elegir acción', value: modo, action: 'authMode',
       options: [{ value: 'registro', label: 'Registrar' }, { value: 'login', label: 'Iniciar sesión' }]
     });
-    // Publicidad fija abajo (acompaña el scroll): por WhatsApp te sale más caro, en la web gastas menos
+    // Publicidad fija abajo (acompaña el scroll), con X para cerrarla: por WhatsApp te sale más caro, en la web gastas menos
+    const promo = C.promoWeb({ size: 'bar' });
     return {
-      layout: 'public', mainCls: 'pub-center has-promo', title: modo === 'login' ? 'Iniciar sesión' : 'Registrarse',
+      layout: 'public', mainCls: 'pub-center' + (promo ? ' has-promo' : ''), title: modo === 'login' ? 'Iniciar sesión' : 'Registrarse',
       html: '<section class="auth">' + toggle + (modo === 'login' ? loginForm() : registroForm()) + '</section>' +
-        '<div class="promo-bottom">' + C.promoWeb({ size: 'bar' }) + '</div>'
+        (promo ? '<div class="promo-bottom">' + promo + '</div>' : '')
     };
   });
 

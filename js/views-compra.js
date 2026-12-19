@@ -33,9 +33,11 @@
       qtyLabel: qty > 0 ? String(C.S.cart.lines[key].qty).replace('.', ',') + (unit === '@' ? ' @' : ' kg') : ''
     };
   };
-  /* Líneas con cantidad, en el orden del catálogo (papa de menor a mayor, después café por marca) */
+  /* Elegida en la Tienda = existe en cart.lines (la cantidad se pone en el paso Producto) */
+  C.lineOn = function (key) { return !!C.S.cart.lines[key]; };
+  /* Líneas elegidas, en el orden del catálogo (papa de menor a mayor, después café por marca) */
   C.cartLines = function () {
-    return C.catalogLines().map(function (l) { return l.key; }).filter(function (k) { return C.lineQty(k) > 0; });
+    return C.catalogLines().map(function (l) { return l.key; }).filter(C.lineOn);
   };
   C.cartFams = function () {
     const ks = C.cartLines();
@@ -107,7 +109,7 @@
     const items = C.cartLines().map(function (k) {
       const c = C.lineCalc(k), done = C.famComplete(c.L.fam);
       return '<li class="sum-item"><div class="sum-item-main"><strong>' + e(c.L.title) + '</strong>' +
-        '<span class="muted small">' + e(c.qtyLabel) + (done ? ' · ' + e(c.config.split(' · ').slice(c.L.fam === 'cafe' ? 2 : 1).join(' · ')) : '') + '</span>' +
+        '<span class="muted small">' + (c.qtyLabel ? e(c.qtyLabel) : 'Falta la cantidad') + (done ? ' · ' + e(c.config.split(' · ').slice(c.L.fam === 'cafe' ? 2 : 1).join(' · ')) : '') + '</span>' +
         '</div><strong class="sum-price">' + C.bs(c.total) + '</strong></li>';
     }).join('');
     const s = C.sucById(cart.sucursalId), r = C.recById(cart.recepId);
@@ -163,8 +165,8 @@
   A.sheet = function (el) { C.ui.sheet = el.dataset.arg === 'open'; C.renderOverlays(); };
 
   /* =============== Tab 1 · Producto =============== */
-  /* Las cantidades se eligen en la Tienda. Aquí se ajusta cada familia UNA vez:
-     servicio de planta y garantía valen para todos sus calibres o tipos. */
+  /* En la Tienda solo se eligen los productos. Aquí se pone la cantidad de cada uno (en @ o kg)
+     y se ajusta cada familia UNA vez: servicio de planta y garantía valen para todos sus calibres o tipos. */
   const FAM_LABEL = { papa: { one: 'calibre', many: 'calibres' }, cafe: { one: 'tipo', many: 'tipos' } };
   function pstep(id, key, title, help, done, body, errKey) {
     return '<section class="pstep' + (done ? ' is-done' : '') + C.errCls(errKey) + '" id="pstep-' + key + '-' + id + '">' +
@@ -177,7 +179,7 @@
       '<span class="radio" aria-hidden="true"></span><span class="opt-body"><span class="opt-top"><span class="choice-label">' + e(label) + '</span>' +
       '<span class="opt-price">' + price + '</span></span><span class="choice-sub">' + e(desc) + '</span></span></div>';
   }
-  /* Selector − cantidad + de una línea (se usa en la Tienda y aquí) */
+  /* Selector − cantidad + de una línea */
   C.stepper = function (key, live) {
     const L = C.lineInfo(key), unit = C.S.cart.unit[L.fam], l = C.S.cart.lines[key];
     return '<div class="stepper" role="group" aria-label="Cantidad de ' + e(L.title) + '">' +
@@ -191,6 +193,7 @@
     C.set(function (S) {
       const cur = C.lineQty(a[0]), next = Math.max(0, Math.round((cur + Number(a[1])) * 100) / 100);
       S.cart.lines[a[0]] = { qty: next ? String(next) : '' };
+      if (next) delete C.ui.errors['cart.lines.' + a[0] + '.qty'];
     });
   };
   function famLines(fam) { return C.cartLines().filter(function (k) { return k.indexOf(fam + '-') === 0; }); }
@@ -200,8 +203,9 @@
     const sub = ks.reduce(function (t, k) { return t + C.lineCalc(k).total; }, 0);
     const rows = ks.map(function (k) {
       const c = C.lineCalc(k);
-      return '<li class="fam-line"><div class="fam-line-name"><strong>' + e(fam === 'cafe' ? c.L.marca + ' · ' + c.L.name : c.L.name) + '</strong><span class="muted small">' + C.bsKg(c.base) + ' / kg</span></div>' +
-        C.stepper(k, 'summary famFoot') + '</li>';
+      const ek = 'cart.lines.' + k + '.qty';
+      return '<li class="fam-line' + C.errCls(ek) + '"><div class="fam-line-name"><strong>' + e(fam === 'cafe' ? c.L.marca + ' · ' + c.L.name : c.L.name) + '</strong><span class="muted small">' + C.bsKg(c.base) + ' / kg</span></div>' +
+        C.stepper(k, 'summary famFoot') + C.err(ek) + '</li>';
     }).join('');
     const minBase = Math.min.apply(null, ks.map(function (k) { return C.lineInfo(k).price; }));
     const garTxt = '+' + String(p.garantiaPct).replace('.', ',') + '% · +' + C.bsKg(minBase * p.garantiaPct / 100) + (n > 1 ? ' o más' : '') + '/kg';
@@ -218,9 +222,10 @@
         '</div>' +
         (f.garantia === 'con' ? '<ul class="benefits reveal">' + C.GARANTIA_BENEFICIOS.map(function (b) { return '<li>' + e(b) + '</li>'; }).join('') + '</ul>' : ''),
         'p.' + fam + '.garantia');
+    const unit = C.segmented({ value: C.S.cart.unit[fam], action: 'setUnit', aria: 'Cantidad en', options: [{ value: '@', label: 'Arrobas' }, { value: 'kg', label: 'Kilos' }] }).replace(/data-arg="/g, 'data-arg="' + fam + '|');
     return '<article class="card card-strong pcard fam-card" id="fam-' + fam + '">' +
-      '<header class="fam-head"><div><h2 class="h2">' + e(p.name) + '</h2><p class="muted">' + n + ' ' + (n === 1 ? lab.one : lab.many) + '</p></div>' +
-      C.link('Agregar ' + lab.many, 'famAdd', fam) + '</header>' +
+      '<header class="fam-head"><div><h2 class="h2">' + e(p.name) + '</h2><p class="muted">' + n + ' ' + (n === 1 ? lab.one : lab.many) + ' · ' + C.link('Cambiar ' + lab.many, 'famAdd', fam) + '</p></div>' +
+      '<div class="fam-unit"><span class="muted small">Cantidad en</span>' + unit + '</div></header>' +
       '<ul class="fam-lines">' + rows + '</ul>' +
       '<div class="pcard-steps">' + body + '</div>' +
       '<footer class="pcard-foot" id="famfoot-' + fam + '" aria-live="polite">' + famFoot(fam, sub) + '</footer></article>';
@@ -228,9 +233,10 @@
   function famFoot(fam, sub) {
     const missing = [];
     const f = C.S.cart.fam[fam];
+    if (famLines(fam).some(function (k) { return !(C.lineQty(k) > 0); })) missing.push('cantidad');
     if (!f.servicio) missing.push('servicio de planta');
     if (!f.garantia) missing.push('garantía');
-    return '<div class="pfoot-left">' + (missing.length ? '<p class="pfoot-missing">' + C.icon('alert', 14) + '<span>Falta elegir: ' + missing.join(' y ') + '</span></p>' : '<p class="pfoot-break">Listo</p>') + '</div>' +
+    return '<div class="pfoot-left">' + (missing.length ? '<p class="pfoot-missing">' + C.icon('alert', 14) + '<span>Falta: ' + missing.join(', ').replace(/, ([^,]*)$/, ' y $1') + '</span></p>' : '<p class="pfoot-break">Listo</p>') + '</div>' +
       '<div class="pfoot-total"><span class="muted small">Subtotal ' + e(C.PRODUCTS[fam].name.toLowerCase()) + '</span><strong>' + C.bs(sub) + '</strong></div>';
   }
   C.live.famFoot = function (el) {
@@ -263,6 +269,7 @@
   VALIDATE[0] = function () {
     if (!C.cartLines().length) { C.toast('Elige al menos un producto'); C.go('/cuenta/tienda'); return false; }
     const err = {};
+    C.cartLines().forEach(function (k) { if (!(C.lineQty(k) > 0)) err['cart.lines.' + k + '.qty'] = 'Escribe la cantidad'; });
     C.cartFams().forEach(function (fam) {
       const f = C.S.cart.fam[fam];
       if (!f.servicio) err['p.' + fam + '.servicio'] = 'Elige el servicio de planta';

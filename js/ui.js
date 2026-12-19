@@ -249,7 +249,7 @@
   C.promoWeb = function (o) {
     o = o || {};
     const B = C.BENEFICIO, conRegalo = C.regaloDisponible(), conEnvio = C.cobroOtros(), size = o.size || 'panel';
-    if (!conRegalo && !conEnvio) return '';
+    if ((!conRegalo && !conEnvio) || C.S.promoCerrada) return '';
     const web = C.bs(B.umbralWeb), otro = C.bs(B.umbralOtros), kg = '+' + B.regaloKgPorArroba + ' kg';
     const head = '<p class="promo-h"><span class="promo-h1">Por WhatsApp te sale más caro.</span> <span class="promo-h2">En la web gastas menos.</span></p>';
     let body;
@@ -273,8 +273,11 @@
         (conEnvio ? '<li><strong>Envío gratis desde ' + web + '.</strong> Por WhatsApp' + (corta ? '' : ', llamada o correo') + ', <span class="nw">desde ' + otro + '.</span></li>' : '') +
         (conRegalo ? '<li><strong>' + kg + ' de papa de regalo</strong> por ' + (corta ? 'arroba en tu primer pedido.' : 'cada arroba de tu primer pedido.') + '</li>' : '') + '</ul>';
     }
-    return '<section class="promo is-' + size + '" data-clarity="beneficio-web" aria-label="Por la web gastas menos que por WhatsApp">' + head + body + '</section>';
+    // X para cerrarla: no es invasiva. Queda cerrada en toda la web (el DEMO la vuelve a mostrar)
+    const x = '<button type="button" class="promo-x" data-action="cerrarPromo" aria-label="Cerrar publicidad">' + C.icon('x', size === 'panel' ? 20 : 18) + '</button>';
+    return '<section class="promo is-' + size + '" data-clarity="beneficio-web" aria-label="Por la web gastas menos que por WhatsApp">' + x + head + body + '</section>';
   };
+  C.actions.cerrarPromo = function () { C.S.promoCerrada = true; C.set(); };
 
   /* Estado · dentro del resumen "Tu pedido" del wizard (y su modal en mobile) */
   C.beneficioEstado = function () {

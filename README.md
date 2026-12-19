@@ -56,6 +56,15 @@ Meta: que el cliente HORECA deje WhatsApp, llamada y correo. Mensaje único: **"
 - Identificador fijo para Clarity: `data-clarity="beneficio-web"`. Firma visual: bloque o franja negra; sin bordes punteados.
 - Los pedidos de ejemplo de El Fogón son anteriores al programa: no muestran envío ni regalo y su regalo sigue disponible.
 
+## Ronda 13 (18 dic 2026): la Tienda solo elige
+
+- La Tienda **solo sirve para elegir qué se quiere**: cada calibre o tipo es una tarjeta-casilla (`A.toggleLine`,
+  `C.lineOn`). Sin cantidad, sin @/kg y sin bajada. Papa: nombre, tamaño en imagen y medida ("Mínima · 2 a 3 cm").
+  Café: descripción y precio. Hasta 4 por fila en web, 2 en mobile. Título "Tienda" a la izquierda.
+- **Cantidad y unidad (Arrobas | Kilos)** pasan al paso Producto del wizard; Siguiente exige cantidad en cada línea.
+- **La publicidad tiene X** (`C.actions.cerrarPromo`, `C.S.promoCerrada`): se cierra en toda la web. El DEMO trae
+  "Volver a mostrar la publicidad".
+
 ## Ronda 12 (18 dic 2026): varios calibres y cafés en un pedido
 
 - **Tienda = catálogo con cantidades** (opción A): pestañas centradas **Papa** (los 7 calibres, de papines a super) y

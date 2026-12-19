@@ -27,6 +27,7 @@
       // cobroOtros: ya rige el cobro de envío por WhatsApp, llamada o correo (desde enero)
       demo: { rol: '', cobroOtros: true },
       lastOrderId: null,
+      promoCerrada: false,    // el cliente cerró la publicidad "Por WhatsApp te sale más caro"
       panel: C.seedPanel()
     });
   };

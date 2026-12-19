@@ -163,37 +163,37 @@ button.wz-tab:hover { text-decoration: underline; text-underline-offset: 4px; }
   .form-actions .btn { flex: 1; }
 }
 
-/* ---------- Tienda: catálogo por calibre y tipo (ronda 12) ----------
-   Columna central centrada; pestañas Papa | Café; una tarjeta por calibre o tipo con su cantidad. */
-.tienda-main { width: 100%; max-width: 720px; margin: 0 auto; }
-.tienda-head { text-align: center; margin-bottom: 22px; }
-.tienda-head .lead { margin: 6px 0 0; }
-.tienda-tabs { display: flex; gap: 4px; width: max-content; margin: 0 auto 20px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; }
+/* ---------- Tienda: catálogo para elegir (rondas 12 y 13) ----------
+   Título a la izquierda; pestañas Papa | Café; tarjetas-casilla, hasta 4 por fila en web.
+   En la Tienda solo se elige qué se quiere: cantidad y unidad van en el paso Producto. */
+.tienda-main { width: 100%; max-width: 880px; margin: 0 auto; }
+.tienda-h { margin: 0 0 18px; text-align: left; }
+.tienda-tools { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.tienda-tools p { margin: 0; font-size: 14px; }
+.tienda-tabs { display: flex; gap: 4px; width: max-content; padding: 4px; border: 1px solid var(--line); border-radius: 999px; }
 .tienda-tab { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 28px; border: 0; border-radius: 999px; background: transparent; font: inherit; font-size: 16px; font-weight: 700; color: var(--muted); cursor: pointer; transition: background .15s, color .15s; }
 .tienda-tab:hover { color: var(--ink); }
 .tienda-tab.is-on { background: var(--ink); color: #fff; }
 .tienda-tab-n { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--surface-2); color: var(--ink); font-size: 12px; }
 .tienda-tab-n:empty { display: none; }
 .tienda-tab.is-on .tienda-tab-n { background: #fff; }
-.tienda-tools { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-.tienda-tools p { margin: 0; font-size: 14px; }
-.tienda-unit { display: flex; align-items: center; gap: 8px; }
-.tienda-unit .seg-btn { min-height: 32px; min-width: 44px; padding: 0 10px; font-size: 14px; }
-.var-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
-.var-card { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--bg); transition: border-color .15s; }
+/* Hasta 4 por fila; menos si la columna es angosta (cada tarjeta mide al menos 130 px) */
+.var-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(130px, calc((100% - 36px) / 4)), 1fr)); gap: 12px; }
+.var-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; width: 100%; padding: 16px 14px 14px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--bg); font: inherit; color: var(--ink); text-align: left; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
 .var-card:hover { border-color: #7d7d7d; }
-.var-card.is-on { border: 1.5px solid var(--ink); box-shadow: inset 0 0 0 .5px var(--ink); }
-.var-top { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.var-top .size-dot { --d: calc(44px * var(--s)); width: 44px; height: 44px; }
-.var-name { min-width: 0; }
-.var-name .h3 { margin: 0; }
-.var-name p { margin: 2px 0 0; }
-.var-ref { margin: 0; color: var(--ink-2); }
-.var-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.var-price { font-size: 15px; white-space: nowrap; }
+.var-card:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.var-card.is-on { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.var-check { position: absolute; top: 12px; right: 12px; width: 22px; height: 22px; display: grid; place-items: center; border: 1.5px solid var(--ink); border-radius: 5px; background: var(--bg); color: transparent; transition: background .15s, color .15s; }
+.var-card.is-on .var-check { background: var(--ink); color: #fff; }
+.var-card .size-dot { --d: calc(52px * var(--s)); width: 52px; height: 52px; }
+.var-name { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.var-card.is-cafe .var-name { padding-right: 28px; }
+.var-t { font-size: 17px; font-weight: 700; line-height: 1.2; }
+.var-d { font-size: 13px; line-height: 1.35; color: var(--muted); }
+.var-price { margin-top: auto; font-size: 15px; font-weight: 700; white-space: nowrap; }
 .var-group + .var-group { margin-top: 24px; }
 .var-group-t { margin: 0 0 10px; font-size: 18px; font-weight: 700; }
-/* Selector de cantidad − n + */
+/* Selector de cantidad − n + (paso Producto del wizard) */
 .stepper { display: inline-flex; align-items: stretch; height: 40px; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--bg); flex-shrink: 0; }
 .stepper-b { width: 38px; display: grid; place-items: center; border: 0; background: transparent; color: var(--ink); cursor: pointer; }
 .stepper-b:hover { background: var(--surface-2); }
@@ -201,29 +201,25 @@ button.wz-tab:hover { text-decoration: underline; text-underline-offset: 4px; }
 .stepper-in:focus { outline: none; background: var(--surface); }
 .stepper:focus-within { border-color: var(--ink); }
 .stepper-u { display: grid; place-items: center; padding: 0 8px 0 3px; border-right: 1px solid var(--line-2); font-size: 13px; color: var(--muted); }
-.var-card.is-on .stepper { border-color: var(--ink); }
 .buy-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
 .tienda-main .buy-bar { position: sticky; bottom: 0; z-index: 5; padding-bottom: 20px; background: var(--bg); }
 .buy-count { color: var(--muted); }
 .buy-count.is-on { color: var(--ink); font-weight: 400; }
 .buy-bar .btn { min-width: 140px; }
 @media (max-width: 760px) {
-  .tienda-head { margin-bottom: 16px; }
+  .tienda-h { margin-bottom: 14px; }
+  .tienda-tools { margin-bottom: 14px; }
+  .tienda-tools p { display: none; }
   .tienda-tabs { width: 100%; }
   .tienda-tab { flex: 1; padding: 0 12px; }
-  .var-grid { grid-template-columns: 1fr; gap: 10px; }
-  /* Mobile: cada calibre es una fila: nombre a la izquierda; precio y cantidad a la derecha */
-  .tienda-tools p { display: none; }
-  .tienda-tools { justify-content: flex-end; }
-  .var-card { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; grid-template-areas: "dot name step" "dot price step"; align-items: center; gap: 2px 12px; padding: 12px; }
-  .var-card.is-cafe { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name step" "price step"; }
-  .var-top, .var-foot { display: contents; }
-  .var-top .size-dot { grid-area: dot; --d: calc(34px * var(--s)); width: 36px; height: 36px; }
-  .var-name { grid-area: name; }
-  .var-name p { font-size: 12px; }
-  .var-ref { display: none; }
-  .var-price { grid-area: price; font-size: 14px; }
-  .stepper { grid-area: step; }
+  /* Mobile: dos tarjetas por fila */
+  .var-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .var-card { gap: 10px; padding: 14px 12px 12px; }
+  .var-check { top: 10px; right: 10px; }
+  .var-card .size-dot { --d: calc(44px * var(--s)); width: 44px; height: 44px; }
+  .var-t { font-size: 16px; }
+  .var-d { font-size: 12.5px; }
+  .var-price { font-size: 14px; }
   .buy-bar, .tienda-main .buy-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; margin: 0; max-width: none; padding: 12px var(--ct-gutter) calc(12px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); box-shadow: 0 -6px 18px rgba(0,0,0,.06); }
   body[data-layout="cuenta"] .acc-main { padding-bottom: 110px; }
   .buy-bar .btn { min-width: 0; flex: 0 0 40%; }
@@ -237,7 +233,16 @@ button.wz-tab:hover { text-decoration: underline; text-underline-offset: 4px; }
 .fam-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; }
 .fam-line + .fam-line { border-top: 1px solid var(--line-2); }
 .fam-line-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-@media (max-width: 760px) { .fam-head { padding: 12px 14px; } .fam-lines { padding: 2px 14px; } }
+.fam-line.has-error { flex-wrap: wrap; }
+.fam-line.has-error .stepper { border: 2px solid var(--ink); }
+.fam-line .field-error { flex-basis: 100%; justify-content: flex-end; margin: 0; }
+.fam-unit { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.fam-unit .seg-btn { min-height: 34px; padding: 0 12px; font-size: 14px; }
+@media (max-width: 760px) {
+  .fam-head { padding: 12px 14px; flex-wrap: wrap; gap: 10px; }
+  .fam-unit { width: 100%; justify-content: space-between; }
+  .fam-lines { padding: 2px 14px; }
+}
 
 /* ---------- Pedidos ---------- */
 .month-label { margin: 28px 0 12px; }
@@ -689,6 +694,14 @@ body[data-layout="bare"] { background: var(--surface); }
 .promo-l { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.4; color: rgba(255,255,255,.82); }
 .nw { white-space: nowrap; }
 .promo ::selection { background: #fff; color: var(--ink); }
+/* X para cerrarla (todas las piezas fijas): la publicidad no se impone */
+.promo { position: relative; }
+.promo-x { position: absolute; top: 10px; right: 10px; z-index: 1; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: #fff; cursor: pointer; transition: background .15s; }
+.promo-x:hover { background: rgba(255,255,255,.14); }
+.promo-x:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.promo.is-panel .promo-x { top: 14px; right: 14px; }
+.promo.is-strip .promo-x { top: 4px; right: 4px; }
+.promo.is-strip .promo-h, .promo.is-bar .promo-l { padding-right: 36px; }
 
 /* Acceso (registrar / iniciar sesión): card negra fija abajo que acompaña el scroll */
 .pub-main.has-promo { padding-bottom: 200px; }
@@ -708,7 +721,7 @@ body[data-layout="public"] #toast-root { bottom: 190px; }
 
 /* Tienda escritorio: tercera columna, negra, de alto completo y fija al hacer scroll */
 .acc.has-promo { grid-template-columns: 240px minmax(0, 1fr) 380px; }
-.acc.has-promo .acc-content.is-full { max-width: 720px; margin: 0 auto; }
+.acc.has-promo .acc-content.is-full { max-width: 880px; margin: 0 auto; }
 .acc-promo { position: sticky; top: var(--header-h); height: calc(100vh - var(--header-h)); overflow-y: auto; background: var(--ink); }
 .promo.is-panel { min-height: 100%; padding: 44px 56px 36px 36px; gap: 0; } /* derecha: deja libre la pestaña DEMO */
 .promo.is-panel .promo-h { font-size: 34px; margin-bottom: 30px; }

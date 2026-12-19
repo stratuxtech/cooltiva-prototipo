@@ -99,7 +99,9 @@
       '<div class="acc' + (promo ? ' has-promo' : '') + '">' +
       '<aside class="acc-side" aria-label="Mi cuenta"><p class="eyebrow acc-eyebrow">Mi cuenta</p>' +
       '<nav class="acc-nav">' + nav + '</nav>' + (tab === 'credito' ? '' : '<div class="hide-m">' + C.creditoMini() + '</div>') +
-      '<div class="acc-side-foot"><button type="button" class="acc-link" data-action="logout">Cerrar sesión</button></div></aside>' +
+      // El banderín (© · Términos) va al pie del menú: en escritorio la página termina en la grilla y los laterales no se mueven
+      '<div class="acc-side-foot"><button type="button" class="acc-link" data-action="logout">Cerrar sesión</button>' +
+      '<p class="acc-micro">© 2026 Cooltiva · <a href="#/externo/terminos">Términos</a></p></div></aside>' +
       '<main class="acc-main" id="main"><div class="acc-content' + (page.wide ? ' is-wide' : '') + (page.full ? ' is-full' : '') + '">' + (tab === 'credito' ? '' : '<div class="show-m">' + C.creditoMini(true) + '</div>') + page.html + '</div></main>' +
       (promo ? '<aside class="acc-promo hide-m" aria-label="Por la web gastas menos">' + promo + '</aside>' : '') +
       '</div>' + C.footer();

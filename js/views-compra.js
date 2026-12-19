@@ -20,17 +20,22 @@
     return LINES[key];
   };
   C.lineQty = function (key) { const l = C.S.cart.lines[key]; return l ? (parseFloat(String(l.qty).replace(',', '.')) || 0) : 0; };
-  /* Precio de una línea: base del calibre/tipo + servicio y garantía de su familia */
+  /* Unidad de una familia: la papa en arrobas o kilos (la elige el cliente); el café se vende por unidades */
+  C.famUnit = function (fam) { return fam === 'cafe' ? 'u' : C.S.cart.unit.papa; };
+  C.unitLabel = function (u) { return u === '@' ? '@' : (u === 'u' ? 'unid.' : 'kg'); };
+  /* Precio de una línea · papa: base del calibre + servicio de planta + garantía (solo la papa los tiene)
+     · café: precio por unidad × unidades */
   C.lineCalc = function (key) {
-    const L = C.lineInfo(key), p = C.PRODUCTS[L.fam], f = C.S.cart.fam[L.fam], unit = C.S.cart.unit[L.fam];
+    const L = C.lineInfo(key), p = C.PRODUCTS[L.fam], unit = C.famUnit(L.fam), papa = L.fam === 'papa';
+    const f = papa ? C.S.cart.fam.papa : {};
     const qty = C.lineQty(key), kg = qty * (unit === '@' ? C.KG_POR_ARROBA : 1);
     const serv = f.servicio === 'Lavada' ? p.servicioLavada : 0;
     const gar = f.garantia === 'con' ? L.price * p.garantiaPct / 100 : 0;
     const famParts = [f.servicio, f.garantia ? (f.garantia === 'con' ? 'Con reposición' : 'Sin reposición') : ''].filter(Boolean);
     return {
-      L: L, p: p, qty: qty, kg: kg, base: L.price, serv: serv, gar: gar, perKg: L.price + serv + gar, total: kg * (L.price + serv + gar),
+      L: L, p: p, qty: qty, kg: papa ? kg : 0, base: L.price, serv: serv, gar: gar, perKg: L.price + serv + gar, total: (papa ? kg : qty) * (L.price + serv + gar),
       config: [L.config].concat(famParts).join(' · '),
-      qtyLabel: qty > 0 ? String(C.S.cart.lines[key].qty).replace('.', ',') + (unit === '@' ? ' @' : ' kg') : ''
+      qtyLabel: qty > 0 ? String(C.S.cart.lines[key].qty).replace('.', ',') + ' ' + C.unitLabel(unit) : ''
     };
   };
   /* Elegida en la Tienda = existe en cart.lines (la cantidad se pone en el paso Producto) */
@@ -43,7 +48,7 @@
     const ks = C.cartLines();
     return FAMS.filter(function (f) { return ks.some(function (k) { return k.indexOf(f + '-') === 0; }); });
   };
-  C.famComplete = function (fam) { const f = C.S.cart.fam[fam]; return !!(f.servicio && f.garantia); };
+  C.famComplete = function (fam) { if (fam !== 'papa') return true; const f = C.S.cart.fam.papa; return !!(f.servicio && f.garantia); };
   /* Subtotal = productos · Total = productos + envío (Bs 35 si el subtotal no llega a Bs 300) */
   C.cartSubtotal = function () {
     return C.cartLines().reduce(function (sum, k) { return sum + C.lineCalc(k).total; }, 0);
@@ -109,7 +114,7 @@
     const items = C.cartLines().map(function (k) {
       const c = C.lineCalc(k), done = C.famComplete(c.L.fam);
       return '<li class="sum-item"><div class="sum-item-main"><strong>' + e(c.L.title) + '</strong>' +
-        '<span class="muted small">' + (c.qtyLabel ? e(c.qtyLabel) : 'Falta la cantidad') + (done ? ' · ' + e(c.config.split(' · ').slice(c.L.fam === 'cafe' ? 2 : 1).join(' · ')) : '') + '</span>' +
+        '<span class="muted small">' + (c.qtyLabel ? e(c.qtyLabel) : 'Falta la cantidad') + (done && c.L.fam === 'papa' && c.config.indexOf(' · ') > 0 ? ' · ' + e(c.config.split(' · ').slice(1).join(' · ')) : '') + '</span>' +
         '</div><strong class="sum-price">' + C.bs(c.total) + '</strong></li>';
     }).join('');
     const s = C.sucById(cart.sucursalId), r = C.recById(cart.recepId);
@@ -149,8 +154,9 @@
       cred = '<span class="sumbar-cred"><span class="sumbar-cred-t"><span>Crédito: solicitud en revisión</span></span></span>';
     }
     return '<button type="button" class="sumbar-btn' + (over ? ' is-over' : '') + '" data-action="sheet" data-arg="open" aria-haspopup="dialog">' +
-      '<span class="sumbar-l"><span class="sumbar-row"><span><strong>Tu pedido</strong><span class="sumbar-n"> · ' + n + (n === 1 ? ' producto' : ' productos') + '</span></span>' +
-      '<span class="sumbar-total"><strong>' + C.bs(C.cartTotal()) + '</strong>' + C.icon('chevUp', 18) + '</span></span>' + cred + C.beneficioLinea() + '</span></button>';
+      // El total va grande: en mobile es el único lugar donde se ve
+      '<span class="sumbar-l"><span class="sumbar-row"><span class="sumbar-tl"><strong>Tu pedido</strong>' + C.icon('chevUp', 16) + '<span class="sumbar-n">' + n + (n === 1 ? ' producto' : ' productos') + '</span></span>' +
+      '<span class="sumbar-total"><span class="sumbar-tot-l">Total</span><strong class="sumbar-amt">' + C.bs(C.cartTotal()) + '</strong></span></span>' + cred + C.beneficioLinea() + '</span></button>';
   };
   C.live.summary = function () {
     const s = document.getElementById('summary'); if (s) s.innerHTML = C.summaryHTML();
@@ -165,13 +171,12 @@
   A.sheet = function (el) { C.ui.sheet = el.dataset.arg === 'open'; C.renderOverlays(); };
 
   /* =============== Tab 1 · Producto =============== */
-  /* En la Tienda solo se eligen los productos. Aquí se pone la cantidad de cada uno (en @ o kg)
-     y se ajusta cada familia UNA vez: servicio de planta y garantía valen para todos sus calibres o tipos. */
-  const FAM_LABEL = { papa: { one: 'calibre', many: 'calibres' }, cafe: { one: 'tipo', many: 'tipos' } };
-  function pstep(id, key, title, help, done, body, errKey) {
+  /* En la Tienda solo se eligen los productos. Aquí, lo mínimo: la cantidad de cada uno y, solo para la papa,
+     la unidad (arrobas o kilos), el servicio de planta y la garantía (valen para todos sus calibres).
+     El café se compra por unidades y no lleva servicio ni garantía. */
+  function pstep(id, key, title, done, body, errKey) {
     return '<section class="pstep' + (done ? ' is-done' : '') + C.errCls(errKey) + '" id="pstep-' + key + '-' + id + '">' +
-      // sin marca de check junto al título: parecía un casillero para tocar y es solo información
-      '<div class="pstep-head"><div><h3 class="pstep-title">' + title + '</h3><p class="pstep-help">' + help + '</p></div></div>' +
+      '<div class="pstep-head"><h3 class="pstep-title">' + title + '</h3></div>' +
       '<div class="pstep-body">' + body + C.err(errKey) + '</div></section>';
   }
   function opt(id, field, value, label, price, desc, selected) {
@@ -181,11 +186,12 @@
   }
   /* Selector − cantidad + de una línea */
   C.stepper = function (key, live) {
-    const L = C.lineInfo(key), unit = C.S.cart.unit[L.fam], l = C.S.cart.lines[key];
+    const L = C.lineInfo(key), unit = C.famUnit(L.fam), l = C.S.cart.lines[key];
+    const nombre = { '@': 'arrobas', kg: 'kilos', u: 'unidades' }[unit];
     return '<div class="stepper" role="group" aria-label="Cantidad de ' + e(L.title) + '">' +
       '<button type="button" class="stepper-b" aria-label="Quitar 1" data-action="lineStep" data-arg="' + key + '|-1">' + C.icon('minus', 16) + '</button>' +
-      '<input class="stepper-in" aria-label="Cantidad en ' + (unit === '@' ? 'arrobas' : 'kilos') + '" data-bind="cart.lines.' + key + '.qty" data-numeric data-live="' + live + '" inputmode="decimal" placeholder="0" value="' + e(l ? l.qty : '') + '">' +
-      '<span class="stepper-u">' + unit + '</span>' +
+      '<input class="stepper-in" aria-label="Cantidad en ' + nombre + '" data-bind="cart.lines.' + key + '.qty" data-numeric data-live="' + live + '" inputmode="decimal" placeholder="0" value="' + e(l ? l.qty : '') + '">' +
+      '<span class="stepper-u">' + C.unitLabel(unit) + '</span>' +
       '<button type="button" class="stepper-b" aria-label="Agregar 1" data-action="lineStep" data-arg="' + key + '|1">' + C.icon('plus', 16) + '</button></div>';
   };
   A.lineStep = function (el) {
@@ -198,53 +204,37 @@
   };
   function famLines(fam) { return C.cartLines().filter(function (k) { return k.indexOf(fam + '-') === 0; }); }
   function famCard(fam) {
-    const p = C.PRODUCTS[fam], f = C.S.cart.fam[fam], ks = famLines(fam), n = ks.length;
-    const lab = FAM_LABEL[fam];
-    const sub = ks.reduce(function (t, k) { return t + C.lineCalc(k).total; }, 0);
+    const p = C.PRODUCTS[fam], ks = famLines(fam), papa = fam === 'papa';
     const rows = ks.map(function (k) {
-      const c = C.lineCalc(k);
-      const ek = 'cart.lines.' + k + '.qty';
-      return '<li class="fam-line' + C.errCls(ek) + '"><div class="fam-line-name"><strong>' + e(fam === 'cafe' ? c.L.marca + ' · ' + c.L.name : c.L.name) + '</strong><span class="muted small">' + C.bsKg(c.base) + ' / kg</span></div>' +
-        C.stepper(k, 'summary famFoot') + C.err(ek) + '</li>';
+      const c = C.lineCalc(k), ek = 'cart.lines.' + k + '.qty';
+      return '<li class="fam-line' + C.errCls(ek) + '"><div class="fam-line-name"><strong>' + e(papa ? c.L.name : c.L.marca + ' · ' + c.L.name) + '</strong>' +
+        '<span class="muted small">' + C.bsKg(c.base) + (papa ? ' / kg' : ' / unid.') + '</span></div>' +
+        C.stepper(k, 'summary') + C.err(ek) + '</li>';
     }).join('');
-    const minBase = Math.min.apply(null, ks.map(function (k) { return C.lineInfo(k).price; }));
-    const garTxt = '+' + String(p.garantiaPct).replace('.', ',') + '% · +' + C.bsKg(minBase * p.garantiaPct / 100) + (n > 1 ? ' o más' : '') + '/kg';
-    const body =
-      pstep(fam, 'servicio', 'Servicio de planta', 'Vale para ' + (n > 1 ? 'los ' + n + ' ' + lab.many : 'este ' + lab.one) + '.', !!f.servicio,
-        '<div class="opt-grid focus-target" role="radiogroup" aria-label="Servicio de planta" tabindex="-1">' +
-        opt(fam, 'servicio', 'Natural', 'Natural', 'Sin recargo', p.servicioDesc.Natural, f.servicio === 'Natural') +
-        opt(fam, 'servicio', 'Lavada', 'Lavada', '+' + C.bsKg(p.servicioLavada) + '/kg', p.servicioDesc.Lavada, f.servicio === 'Lavada') +
-        '</div>', 'p.' + fam + '.servicio') +
-      pstep(fam, 'garantia', 'Garantía de reposición', 'Qué pasa si algo no cumple el estándar.', !!f.garantia,
-        '<div class="opt-grid focus-target" role="radiogroup" aria-label="Garantía de reposición" tabindex="-1">' +
-        opt(fam, 'garantia', 'con', 'Con reposición', garTxt, C.GARANTIA_DESC.con, f.garantia === 'con') +
-        opt(fam, 'garantia', 'sin', 'Sin reposición', 'Sin recargo', C.GARANTIA_DESC.sin, f.garantia === 'sin') +
-        '</div>' +
-        (f.garantia === 'con' ? '<ul class="benefits reveal">' + C.GARANTIA_BENEFICIOS.map(function (b) { return '<li>' + e(b) + '</li>'; }).join('') + '</ul>' : ''),
-        'p.' + fam + '.garantia');
-    const unit = C.segmented({ value: C.S.cart.unit[fam], action: 'setUnit', aria: 'Cantidad en', options: [{ value: '@', label: 'Arrobas' }, { value: 'kg', label: 'Kilos' }] }).replace(/data-arg="/g, 'data-arg="' + fam + '|');
+    let unit = '', body = '';
+    if (papa) {
+      const f = C.S.cart.fam.papa;
+      unit = C.segmented({ value: C.S.cart.unit.papa, action: 'setUnit', aria: 'Unidad de la papa', options: [{ value: '@', label: 'Arrobas' }, { value: 'kg', label: 'Kilos' }] }).replace(/data-arg="/g, 'data-arg="papa|');
+      const minBase = Math.min.apply(null, ks.map(function (k) { return C.lineInfo(k).price; }));
+      const garTxt = '+' + String(p.garantiaPct).replace('.', ',') + '% · +' + C.bsKg(minBase * p.garantiaPct / 100) + (ks.length > 1 ? ' o más' : '') + '/kg';
+      body = '<div class="pcard-steps">' +
+        pstep('papa', 'servicio', 'Servicio de planta', !!f.servicio,
+          '<div class="opt-grid focus-target" role="radiogroup" aria-label="Servicio de planta" tabindex="-1">' +
+          opt('papa', 'servicio', 'Natural', 'Natural', 'Sin recargo', p.servicioDesc.Natural, f.servicio === 'Natural') +
+          opt('papa', 'servicio', 'Lavada', 'Lavada', '+' + C.bsKg(p.servicioLavada) + '/kg', p.servicioDesc.Lavada, f.servicio === 'Lavada') +
+          '</div>', 'p.papa.servicio') +
+        pstep('papa', 'garantia', 'Garantía de reposición', !!f.garantia,
+          '<div class="opt-grid focus-target" role="radiogroup" aria-label="Garantía de reposición" tabindex="-1">' +
+          opt('papa', 'garantia', 'con', 'Con reposición', garTxt, C.GARANTIA_DESC.con, f.garantia === 'con') +
+          opt('papa', 'garantia', 'sin', 'Sin reposición', 'Sin recargo', C.GARANTIA_DESC.sin, f.garantia === 'sin') +
+          '</div>' +
+          (f.garantia === 'con' ? '<ul class="benefits reveal">' + C.GARANTIA_BENEFICIOS.map(function (b) { return '<li>' + e(b) + '</li>'; }).join('') + '</ul>' : ''),
+          'p.papa.garantia') + '</div>';
+    }
     return '<article class="card card-strong pcard fam-card" id="fam-' + fam + '">' +
-      '<header class="fam-head"><div><h2 class="h2">' + e(p.name) + '</h2><p class="muted">' + n + ' ' + (n === 1 ? lab.one : lab.many) + ' · ' + C.link('Cambiar ' + lab.many, 'famAdd', fam) + '</p></div>' +
-      '<div class="fam-unit"><span class="muted small">Cantidad en</span>' + unit + '</div></header>' +
-      '<ul class="fam-lines">' + rows + '</ul>' +
-      '<div class="pcard-steps">' + body + '</div>' +
-      '<footer class="pcard-foot" id="famfoot-' + fam + '" aria-live="polite">' + famFoot(fam, sub) + '</footer></article>';
+      '<header class="fam-head"><h2 class="h2">' + e(p.name) + '</h2>' + unit + '</header>' +
+      '<ul class="fam-lines">' + rows + '</ul>' + body + '</article>';
   }
-  function famFoot(fam, sub) {
-    const missing = [];
-    const f = C.S.cart.fam[fam];
-    if (famLines(fam).some(function (k) { return !(C.lineQty(k) > 0); })) missing.push('cantidad');
-    if (!f.servicio) missing.push('servicio de planta');
-    if (!f.garantia) missing.push('garantía');
-    return '<div class="pfoot-left">' + (missing.length ? '<p class="pfoot-missing">' + C.icon('alert', 14) + '<span>Falta: ' + missing.join(', ').replace(/, ([^,]*)$/, ' y $1') + '</span></p>' : '<p class="pfoot-break">Listo</p>') + '</div>' +
-      '<div class="pfoot-total"><span class="muted small">Subtotal ' + e(C.PRODUCTS[fam].name.toLowerCase()) + '</span><strong>' + C.bs(sub) + '</strong></div>';
-  }
-  C.live.famFoot = function (el) {
-    FAMS.forEach(function (fam) {
-      const ft = document.getElementById('famfoot-' + fam);
-      if (ft) ft.innerHTML = famFoot(fam, famLines(fam).reduce(function (t, k) { return t + C.lineCalc(k).total; }, 0));
-    });
-  };
   A.famAdd = function (el) { C.S.cart.tab = el.dataset.arg; C.save(); C.go('/cuenta/tienda'); };
 
   C.route('/compra/producto', function () {
@@ -270,11 +260,12 @@
     if (!C.cartLines().length) { C.toast('Elige al menos un producto'); C.go('/cuenta/tienda'); return false; }
     const err = {};
     C.cartLines().forEach(function (k) { if (!(C.lineQty(k) > 0)) err['cart.lines.' + k + '.qty'] = 'Escribe la cantidad'; });
-    C.cartFams().forEach(function (fam) {
-      const f = C.S.cart.fam[fam];
-      if (!f.servicio) err['p.' + fam + '.servicio'] = 'Elige el servicio de planta';
-      if (!f.garantia) err['p.' + fam + '.garantia'] = 'Elige si quieres garantía de reposición';
-    });
+    // Servicio y garantía: solo la papa
+    if (C.cartFams().indexOf('papa') >= 0) {
+      const f = C.S.cart.fam.papa;
+      if (!f.servicio) err['p.papa.servicio'] = 'Elige el servicio de planta';
+      if (!f.garantia) err['p.papa.garantia'] = 'Elige si quieres garantía de reposición';
+    }
     return Object.keys(err).length ? C.fail(err) : true;
   };
 

@@ -56,6 +56,15 @@ Meta: que el cliente HORECA deje WhatsApp, llamada y correo. Mensaje único: **"
 - Identificador fijo para Clarity: `data-clarity="beneficio-web"`. Firma visual: bloque o franja negra; sin bordes punteados.
 - Los pedidos de ejemplo de El Fogón son anteriores al programa: no muestran envío ni regalo y su regalo sigue disponible.
 
+## Ronda 14 (19 dic 2026): barras fijas y Producto mínimo
+
+- Tienda: navegación local centrada en web; en mobile título a la izquierda y pestañas a todo el ancho.
+  Barra "N productos elegidos · **Siguiente**" fija al pie también en web (columna central).
+- Mi cuenta en escritorio: el banderín va al pie del menú lateral (`.acc-micro`); menú y publicidad no se mueven al final.
+- `C.reserveFixed()` (`js/core.js`): el contenido reserva el alto real de las barras fijas (wizard y Tienda).
+- Café por unidades (`C.famUnit`, `C.unitLabel`), sin servicio de planta ni garantía; solo la papa los lleva.
+- Producto sin ayudas, subtotales ni "Falta…"; Arrobas | Kilos al lado del título Papa. Total grande en la barra mobile.
+
 ## Ronda 13 (18 dic 2026): la Tienda solo elige
 
 - La Tienda **solo sirve para elegir qué se quiere**: cada calibre o tipo es una tarjeta-casilla (`A.toggleLine`,

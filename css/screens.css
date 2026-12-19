@@ -54,6 +54,11 @@
 .ct-micro { display: flex; align-items: center; gap: 10px; width: max-content; margin: 24px auto 0; padding: 5px 14px; border: 1px solid var(--line); border-bottom: 0; border-radius: 8px 8px 0 0; background: var(--bg); font-size: 11px; line-height: 1.4; color: var(--muted); }
 .ct-micro a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
 .ct-micro a:hover { color: var(--ink); }
+/* Mi cuenta en escritorio: el banderín va al pie del menú lateral, así la página termina en la grilla
+   y el menú y la publicidad no se mueven al llegar abajo */
+@media (min-width: 761px) { body[data-layout="cuenta"] .ct-micro { display: none; } }
+.acc-micro { margin: 12px 0 0; padding: 0 12px; font-size: 11px; color: var(--muted); }
+.acc-micro a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
 .ct-footer-inner { max-width: 1280px; margin: 0 auto; padding: 28px var(--ct-gutter); display: grid; grid-template-columns: 1.4fr 1fr auto; gap: 24px; align-items: start; font-size: 13px; color: var(--muted); }
 .ct-footer-brand strong { color: var(--ink); letter-spacing: .06em; }
 .ct-footer-brand p { margin-top: 6px; max-width: 360px; }
@@ -163,13 +168,14 @@ button.wz-tab:hover { text-decoration: underline; text-underline-offset: 4px; }
   .form-actions .btn { flex: 1; }
 }
 
-/* ---------- Tienda: catálogo para elegir (rondas 12 y 13) ----------
-   Título a la izquierda; pestañas Papa | Café; tarjetas-casilla, hasta 4 por fila en web.
+/* ---------- Tienda: catálogo para elegir (rondas 12 a 14) ----------
+   Web: navegación local centrada (título, pestañas Papa | Café y ayuda). Mobile: título a la izquierda y pestañas a todo el ancho.
+   Tarjetas-casilla, hasta 4 por fila en web. Barra "N productos elegidos · Siguiente" fija abajo.
    En la Tienda solo se elige qué se quiere: cantidad y unidad van en el paso Producto. */
 .tienda-main { width: 100%; max-width: 880px; margin: 0 auto; }
-.tienda-h { margin: 0 0 18px; text-align: left; }
-.tienda-tools { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
-.tienda-tools p { margin: 0; font-size: 14px; }
+.tienda-head { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 22px; text-align: center; }
+.tienda-h { margin: 0; }
+.tienda-sub { margin: 0; font-size: 14px; }
 .tienda-tabs { display: flex; gap: 4px; width: max-content; padding: 4px; border: 1px solid var(--line); border-radius: 999px; }
 .tienda-tab { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 28px; border: 0; border-radius: 999px; background: transparent; font: inherit; font-size: 16px; font-weight: 700; color: var(--muted); cursor: pointer; transition: background .15s, color .15s; }
 .tienda-tab:hover { color: var(--ink); }
@@ -202,14 +208,19 @@ button.wz-tab:hover { text-decoration: underline; text-underline-offset: 4px; }
 .stepper:focus-within { border-color: var(--ink); }
 .stepper-u { display: grid; place-items: center; padding: 0 8px 0 3px; border-right: 1px solid var(--line-2); font-size: 13px; color: var(--muted); }
 .buy-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
-.tienda-main .buy-bar { position: sticky; bottom: 0; z-index: 5; padding-bottom: 20px; background: var(--bg); }
+/* Web: fija al pie de la pantalla, del ancho de la columna central (entre Mi cuenta y la publicidad);
+   su contenido (.buy-in) se alinea con el catálogo (máx. 880 px) */
+.tienda-main .buy-bar { position: fixed; bottom: 0; left: 240px; right: 0; z-index: 25; display: block; margin: 0; padding: 14px 48px; background: var(--bg); border-top: 1px solid var(--line); box-shadow: 0 -6px 18px rgba(0,0,0,.05); }
+.buy-in { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; max-width: 880px; margin: 0 auto; }
+.acc.has-promo .tienda-main .buy-bar { right: 380px; }
+@media (max-width: 1100px) { .tienda-main .buy-bar { left: 200px; } .acc.has-promo .tienda-main .buy-bar { right: 310px; } }
+@media (max-width: 1000px) { .acc.has-promo .tienda-main .buy-bar { right: 0; } .tienda-main .buy-bar { padding-left: 28px; padding-right: 28px; } }
 .buy-count { color: var(--muted); }
 .buy-count.is-on { color: var(--ink); font-weight: 400; }
 .buy-bar .btn { min-width: 140px; }
 @media (max-width: 760px) {
-  .tienda-h { margin-bottom: 14px; }
-  .tienda-tools { margin-bottom: 14px; }
-  .tienda-tools p { display: none; }
+  .tienda-head { align-items: stretch; gap: 14px; margin-bottom: 14px; text-align: left; }
+  .tienda-sub { display: none; }
   .tienda-tabs { width: 100%; }
   .tienda-tab { flex: 1; padding: 0 12px; }
   /* Mobile: dos tarjetas por fila */
@@ -226,21 +237,21 @@ button.wz-tab:hover { text-decoration: underline; text-underline-offset: 4px; }
 }
 
 /* Wizard · Producto: una tarjeta por familia con sus líneas y los ajustes que valen para todas */
-.fam-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.fam-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
 .fam-head .h2 { margin: 0; }
-.fam-head p { margin: 2px 0 0; }
+.fam-head .seg-btn { min-height: 36px; padding: 0 14px; font-size: 14px; }
 .fam-lines { list-style: none; margin: 0; padding: 4px 20px; border-bottom: 1px solid var(--line); }
+.fam-lines:last-child { border-bottom: 0; }
 .fam-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; }
 .fam-line + .fam-line { border-top: 1px solid var(--line-2); }
 .fam-line-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .fam-line.has-error { flex-wrap: wrap; }
 .fam-line.has-error .stepper { border: 2px solid var(--ink); }
 .fam-line .field-error { flex-basis: 100%; justify-content: flex-end; margin: 0; }
-.fam-unit { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-.fam-unit .seg-btn { min-height: 34px; padding: 0 12px; font-size: 14px; }
 @media (max-width: 760px) {
-  .fam-head { padding: 12px 14px; flex-wrap: wrap; gap: 10px; }
-  .fam-unit { width: 100%; justify-content: space-between; }
+  /* Mobile: Arrobas | Kilos al lado del título */
+  .fam-head { padding: 12px 14px; gap: 10px; }
+  .fam-head .seg-btn { padding: 0 12px; }
   .fam-lines { padding: 2px 14px; }
 }
 
@@ -312,7 +323,12 @@ button.wz-tab:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 .sumbar { border-bottom: 1px solid var(--line-2); }
 .sumbar-btn { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px var(--ct-gutter); border: 0; background: var(--surface); cursor: pointer; text-align: left; font-size: 15px; min-height: 52px; }
-.sumbar-total { display: inline-flex; align-items: center; gap: 8px; }
+.sumbar-total { display: inline-flex; flex-direction: column; align-items: flex-end; line-height: 1; }
+.sumbar-tot-l { font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+.sumbar-amt { font-size: 26px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; }
+.sumbar-tl { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; }
+.sumbar-tl .sumbar-n { flex-basis: 100%; }
+.sumbar-btn.is-over .sumbar-tot-l { color: #fff; }
 .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; max-height: 82vh; overflow: auto; background: var(--bg); border-radius: 16px 16px 0 0; padding-bottom: env(safe-area-inset-bottom); animation: sheet-up .25s var(--ease); box-shadow: 0 -10px 40px rgba(0,0,0,.2); }
 @keyframes sheet-up { from { transform: translateY(100%); } }
 .sheet-grip { width: 44px; height: 5px; border-radius: 3px; background: var(--line); margin: 10px auto 0; }

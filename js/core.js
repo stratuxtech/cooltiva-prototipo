@@ -185,6 +185,21 @@
     C.afterRender();
   };
 
+  C.reserveFixed = function () {
+    if (C._fixedObs) { C._fixedObs.disconnect(); C._fixedObs = null; }
+    C.reserveFixed.sets = [];
+    const pairs = [['.wz-bar', '.wz-main'], ['.tienda-main .buy-bar', '.acc-main']];
+    pairs.forEach(function (pr) {
+      const bar = document.querySelector(pr[0]), main = document.querySelector(pr[1]);
+      if (!bar || !main) return;
+      const set = function () { main.style.paddingBottom = getComputedStyle(bar).position === 'fixed' ? (bar.offsetHeight + 40) + 'px' : ''; };
+      set();
+      if (window.ResizeObserver) { C._fixedObs = C._fixedObs || new ResizeObserver(function () { C.reserveFixed.run(); }); C._fixedObs.observe(bar); }
+      C.reserveFixed.sets.push(set);
+    });
+  };
+  C.reserveFixed.run = function () { (C.reserveFixed.sets || []).forEach(function (f) { f(); }); };
+
   C.renderOverlays = function () {
     document.getElementById('sheet-root').innerHTML = C.renderSheet ? C.renderSheet() : '';
     document.getElementById('modal-root').innerHTML = C.ui.modal ? C.renderModal() : (C.ui.pnModal && C.renderPnModal ? C.renderPnModal() : '');
@@ -197,6 +212,9 @@
   };
 
   C.afterRender = function () {
+    // Barras fijas abajo (wizard: "Tu pedido" + Atrás/Siguiente · Tienda: productos elegidos + Siguiente):
+    // el contenido reserva su alto real para que nunca quede tapado al final del scroll
+    C.reserveFixed();
     // Tab activo del wizard visible en mobile
     const act = document.querySelector('.wz-tabs .is-active');
     if (act && act.scrollIntoView) {

@@ -23,14 +23,14 @@
       ? '<span class="size-dot" style="--s:' + L.size.scale + '" aria-hidden="true"></span>' +
         '<span class="var-name"><strong class="var-t">' + e(L.name) + '</strong><span class="var-d">' + e(L.size.tag) + ' · <span class="nw">' + e(L.size.dia.replace('Ø ', '').replace('–', ' a ')) + '</span></span></span>'
       : '<span class="var-name"><strong class="var-t">' + e(L.name) + '</strong><span class="var-d">' + e(L.desc) + '</span></span>' +
-        '<span class="var-price">' + C.bsKg(L.price) + '<span class="muted"> / kg</span></span>';
+        '<span class="var-price">' + C.bsKg(L.price) + '<span class="muted"> / unid.</span></span>';
     return '<button type="button" role="checkbox" aria-checked="' + on + '" class="var-card is-' + L.fam + (on ? ' is-on' : '') + '" id="var-' + L.key + '" data-action="toggleLine" data-arg="' + L.key + '">' +
       '<span class="var-check" aria-hidden="true">' + C.icon('check', 14) + '</span>' + body + '</button>';
   }
   function buyBar() {
     const n = C.cartLines().length;
     const label = n === 0 ? 'Elige uno o más productos' : '<strong>' + n + (n === 1 ? ' producto elegido' : ' productos elegidos') + '</strong>';
-    return '<span class="buy-count' + (n ? ' is-on' : '') + '">' + label + '</span>' + C.btn('Comprar', { primary: true, action: 'comprar', disabled: n === 0 });
+    return '<div class="buy-in"><span class="buy-count' + (n ? ' is-on' : '') + '">' + label + '</span>' + C.btn('Siguiente', { primary: true, action: 'comprar', disabled: n === 0 }) + '</div>';
   }
   C.live.tiendaBar = function () {
     const b = document.getElementById('buy-bar'); if (b) b.innerHTML = buyBar();
@@ -55,7 +55,8 @@
       return '<button type="button" role="tab" class="tienda-tab' + (on ? ' is-on' : '') + '" aria-selected="' + on + '" data-action="tiendaTab" data-arg="' + f + '">' +
         e(C.PRODUCTS[f].name) + '<span class="tienda-tab-n" id="tab-n-' + f + '">' + (famCount(f) || '') + '</span></button>';
     }).join('') + '</div>';
-    const tools = '<div class="tienda-tools">' + tabs + '<p class="muted">' + (tab === 'papa' ? '7 calibres, de menor a mayor' : 'Por marca y tipo') + '</p></div>';
+    // Navegación local: centrada en web; en mobile el título va a la izquierda y las pestañas a todo el ancho
+    const tools = '<div class="tienda-head"><h1 class="h1 tienda-h">Tienda</h1>' + tabs + '<p class="tienda-sub muted">' + (tab === 'papa' ? '7 calibres, de menor a mayor' : 'Por marca y tipo') + '</p></div>';
     let list;
     if (tab === 'papa') {
       list = '<div class="var-grid">' + lines.map(varCard).join('') + '</div>';
@@ -66,8 +67,7 @@
       }).join('');
     }
     // La publicidad la pone el layout: columna derecha en escritorio, fija arriba en mobile
-    const html = '<div class="tienda-main"><h1 class="h1 tienda-h">Tienda</h1>' +
-      tools + list + '<div class="buy-bar" id="buy-bar">' + buyBar() + '</div></div>';
+    const html = '<div class="tienda-main">' + tools + list + '<div class="buy-bar" id="buy-bar">' + buyBar() + '</div></div>';
     return page('tienda', html, { title: 'Tienda', full: true, promo: true });
   });
 

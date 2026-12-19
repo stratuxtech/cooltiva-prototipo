@@ -13,38 +13,62 @@
   }
 
   /* ===================== TIENDA ===================== */
+  /* Patrón de catálogo: pestañas Papa | Café y una tarjeta por calibre o tipo con su cantidad.
+     Poner cantidad ya es agregarlo: no hay casillas que marcar. */
+  function famCount(fam) { return C.cartLines().filter(function (k) { return k.indexOf(fam + '-') === 0; }).length; }
+  function varCard(L) {
+    const on = C.lineQty(L.key) > 0;
+    const top = L.fam === 'papa'
+      ? '<div class="var-top"><span class="size-dot" style="--s:' + L.size.scale + '" aria-hidden="true"></span><div class="var-name"><h3 class="h3">' + e(L.name) + '</h3><p class="muted small">' + e(L.size.tag) + ' · ' + e(L.size.dia) + '</p></div></div>' +
+        '<p class="var-ref small">' + e(L.size.ref) + '</p>'
+      : '<div class="var-top"><div class="var-name"><h3 class="h3">' + e(L.name) + '</h3><p class="muted small">' + e(L.desc) + '</p></div></div>';
+    return '<article class="var-card is-' + L.fam + (on ? ' is-on' : '') + '" id="var-' + L.key + '">' + top +
+      '<div class="var-foot"><strong class="var-price">' + C.bsKg(L.price) + '<span class="muted"> / kg</span></strong>' + C.stepper(L.key, 'tiendaBar') + '</div></article>';
+  }
+  function buyBar() {
+    const n = C.cartLines().length;
+    const label = n === 0 ? 'Elige un calibre o un café' : '<strong>' + n + (n === 1 ? ' producto' : ' productos') + '</strong> · ' + C.bs(C.cartSubtotal());
+    return '<span class="buy-count' + (n ? ' is-on' : '') + '">' + label + '</span>' + C.btn('Comprar', { primary: true, action: 'comprar', disabled: n === 0 });
+  }
+  C.live.tiendaBar = function () {
+    const b = document.getElementById('buy-bar'); if (b) b.innerHTML = buyBar();
+    C.FAMS.forEach(function (f) { const t = document.getElementById('tab-n-' + f); if (t) t.textContent = famCount(f) || ''; });
+    document.querySelectorAll('.var-card').forEach(function (el) { el.classList.toggle('is-on', C.lineQty(el.id.slice(4)) > 0); });
+  };
   C.route('/cuenta/tienda', function () {
     const g = guard(); if (g) return g;
-    const sel = C.S.cart.selected;
-    const cards = ['papa', 'cafe'].map(function (id) {
-      const p = C.PRODUCTS[id], on = sel.indexOf(id) > -1;
-      return '<div class="prod-card' + (on ? ' is-on' : '') + '" role="checkbox" tabindex="0" aria-checked="' + on + '" data-action="tiendaToggle" data-arg="' + id + '">' +
-        C.ph('Foto ' + p.name.toLowerCase(), 'prod-photo') +
-        '<div class="prod-card-foot"><strong class="h3">' + e(p.name) + '</strong><span class="box" aria-hidden="true">' + C.icon('check', 16) + '</span></div></div>';
-    }).join('');
-    const n = sel.length;
-    const label = n === 0 ? 'Ningún producto seleccionado' : (n === 1 ? '1 producto seleccionado' : n + ' productos seleccionados');
-    // La publicidad (Web vs WhatsApp) la pone el layout: panel derecho en escritorio, fija arriba en mobile
-    const html = '<div class="tienda-main">' + head('Tienda', '', 'Elige uno o ambos productos.') +
-      '<div class="prod-grid">' + cards + '</div>' +
-      '<div class="buy-bar"><span class="buy-count' + (n ? ' is-on' : '') + '">' + label + '</span>' +
-      C.btn('Comprar', { primary: true, action: 'comprar', disabled: n === 0 }) + '</div></div>';
+    const cart = C.S.cart, tab = cart.tab === 'cafe' ? 'cafe' : 'papa';
+    const lines = C.catalogLines().filter(function (l) { return l.fam === tab; });
+    const tabs = '<div class="tienda-tabs" role="tablist" aria-label="Productos">' + C.FAMS.map(function (f) {
+      const on = f === tab;
+      return '<button type="button" role="tab" class="tienda-tab' + (on ? ' is-on' : '') + '" aria-selected="' + on + '" data-action="tiendaTab" data-arg="' + f + '">' +
+        e(C.PRODUCTS[f].name) + '<span class="tienda-tab-n" id="tab-n-' + f + '">' + (famCount(f) || '') + '</span></button>';
+    }).join('') + '</div>';
+    const unit = C.segmented({ value: cart.unit[tab], action: 'setUnit', aria: 'Unidad', options: [{ value: '@', label: '@' }, { value: 'kg', label: 'kg' }] }).replace(/data-arg="/g, 'data-arg="' + tab + '|');
+    const tools = '<div class="tienda-tools"><p class="muted">' + (tab === 'papa' ? '7 calibres, de menor a mayor' : 'Por marca y tipo') + '</p>' +
+      '<div class="tienda-unit"><span class="muted small">Cantidad en</span>' + unit + '</div></div>';
+    let list;
+    if (tab === 'papa') {
+      list = '<div class="var-grid">' + lines.map(varCard).join('') + '</div>';
+    } else {
+      list = C.CAFE_MARCAS.map(function (m) {
+        return '<section class="var-group" aria-label="' + e(m.name) + '"><h2 class="var-group-t">' + e(m.name) + '</h2><div class="var-grid">' +
+          lines.filter(function (l) { return l.marca === m.name; }).map(varCard).join('') + '</div></section>';
+      }).join('');
+    }
+    // La publicidad la pone el layout: columna derecha en escritorio, fija arriba en mobile
+    const html = '<div class="tienda-main"><div class="tienda-head"><h1 class="h1">Tienda</h1><p class="lead">Elige calibres y cantidades. Puedes combinar papa y café.</p></div>' +
+      tabs + tools + list + '<div class="buy-bar" id="buy-bar">' + buyBar() + '</div></div>';
     return page('tienda', html, { title: 'Tienda', full: true, promo: true });
   });
 
-  A.tiendaToggle = function (el) {
-    C.set(function (S) {
-      const id = el.dataset.arg, i = S.cart.selected.indexOf(id);
-      if (i > -1) S.cart.selected.splice(i, 1); else S.cart.selected.push(id);
-      S.cart.selected.sort(function (a, b) { return a === 'papa' ? -1 : (b === 'papa' ? 1 : 0); });
-    });
-  };
+  A.tiendaTab = function (el) { C.set(function (S) { S.cart.tab = el.dataset.arg; }); };
 
   A.comprar = function () {
     const cart = C.S.cart;
-    cart.selected.forEach(function (id) { if (!cart.items[id]) cart.items[id] = C.emptyItem(); });
-    Object.keys(cart.items).forEach(function (id) { if (cart.selected.indexOf(id) < 0) delete cart.items[id]; });
-    if (!cart.open || cart.selected.indexOf(cart.open) < 0) cart.open = cart.selected[0];
+    if (!C.cartLines().length) return;
+    // Se descartan las líneas en cero
+    Object.keys(cart.lines).forEach(function (k) { if (!(C.lineQty(k) > 0)) delete cart.lines[k]; });
     // Si hay una sola sucursal, se preselecciona (todo precargado)
     if (!cart.sucursalId && C.S.account.sucursales.length === 1) cart.sucursalId = C.S.account.sucursales[0].id;
     C.save();

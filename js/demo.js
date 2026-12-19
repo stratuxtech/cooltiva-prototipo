@@ -28,14 +28,12 @@
   }
   function cartUpTo(level, pago) {
     const c = C.S.cart;
-    c.selected = ['papa', 'cafe'];
-    c.items = {
-      papa: { size: 'Cuarta', qty: '50', unit: '@', servicio: 'Lavada', garantia: 'con' },
-      cafe: { size: 'Primera', qty: '20', unit: 'kg', servicio: 'Natural', garantia: 'sin' }
-    };
-    c.open = 'papa';
+    // Dos calibres de papa y un café
+    c.lines = { 'papa-Cuarta': { qty: '30' }, 'papa-Segunda': { qty: '20' }, 'cafe-a-grano': { qty: '20' } };
+    c.unit = { papa: '@', cafe: 'kg' };
+    c.fam = { papa: { servicio: 'Lavada', garantia: 'con' }, cafe: { servicio: 'Natural', garantia: 'sin' } };
     c.maxStep = 0;
-    if (level === 'producto') { c.items.cafe = C.emptyItem(); return; }
+    if (level === 'producto') { c.fam.cafe = C.emptyFam(); return; }
     c.maxStep = 1;
     if (level === 'sucursal') return;
     c.sucursalId = 's1'; c.maxStep = 2;
@@ -81,6 +79,8 @@
     ] },
     { flow: '3 · Proceso de compra', items: [
       ['3a', 'Tienda', function () { base(true); C.go('/cuenta/tienda'); }],
+      ['3a2', 'Tienda · varios calibres y café elegidos', function () { base(true); cartUpTo('producto'); C.S.cart.maxStep = 0; C.go('/cuenta/tienda'); }],
+      ['3a3', 'Tienda · pestaña Café (por marca y tipo)', function () { base(true); cartUpTo('producto'); C.S.cart.tab = 'cafe'; C.go('/cuenta/tienda'); }],
       ['3b', 'Producto', function () { base(true); cartUpTo('producto'); C.go('/compra/producto'); }],
       ['3c', 'Sucursal', function () { base(true); cartUpTo('sucursal'); C.go('/compra/sucursal'); }],
       ['3d', 'Sucursal · modal editar sucursal', function () { base(true); cartUpTo('sucursal'); C.S.cart.sucursalId = 's1'; C.goWith('/compra/sucursal', {}); C._after = function () { C.openModal('suc:s1'); }; }],
@@ -171,11 +171,13 @@
       ['9k', 'Pedido realizado sin diferencia (ya ahorró antes)', function () { base(true); webCart('papa', 'Segunda', '10', true); C.createOrder(); webCart('papa', 'Segunda', '20', true); C.createOrder(); C.save(); C.go('/compra/realizado'); }]
     ] }
   ];
-  /* Pedido de un solo producto (en arrobas si es papa, en kg si es café); listo para confirmar si toConfirm */
+  /* Pedido de una sola línea (papa en arrobas con su calibre, café en kg); listo para confirmar si toConfirm */
   function webCart(id, size, qty, toConfirm) {
     const c = C.S.cart;
-    c.selected = [id]; c.open = id;
-    c.items = {}; c.items[id] = { size: size, qty: qty, unit: id === 'papa' ? '@' : 'kg', servicio: 'Natural', garantia: 'sin' };
+    c.lines = {}; c.lines[id === 'papa' ? 'papa-' + size : 'cafe-a-grano'] = { qty: qty };
+    c.unit = { papa: '@', cafe: 'kg' };
+    c.fam = { papa: C.emptyFam(), cafe: C.emptyFam() };
+    c.fam[id] = { servicio: 'Natural', garantia: 'sin' };
     c.maxStep = 0;
     if (!toConfirm) return;
     c.sucursalId = 's1'; c.fecha = C.deliveryDates()[1]; c.franja = 'Mañana · 9:00 a 12:00'; c.recepId = 'r1'; c.pago = 'qr'; c.maxStep = 4;
@@ -308,7 +310,7 @@
         C.segmented({ cls: 'seg-block seg-sm', value: S.account.regalo ? 'usado' : 'disponible', action: 'demoRegalo', aria: 'Regalo del primer pedido', options: [{ value: 'disponible', label: 'Disponible' }, { value: 'usado', label: 'Ya usado' }] }) : '') +
       '<p class="small mb-8' + (conRegalo ? ' mt-12' : '') + '">Envío por WhatsApp, llamada o correo</p>' +
       C.segmented({ cls: 'seg-block seg-sm', value: C.cobroOtros() ? 'si' : 'no', action: 'demoCobro', aria: 'Cobro por otros canales', options: [{ value: 'si', label: 'Desde enero (rige)' }, { value: 'no', label: 'Todavía no' }] }) +
-      '<p class="hint mt-8">Con “Todavía no” se oculta la comparación con WhatsApp, llamada o correo.</p></section>';
+      '<p class="hint mt-8">Con “Todavía no” la publicidad deja de mencionar el envío por WhatsApp, llamada o correo.</p></section>';
   }
   A.demoRegalo = function (el) {
     C.S.account.regalo = el.dataset.arg === 'usado' ? { fecha: '2026-11-12', pedido: (C.S.account.pedidos[0] || {}).id || 1001 } : null;

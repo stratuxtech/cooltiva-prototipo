@@ -15,7 +15,7 @@ Para ver cómo se ve en mobile no hay otro link: en la pestaña **DEMO → Vista
 la misma página se muestra dentro de un teléfono (360 / 390 / 430 px) y mantiene la pantalla en la que estabas.
 "Ver en escritorio" vuelve. También funciona abriéndola en un celular real.
 
-- **Mapa de flujos:** `index.html#/mapa` lista las 45 pantallas del cliente (1a … 7a) las 21 del panel (8a … 8u) y las 11 de beneficios web (9a … 9k).
+- **Mapa de flujos:** `index.html#/mapa` lista los 51 estados del cliente (1a … 7a), los 21 del panel (8a … 8u) y las 11 de beneficios web (9a … 9k).
   Tocar una abre ese estado con sus datos de ejemplo y desde ahí el flujo sigue siendo navegable.
 
 ## Panel de vendedores (flujo 8)
@@ -55,6 +55,19 @@ Meta: que el cliente HORECA deje WhatsApp, llamada y correo. Mensaje único: **"
   canal tachado), Pedido realizado (en grande) y Pedidos (`pedido.ahorro`).
 - Identificador fijo para Clarity: `data-clarity="beneficio-web"`. Firma visual: bloque o franja negra; sin bordes punteados.
 - Los pedidos de ejemplo de El Fogón son anteriores al programa: no muestran envío ni regalo y su regalo sigue disponible.
+
+## Ronda 12 (18 dic 2026): varios calibres y cafés en un pedido
+
+- **Tienda = catálogo con cantidades** (opción A): pestañas centradas **Papa** (los 7 calibres, de papines a super) y
+  **Café** (agrupado por marca y luego tipo). Cada tarjeta trae su contador − / + y el precio por kg; la barra inferior
+  suma "N productos · Bs X" y lleva a Comprar. El contenido de la Tienda va centrado (`.tienda-main`, máx. 720 px).
+- **Wizard, Producto:** una tarjeta por familia (papa, café) con sus líneas y contador; servicio y garantía se eligen
+  **una vez por familia** ("Vale para los N calibres"). "Agregar calibres" vuelve a la Tienda.
+- Modelo: `cart.lines` por clave (`papa-Cuarta`, `cafe-a-grano`), `cart.fam`, `cart.unit`; cálculo en `C.lineCalc`,
+  `C.cartLines`, `C.cartSubtotal` (`js/views-compra.js`); catálogo en `C.catalogLines()` (`js/data.js`).
+  El estado guardado pasó a `cooltiva-proto-v7`.
+- Las **marcas y tipos de café son de ejemplo** (`C.CAFE_MARCAS`), pendientes de la lista real.
+- Escenarios nuevos en DEMO: 3a2 (varios calibres y café elegidos) y 3a3 (pestaña Café).
 
 ## Ronda 11 (18 dic 2026)
 

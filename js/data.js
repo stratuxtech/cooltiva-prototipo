@@ -33,19 +33,44 @@ C.PRODUCTS = {
     }
   },
   cafe: {
-    id: 'cafe', name: 'Café', fullName: 'Café de los Yungas', category: 'Café',
+    id: 'cafe', name: 'Café', fullName: 'Café', category: 'Café',
     servicioLavada: 4.20, garantiaPct: 6.5,
-    servicioDesc: { Natural: 'Proceso natural: el grano se seca dentro del fruto.', Lavada: 'Proceso lavado: despulpado y fermentado en planta.' },
-    sizes: {
-      Papines: { price: 58.00, tag: 'Grano mínimo',      dia: 'Ø 4,8–5,2 mm', peso: '0,10 g c/grano', unid: '≈ 10.000 granos/kg', ref: 'Aprox. como una lenteja pequeña', scale: 0.30 },
-      Cuarta:  { price: 61.00, tag: 'Grano muy pequeño', dia: 'Ø 5,2–5,6 mm', peso: '0,12 g c/grano', unid: '≈ 8.300 granos/kg',  ref: 'Aprox. como una lenteja',         scale: 0.42 },
-      Tercera: { price: 64.00, tag: 'Grano pequeño',     dia: 'Ø 5,6–6,0 mm', peso: '0,14 g c/grano', unid: '≈ 7.100 granos/kg',  ref: 'Aprox. como un grano de arroz doble', scale: 0.54 },
-      Segunda: { price: 66.50, tag: 'Grano mediano',     dia: 'Ø 6,0–6,4 mm', peso: '0,16 g c/grano', unid: '≈ 6.200 granos/kg',  ref: 'Aprox. como un garbanzo pequeño', scale: 0.66 },
-      Primera: { price: 70.00, tag: 'Grano grande',      dia: 'Ø 6,4–6,8 mm', peso: '0,18 g c/grano', unid: '≈ 5.500 granos/kg',  ref: 'Aprox. como un garbanzo',         scale: 0.78 },
-      Chapara: { price: 73.00, tag: 'Grano muy grande',  dia: 'Ø 6,8–7,2 mm', peso: '0,20 g c/grano', unid: '≈ 5.000 granos/kg',  ref: 'Aprox. como un frijol pequeño',   scale: 0.90 },
-      Super:   { price: 77.00, tag: 'Grano extra grande',dia: 'Ø 7,2 mm o más',peso: '0,22 g c/grano', unid: '≈ 4.500 granos/kg', ref: 'Aprox. como un frijol',           scale: 1.00 }
-    }
+    servicioDesc: { Natural: 'Proceso natural: el grano se seca dentro del fruto.', Lavada: 'Proceso lavado: despulpado y fermentado en planta.' }
   }
+};
+
+/* Café: primero la marca y después el tipo.
+   DATOS DE EJEMPLO: la lista real de marcas y tipos está pendiente de Cooltiva (doc, sección 14). */
+C.CAFE_MARCAS = [
+  { id: 'a', name: 'Marca A', tipos: [
+    { id: 'grano', name: 'Grano tostado', desc: 'Tostado medio, grano entero', price: 70.00 },
+    { id: 'molido', name: 'Molido', desc: 'Tostado medio, molienda para filtro', price: 72.00 },
+    { id: 'verde', name: 'Grano verde', desc: 'Sin tostar, para tostar en tu cocina', price: 52.00 }
+  ] },
+  { id: 'b', name: 'Marca B', tipos: [
+    { id: 'grano', name: 'Grano tostado', desc: 'Tostado oscuro, grano entero', price: 66.00 },
+    { id: 'molido', name: 'Molido', desc: 'Tostado oscuro, molienda para espresso', price: 68.50 }
+  ] },
+  { id: 'c', name: 'Marca C', tipos: [
+    { id: 'grano', name: 'Grano tostado', desc: 'Tostado claro, de altura', price: 77.00 },
+    { id: 'molido', name: 'Molido', desc: 'Tostado claro, molienda media', price: 79.00 }
+  ] }
+];
+
+/* Catálogo en líneas: una por calibre de papa y una por tipo de café.
+   La clave no lleva puntos (se usa en data-bind: cart.lines.<clave>.qty). */
+C.catalogLines = function () {
+  const out = [];
+  C.SIZE_ORDER.forEach(function (s) {
+    const z = C.PRODUCTS.papa.sizes[s];
+    out.push({ key: 'papa-' + s, fam: 'papa', name: s, title: 'Papa ' + s, config: s, price: z.price, size: z });
+  });
+  C.CAFE_MARCAS.forEach(function (m) {
+    m.tipos.forEach(function (t) {
+      out.push({ key: 'cafe-' + m.id + '-' + t.id, fam: 'cafe', marca: m.name, name: t.name, title: 'Café ' + m.name + ' · ' + t.name, config: m.name + ' · ' + t.name, price: t.price, desc: t.desc });
+    });
+  });
+  return out;
 };
 
 C.GARANTIA_DESC = {
@@ -173,13 +198,13 @@ C.emptyOnboarding = function () {
   };
 };
 
-C.emptyItem = function () {
-  return { size: '', qty: '', unit: '@', servicio: '', garantia: '' };
-};
+/* Ajustes que se eligen UNA vez por familia (papa / café) y valen para todas sus líneas */
+C.emptyFam = function () { return { servicio: '', garantia: '' }; };
 
 C.emptyCart = function () {
   return {
-    selected: [], items: {}, open: null,
+    // Una línea por calibre de papa o tipo de café; la cantidad va en la unidad de su familia
+    lines: {}, unit: { papa: '@', cafe: 'kg' }, fam: { papa: C.emptyFam(), cafe: C.emptyFam() }, tab: 'papa',
     sucursalId: null, fecha: null, franja: '', recepId: null, instrucciones: '',
     pago: null, firma: { modo: 'dibujar', data: null, archivo: null }, leido: false, firmo: false,
     maxStep: 0

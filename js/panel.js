@@ -784,8 +784,9 @@
     const B = C.BENEFICIO;
     return '<blockquote class="pn-msg mt-12"><p class="eyebrow">Mensaje que recibe</p>' +
       '<p>Hola ' + e(c.nombre || '') + ', ya tienes tu cuenta en Cooltiva: [enlace de acceso].</p>' +
-      '<p><strong>Solo pidiendo en la web:</strong> envío gratis desde ' + C.bs(B.umbralWeb) + ' y ' + B.regaloKgPorArroba + ' kg de papa de regalo por cada arroba en tu primer pedido.' +
-      (C.S.demo.cobroOtros !== false ? ' Por WhatsApp, llamada o correo, el envío es gratis desde ' + C.bs(B.umbralOtros) + ' y sin regalo.' : '') + '</p></blockquote>';
+      // Mismo mensaje que la tienda: la diferencia de costo, no la exclusividad
+      '<p>' + (C.S.demo.cobroOtros !== false ? '<strong>Por WhatsApp te sale más caro.</strong> ' : '') + 'Pidiendo en la web, el envío es gratis desde ' + C.bs(B.umbralWeb) + ' y en tu primer pedido te regalamos ' + B.regaloKgPorArroba + ' kg de papa por cada arroba.' +
+      (C.S.demo.cobroOtros !== false ? ' Por WhatsApp, llamada o correo, el envío es gratis recién desde ' + C.bs(B.umbralOtros) + ' y sin regalo.' : '') + '</p></blockquote>';
   }
   A.pnNSubmit = function () {
     const n = N(), id = C.uid('emp'), now = C.nowISO(), c = n.contacto;

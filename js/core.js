@@ -2,7 +2,7 @@
    NÚCLEO: estado, persistencia, router, acciones y render
    ========================================================= */
 (function () {
-  const STORE_KEY = 'cooltiva-proto-v6';
+  const STORE_KEY = 'cooltiva-proto-v7'; // v7: carrito por líneas (calibres y tipos de café)
 
   /* ---------- Estado persistente (dominio + progreso de flujos) ----------
      empresas: todas las cuentas de clientes (las ve el panel de vendedores)

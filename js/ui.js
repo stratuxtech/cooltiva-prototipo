@@ -32,6 +32,7 @@
       building: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M16 6h.01M12 6h.01M8 10h.01M16 10h.01M12 10h.01M8 14h.01M16 14h.01M12 14h.01"/>',
       users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/>',
       plus: '<path d="M12 5v14"/><path d="M5 12h14"/>',
+      minus: '<path d="M5 12h14"/>',
       history: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>',
       inbox: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/>',
       edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
@@ -191,12 +192,14 @@
     const B = C.BENEFICIO, s = Math.round(subtotal || 0), gratis = s >= B.umbralWeb;
     return { subtotal: s, gratis: gratis, costo: s > 0 && !gratis ? B.costoEnvio : 0, falta: Math.max(0, B.umbralWeb - s) };
   };
-  /* Regalo: 1 kg de papa de tercera por cada arroba completa de papa del pedido */
+  /* Regalo: 1 kg de papa de tercera por cada arroba completa de papa del pedido,
+     sumando TODOS los calibres de papa */
   C.regaloCalc = function () {
     if (!C.regaloDisponible()) return { disponible: false, kg: 0 };
-    const cart = C.S.cart;
-    if (cart.selected.indexOf('papa') < 0) return { disponible: true, kg: 0, sinPapa: true };
-    const arrobas = Math.floor(C.itemCalc('papa').kg / C.KG_POR_ARROBA + 1e-9);
+    const papa = C.cartLines().filter(function (k) { return k.indexOf('papa-') === 0; });
+    if (!papa.length) return { disponible: true, kg: 0, sinPapa: true };
+    const kg = papa.reduce(function (t, k) { return t + C.lineCalc(k).kg; }, 0);
+    const arrobas = Math.floor(kg / C.KG_POR_ARROBA + 1e-9);
     return { disponible: true, kg: arrobas * C.BENEFICIO.regaloKgPorArroba, sinPapa: false };
   };
   C.regaloTexto = function (kg) { return kg + ' kg papa de ' + C.BENEFICIO.regaloCalibre.toLowerCase(); };

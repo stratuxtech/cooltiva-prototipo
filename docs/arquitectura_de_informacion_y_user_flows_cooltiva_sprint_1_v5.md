@@ -2,7 +2,7 @@
 
 **Proyecto:** Reestructuración de Arquitectura de Información y User Flows — Plataforma Cooltiva
 **Etapa:** Fase 1 / Parte 1
-**Versión:** 5.5 · 18 de diciembre de 2026 (reemplaza a la v4; ver *Registro de actualizaciones* y la sección 16, *Cambios respecto a la v4*)
+**Versión:** 5.6 · 18 de diciembre de 2026 (reemplaza a la v4; ver *Registro de actualizaciones* y la sección 16, *Cambios respecto a la v4*)
 **Documento base de referencia:** *"Mapa Mental del Cliente y Flujo de Metadatos de Compra B2B — Cooltiva"*
 **Prototipo navegable:** https://cooltiva-prototipo.vercel.app (una sola URL, responsive; la vista mobile se activa desde la pestaña **DEMO → Vista → Mobile**)
 
@@ -21,6 +21,7 @@ Cada cambio nuevo se agrega aquí con su fecha, de lo más reciente a lo más an
 
 | Fecha | Versión | Qué cambió | Secciones |
 |---|---|---|---|
+| 18 dic 2026 | 5.6 | **La publicidad se rediseña como sección de landing:** bloque **negro** con titular "Por WhatsApp te sale más caro. En la web gastas menos." y frases cortas con negrita; **sin tablas ni bordes punteados**. En la **Tienda** de escritorio es la **tercera columna**, con cifras grandes (Bs 300 con Bs 1.000 tachado, +1 kg) y un ejemplo por beneficio. Pedido realizado muestra el ahorro en un bloque negro. En el wizard, el bloque de beneficios lleva borde continuo y **franja negra** con el ahorro. **Footer oculto** en toda la web (no eliminado): queda un **microfooter tipo banderín** (© 2026 Cooltiva · Términos). | 4.1, 4.3, 17.2, 17.3 |
 | 18 dic 2026 | 5.5 | **El mensaje pasa a ser "Por WhatsApp te sale más caro":** la publicidad compara **Web contra WhatsApp, llamada o correo** en dos filas (envío gratis desde Bs 300 contra Bs 1.000; regalo de papa en el primer pedido: sí contra no). En **Registrar e Iniciar sesión** es una card **fija abajo** que acompaña el scroll; en la **Tienda**, un **panel propio a la derecha** (escritorio) o una **franja fija arriba** (mobile). El wizard, Confirmar, Pedido realizado y Pedidos muestran **cuánto ahorra ese pedido frente a WhatsApp** (envío + regalo valorizado); en Confirmar lo que costaría por otro canal va tachado y Pedido realizado lo muestra en grande. **Mobile:** el menú pasa a la **derecha del navbar** y trae las secciones de Mi cuenta (se quita la fila de pestañas). **Producto:** se quitan las marcas de check junto a cada paso. **Panel:** **Notificaciones** pasa al menú izquierdo como sección propia (sin campana arriba). | 2.5, 4.1, 4.2, 6, 7, 8.1, 8.5, 9.1–9.3, 9.7, 9.8, 12, 13, 14, 15, 16, 17 |
 | 18 dic 2026 | 5.4 | **Beneficios por pedir en la web:** componente fijo **"Solo en la web"** (envío gratis desde Bs 300 en la web contra Bs 1.000 por WhatsApp, llamada o correo; 1 kg de papa de tercera por arroba en el primer pedido web) en inicio, tienda, resumen del wizard, barra mobile, confirmar, pedido realizado y pedidos. Debajo de Bs 300 el total suma Bs 35 de envío. La tienda achica los productos y muestra el beneficio a la derecha. **Panel:** se quita **"Hacer pedido"**: el vendedor ya no hace pedidos por el cliente. La ficha muestra el regalo del primer pedido y cada pedido su envío y regalo. | 1, 2.5, 3, 8.3, 8.7, 8.8, 9, 12, 13, 14, 15, 17 |
 | 30 nov 2026 | 5.3 | **Crédito en cada pedido:** los pedidos pagados con crédito muestran disponible antes, este pedido y disponible después, con vencimiento. **Estado del crédito en mobile:** la barra fija "Tu pedido" muestra siempre el crédito disponible y se invierte si el pedido lo supera. **Navbar:** dentro de Mi Cuenta ya no hay botón "Mi cuenta" (solo el nombre de la empresa). **DEMO:** permite configurar estado, línea, usado y plazo del crédito. El detalle por pedido sale de la pantalla Crédito. | 1, 4.1, 9.2, 9.6, 11.4, 12 |
@@ -125,7 +126,7 @@ El proceso de compra es un solo recorrido que **se bifurca en el paso Pago**. *T
 - **Sin sesión:** "Iniciar sesión" y "Registrarse". **Con sesión:** el botón "Mi cuenta", que lleva a la Tienda.
 - **Dentro de Mi Cuenta no hay botón "Mi cuenta"** (no haría nada y parecería que abre algo). En su lugar, la barra muestra solo el nombre de la empresa con sesión, como texto. El botón reaparece fuera de Mi Cuenta (Inicio, Nosotros, Contacto). En el menú hamburguesa tampoco se muestra dentro de Mi Cuenta.
 - **En mobile hay un solo menú, a la derecha del navbar** (v5.5). Con sesión iniciada trae primero las secciones de **Mi cuenta** (Tienda, Pedidos, Sucursales, Recepcionistas, Crédito, Agregar responsable, Configuración), después Inicio, Nosotros y Contacto, y abajo Cerrar sesión. Sin sesión trae las páginas públicas e Iniciar sesión / Registrarse.
-- El pie de página incluye el enlace **Panel de vendedores**, de uso interno.
+- **Footer oculto (v5.6):** el pie de página completo queda en el código pero no se muestra. En su lugar va un **microfooter tipo banderín**, muy chico: "© 2026 Cooltiva · Términos". El Panel de vendedores se abre con su URL (`#/panel`).
 
 ### 4.2. Mi Cuenta
 Reemplaza a la barra lateral de categorías. Tiene estos únicos tabs:
@@ -550,13 +551,13 @@ Se muestra en Mi Cuenta → Crédito y en el modal de cuenta cuando el cliente *
 
 - **Un solo mensaje: "Por WhatsApp te sale más caro".** La palabra clave no es "solo en la web" sino la diferencia de costo: en la web el cliente gasta menos. Se dice con cifras, sin párrafos ni prohibiciones.
 - **Identificador estable** en todas las piezas (`data-clarity="beneficio-web"`) para comparar sus clics en Clarity de una iteración a otra.
-- **Marcador de wireframe:** borde punteado. No usa fondo negro, que ya significa "supera tu crédito". El estilo final lo define UI.
+- **Firma visual (v5.6): bloque negro con letra blanca**, escrito como una sección de landing: titular y frases cortas con la negrita en la cifra. Sin tablas ni bordes punteados. En el wizard la firma es una franja negra arriba del bloque de beneficios; el fondo negro de **toda** la barra "Tu pedido" sigue significando "supera tu crédito".
 - **Cuatro piezas:**
 
 | Pieza | Dónde | Contenido |
 |---|---|---|
-| Comparación (la publicidad) | Registrar, Iniciar sesión y Tienda | Titular "Por WhatsApp te sale más caro" y una tabla de dos filas, **Web** (en negrita) contra **WhatsApp, llamada o correo** (en gris): Envío gratis desde **Bs 300** / Bs 1.000 · Papa de regalo, 1.er pedido **+1 kg por @** / No |
-| Estado | Resumen "Tu pedido" del wizard y su hoja en mobile | Titular "Ahorras Bs X frente a WhatsApp", Envío (Bs 35 o Gratis ✓), barra hacia Bs 300 con "Faltan Bs X para envío gratis" y el regalo en kg |
+| Publicidad | Registrar, Iniciar sesión y Tienda | Titular **"Por WhatsApp te sale más caro. En la web gastas menos."** y dos frases: "**Envío gratis desde Bs 300.** Por WhatsApp, llamada o correo, desde Bs 1.000." · "**+1 kg de papa de regalo** por cada arroba de tu primer pedido." En la Tienda de escritorio, además, cifras grandes (**Bs 300** con ~~Bs 1.000~~, **+1 kg**) y un ejemplo por beneficio |
+| Estado | Resumen "Tu pedido" del wizard y su hoja en mobile | Franja negra "Ahorras Bs X frente a WhatsApp" (o "Por WhatsApp te sale más caro" si aún no ahorra), Envío (Bs 35 o Gratis ✓), barra hacia Bs 300 con "Faltan Bs X para envío gratis" y el regalo en kg |
 | Línea | Barra "Tu pedido" en mobile | "Web · Ahorras Bs X frente a WhatsApp · Faltan Bs Y para envío gratis" |
 | Ahorro | Confirmar, Pedido realizado y Pedidos | Cuánto ahorró **ese** pedido frente a WhatsApp. En Confirmar, lo del otro canal va tachado; en Pedido realizado, el monto en grande con su desglose |
 
@@ -570,15 +571,15 @@ Se muestra en Mi Cuenta → Crédito y en el modal de cuenta cuando el cliente *
 
 | Pantalla | Dónde va | Qué muestra |
 |---|---|---|
-| Registrar | **Card fija abajo**, que acompaña el scroll mientras llena el formulario (escritorio y mobile) | Comparación |
-| Iniciar sesión | Igual | Comparación |
+| Registrar | **Card negra fija abajo**, que acompaña el scroll mientras llena el formulario (escritorio y mobile) | Publicidad |
+| Iniciar sesión | Igual | Publicidad |
 | Onboarding | — | No se muestra |
-| Tienda | Escritorio: **panel propio a la derecha**, de alto completo y fijo al hacer scroll; productos más chicos al centro y el crédito a la izquierda. Mobile y tablet: **franja fija arriba**, bajo el navbar (abajo está la barra Comprar) | Comparación; sin la fila del regalo si ya se usó |
+| Tienda | Escritorio: **tres columnas**: Mi cuenta y crédito a la izquierda, productos al centro y la **columna negra** de la publicidad a la derecha, de alto completo y fija al hacer scroll. Mobile y tablet: **franja negra fija arriba**, bajo el navbar (abajo está la barra Comprar) | Publicidad con cifras grandes y ejemplos (escritorio) o en dos frases (mobile); sin el regalo si ya se usó |
 | Wizard (Producto a Pago) | Resumen "Tu pedido", pegado al Total | Estado. El Total incluye el envío |
 | Wizard · barra mobile | Tercera línea de la barra | Línea |
 | Wizard · hoja "Tu pedido" (mobile) | Igual que el resumen de escritorio | Estado |
 | Confirmar | Antes del Total | Ahorro: titular, Subtotal, Envío y Regalo con lo del otro canal tachado |
-| Pedido realizado | Debajo del número de pedido, en grande | "Por pedir en la web y no por WhatsApp ahorraste **Bs X**" y el desglose |
+| Pedido realizado | Debajo del número de pedido, bloque negro | "Pediste en la web y ahorraste" **Bs X** en grande, el desglose y "Por WhatsApp, este pedido te costaba **Bs X más**" |
 | Pedidos | Dentro de cada tarjeta | Envío, Regalo y "Ahorraste Bs X frente a WhatsApp" |
 | Crédito, Configuración, Sucursales, Recepcionistas y navbar | — | No se muestra: sin avisos dentro de la tienda |
 

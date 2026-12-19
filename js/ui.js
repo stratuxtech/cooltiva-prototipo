@@ -181,8 +181,8 @@
   /* ===== Beneficios por pedir en la web =====
      Mensaje único: "Por WhatsApp te sale más caro; en la web gastas menos".
      Todas las piezas llevan data-clarity="beneficio-web" (nombre fijo para Clarity):
-     · compara (acceso fija abajo, tienda panel derecho / fija arriba en mobile): Web vs WhatsApp en dos filas
-     · estado (resumen del wizard y su modal): cuánto ahorras, cuánto falta para el envío gratis, regalo
+     · promoWeb (acceso fija abajo, tienda panel derecho / fija arriba en mobile): bloque negro, redacción de landing
+     · estado (resumen del wizard y su modal): franja negra con el ahorro, envío, lo que falta y regalo
      · línea (barra "Tu pedido" en mobile): el ahorro en una línea
      · ahorro (confirmar, pedido realizado, pedidos): cuánto ahorró ESE pedido frente a WhatsApp */
   C.cobroOtros = function () { return C.S.demo.cobroOtros !== false; };
@@ -200,7 +200,10 @@
     return { disponible: true, kg: arrobas * C.BENEFICIO.regaloKgPorArroba, sinPapa: false };
   };
   C.regaloTexto = function (kg) { return kg + ' kg papa de ' + C.BENEFICIO.regaloCalibre.toLowerCase(); };
-  const bwebTag = '<p class="bweb-tag">Solo en la web</p>';
+  // Encabezado negro de las piezas del wizard cuando el pedido todavía no ahorra nada
+  const bwebTag = '<p class="bweb-band">Por WhatsApp te sale más caro</p>';
+  const bwebAhorro = function (total) { return '<p class="bweb-band">Ahorras <strong>' + C.bs(total) + '</strong> frente a WhatsApp</p>'; };
+  C.bwebBand = function (total) { return total ? bwebAhorro(total) : bwebTag; };
 
   /* Ahorro frente a WhatsApp, llamada o correo, calculado con un pedido concreto:
      · envío: Bs 35 si la web lo da gratis y por otro canal se cobraría (Bs 300 a Bs 999, con el cobro vigente)
@@ -214,20 +217,37 @@
   C.ahorroPedido = function (o) { return o.ahorro || C.ahorroWeb(o.subtotal, o.regaloKg); };
   C.ahorroCarrito = function () { return C.ahorroWeb(C.cartSubtotal(), C.regaloCalc().kg); };
 
-  /* Comparación Web vs WhatsApp (la "publicidad"): un titular y una tabla de dos filas.
-     o.size: 'panel' (tienda escritorio) | 'strip' (tienda mobile, fija arriba) | 'bar' (acceso, fija abajo)
-     Sin el cobro vigente la fila del envío no aplica (por otros canales también sería gratis). */
-  C.compara = function (o) {
+  /* Publicidad "Por WhatsApp te sale más caro": bloque negro con redacción de landing (sin tablas).
+     o.size: 'bar' (acceso, fija abajo) | 'panel' (tienda escritorio, columna derecha) | 'strip' (tienda mobile, fija arriba)
+     Sin el cobro vigente el envío no se menciona (por otros canales también sería gratis). */
+  C.promoWeb = function (o) {
     o = o || {};
-    const B = C.BENEFICIO, conRegalo = o.regalo !== false && C.regaloDisponible(), conEnvio = C.cobroOtros();
+    const B = C.BENEFICIO, conRegalo = C.regaloDisponible(), conEnvio = C.cobroOtros(), size = o.size || 'panel';
     if (!conRegalo && !conEnvio) return '';
-    const row = function (k, web, otro) { return '<tr><th scope="row">' + k + '</th><td class="is-web">' + web + '</td><td class="is-otro">' + otro + '</td></tr>'; };
-    return '<section class="vsweb is-' + (o.size || 'panel') + '" data-clarity="beneficio-web" aria-label="Por la web gastas menos que por WhatsApp">' +
-      '<p class="vsweb-h">Por WhatsApp te sale más caro</p>' +
-      '<table class="vsweb-t"><thead><tr><td></td><th scope="col" class="is-web"><span>Web</span></th><th scope="col" class="is-otro">WhatsApp<span class="vsweb-otros">, llamada o correo</span></th></tr></thead><tbody>' +
-      (conEnvio ? row('Envío gratis desde', C.bs(B.umbralWeb), C.bs(B.umbralOtros)) : '') +
-      (conRegalo ? row('Papa de regalo, 1.<sup>er</sup> pedido', '+' + B.regaloKgPorArroba + ' kg por @', 'No') : '') +
-      '</tbody></table></section>';
+    const web = C.bs(B.umbralWeb), otro = C.bs(B.umbralOtros), kg = '+' + B.regaloKgPorArroba + ' kg';
+    const head = '<p class="promo-h"><span class="promo-h1">Por WhatsApp te sale más caro.</span> <span class="promo-h2">En la web gastas menos.</span></p>';
+    let body;
+    if (size === 'panel') {
+      // Escritorio: hay espacio, así que cada beneficio va con su cifra grande y un ejemplo concreto
+      const ej = C.ahorroWeb(500, 0).envio;
+      body = (conEnvio
+        ? '<div class="promo-o"><p class="promo-big">' + web + '<s>' + otro + '</s></p>' +
+          '<p><strong>Envío gratis desde ' + web + '</strong> pidiendo en la web. Por WhatsApp, llamada o correo, recién <span class="nw">desde ' + otro + '.</span></p>' +
+          (ej ? '<p class="promo-ej">Un pedido de Bs 500 por WhatsApp paga ' + C.bs(ej) + ' de envío. <strong>En la web, nada.</strong></p>' : '') + '</div>'
+        : '') +
+        (conRegalo
+          ? '<div class="promo-o"><p class="promo-big">' + kg + '</p>' +
+            '<p><strong>Papa de regalo por cada arroba</strong> en tu primer pedido web. Por WhatsApp no hay regalo.</p>' +
+            '<p class="promo-ej">Pides 10 arrobas de papa: <strong>te llevas <span class="nw">10 kg gratis.</span></strong></p></div>'
+          : '');
+    } else {
+      // Barra (acceso) y franja (tienda mobile): dos frases; en la franja, más cortas para que ocupe poco alto
+      const corta = size === 'strip';
+      body = '<ul class="promo-l">' +
+        (conEnvio ? '<li><strong>Envío gratis desde ' + web + '.</strong> Por WhatsApp' + (corta ? '' : ', llamada o correo') + ', <span class="nw">desde ' + otro + '.</span></li>' : '') +
+        (conRegalo ? '<li><strong>' + kg + ' de papa de regalo</strong> por ' + (corta ? 'arroba en tu primer pedido.' : 'cada arroba de tu primer pedido.') + '</li>' : '') + '</ul>';
+    }
+    return '<section class="promo is-' + size + '" data-clarity="beneficio-web" aria-label="Por la web gastas menos que por WhatsApp">' + head + body + '</section>';
   };
 
   /* Estado · dentro del resumen "Tu pedido" del wizard (y su modal en mobile) */
@@ -235,7 +255,7 @@
     const B = C.BENEFICIO, env = C.envioCalc(C.cartSubtotal()), r = C.regaloCalc(), ah = C.ahorroCarrito();
     const row = function (k, v) { return '<div class="bweb-row"><span class="muted">' + k + '</span><span class="bweb-val">' + v + '</span></div>'; };
     // Titular: cuánto ahorra este pedido frente a WhatsApp; si todavía no ahorra, la etiqueta de siempre
-    const tag = ah.total ? '<p class="bweb-ahorro"><span class="bweb-pill">Web</span>Ahorras <strong>' + C.bs(ah.total) + '</strong> frente a WhatsApp</p>' : bwebTag;
+    const tag = C.bwebBand(ah.total);
     const envVal = env.subtotal === 0 ? 'Gratis desde ' + C.bs(B.umbralWeb) : (env.gratis ? '<strong>Gratis</strong> ' + C.icon('check', 14) : C.bs(B.costoEnvio));
     const hint = env.gratis ? 'Tu envío es gratis por pedir en la web' : 'Faltan <strong>' + C.bs(env.falta) + '</strong> para envío gratis';
     let reg = '';

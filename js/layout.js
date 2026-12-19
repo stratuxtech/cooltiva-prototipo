@@ -59,8 +59,10 @@
 
   C.actions.drawer = function (el) { C.ui.drawer = el.dataset.arg === 'open'; C.set(); };
 
+  /* Footer completo: queda en el código pero OCULTO (ronda 10). En su lugar va un microfooter tipo banderín. */
   C.footer = function () {
-    return '<footer class="ct-footer"><div class="ct-footer-inner">' +
+    return '<div class="ct-micro"><span>© 2026 Cooltiva</span><a href="#/externo/terminos">Términos</a></div>' +
+      '<footer class="ct-footer" hidden><div class="ct-footer-inner">' +
       '<div class="ct-footer-brand"><strong>COOLTIVA</strong><p>Abastecimiento B2B para gastronomía en Santa Cruz, La Paz y Cochabamba.</p></div>' +
       '<nav class="ct-footer-links" aria-label="Pie de página"><a href="#/externo/nosotros">Nosotros</a><a href="#/externo/contacto">Contacto</a><a href="#/externo/terminos">Términos y condiciones</a><a href="#/panel">Panel de vendedores</a></nav>' +
       '<p class="ct-footer-copy">© 2026 Cooltiva S.R.L.</p>' +
@@ -90,10 +92,10 @@
       const on = t.id === tab;
       return '<a class="acc-link' + (on ? ' is-active' : '') + '" href="#/cuenta/' + t.id + '"' + (on ? ' aria-current="page"' : '') + '>' + t.label + '</a>';
     }).join('');
-    // page.promo: publicidad Web vs WhatsApp · escritorio: panel a la derecha · mobile: fija arriba, bajo el navbar
-    const promo = page.promo ? C.compara({ size: 'panel' }) : '';
+    // page.promo: publicidad "Por WhatsApp te sale más caro" · escritorio: columna derecha · mobile: fija arriba, bajo el navbar
+    const promo = page.promo ? C.promoWeb({ size: 'panel' }) : '';
     return C.navbar() +
-      (promo ? '<div class="promo-top show-m">' + C.compara({ size: 'strip' }) + '</div>' : '') +
+      (promo ? '<div class="promo-top show-m">' + C.promoWeb({ size: 'strip' }) + '</div>' : '') +
       '<div class="acc' + (promo ? ' has-promo' : '') + '">' +
       '<aside class="acc-side" aria-label="Mi cuenta"><p class="eyebrow acc-eyebrow">Mi cuenta</p>' +
       '<nav class="acc-nav">' + nav + '</nav>' + (tab === 'credito' ? '' : '<div class="hide-m">' + C.creditoMini() + '</div>') +

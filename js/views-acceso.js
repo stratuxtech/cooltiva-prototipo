@@ -19,7 +19,7 @@
     return {
       layout: 'public', mainCls: 'pub-center has-promo', title: modo === 'login' ? 'Iniciar sesión' : 'Registrarse',
       html: '<section class="auth">' + toggle + (modo === 'login' ? loginForm() : registroForm()) + '</section>' +
-        '<div class="promo-bottom">' + C.compara({ size: 'bar' }) + '</div>'
+        '<div class="promo-bottom">' + C.promoWeb({ size: 'bar' }) + '</div>'
     };
   });
 

@@ -9,7 +9,7 @@ de cada botón.
 Hay **una sola URL** (`index.html`) y es 100 % responsive. Sirve las dos plataformas:
 
 - **Tienda del cliente:** `#/acceso`, la web de compra.
-- **Panel de vendedores:** `#/panel`, para uso interno de Cooltiva (también está enlazado en el footer de la tienda).
+- **Panel de vendedores:** `#/panel`, para uso interno de Cooltiva (también desde la pestaña DEMO; el footer está oculto desde la ronda 10).
 
 Para ver cómo se ve en mobile no hay otro link: en la pestaña **DEMO → Vista → Mobile** (o el botón del mapa de flujos)
 la misma página se muestra dentro de un teléfono (360 / 390 / 430 px) y mantiene la pantalla en la que estabas.
@@ -40,21 +40,27 @@ La especificación completa está en `docs/arquitectura_de_informacion_y_user_fl
 - **Regalo del primer pedido web:** la ficha muestra si está disponible o ya se usó (pedido y fecha).
 - **Equipo:** agregar y editar vendedores en modal.
 
-## Beneficios por pedir en la web (rondas 8 y 9, 18 dic 2026)
+## Beneficios por pedir en la web (rondas 8 a 10, 18 dic 2026)
 
 Meta: que el cliente HORECA deje WhatsApp, llamada y correo. Mensaje único: **"Por WhatsApp te sale más caro"**
-(`C.compara`, `C.beneficioEstado`, `C.beneficioLinea`, `C.ahorroWeb` en `js/ui.js`; reglas en `C.BENEFICIO`, `js/data.js`):
+(`C.promoWeb`, `C.bwebBand`, `C.beneficioEstado`, `C.beneficioLinea`, `C.ahorroWeb` en `js/ui.js`; reglas en `C.BENEFICIO`, `js/data.js`):
 
 - Envío gratis desde **Bs 300** de subtotal en la web (debajo, Bs 35 que se suman al total y al crédito);
   por WhatsApp, llamada o correo desde Bs 1.000.
 - Primer pedido web: **1 kg de papa de tercera por arroba completa** de papa, una vez por empresa (`empresa.regalo`).
-- **Comparación Web vs WhatsApp** (titular + tabla de dos filas): card fija abajo en Registrar e Iniciar sesión; en la
-  Tienda, panel propio a la derecha (escritorio) o franja fija arriba (mobile y tablet).
+- **Publicidad** (bloque negro, redacción de landing, sin tablas): card fija abajo en Registrar e Iniciar sesión; en la
+  Tienda, tercera columna con cifras grandes y ejemplos (escritorio) o franja fija arriba (mobile y tablet).
 - **Ahorro frente a WhatsApp** de cada pedido = envío que se cobraría por otro canal + regalo valorizado al precio base de
   la papa de tercera (supuesto). Se ve en el resumen del wizard y su hoja mobile, la barra mobile, Confirmar (lo del otro
   canal tachado), Pedido realizado (en grande) y Pedidos (`pedido.ahorro`).
-- Identificador fijo para Clarity: `data-clarity="beneficio-web"`. Marcador de wireframe: borde punteado.
+- Identificador fijo para Clarity: `data-clarity="beneficio-web"`. Firma visual: bloque o franja negra; sin bordes punteados.
 - Los pedidos de ejemplo de El Fogón son anteriores al programa: no muestran envío ni regalo y su regalo sigue disponible.
+
+## Ronda 10 (18 dic 2026)
+
+- Publicidad rehecha como sección de landing en negro (titular + frases con negrita), sin tablas ni punteado.
+- Wizard: bloque de beneficios con borde continuo y franja negra con el ahorro; Pedido realizado en bloque negro.
+- Footer oculto en toda la web (no eliminado, `hidden`); microfooter tipo banderín. Botones "+ Agregar" sin punteado.
 
 ## Ronda 9 (18 dic 2026)
 

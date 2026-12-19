@@ -606,10 +606,7 @@
     const rows = kv('Subtotal', C.bs(env.subtotal)) +
       kv('Envío', env.gratis ? '<strong>Gratis</strong>' + (ah.envio ? tachado(C.bs(ah.envio)) : '') : C.bs(B.costoEnvio) + ' <span class="muted small">· faltan ' + C.bs(env.falta) + ' para envío gratis</span>') +
       (r.kg ? kv('Regalo primer pedido', '<strong>' + C.regaloTexto(r.kg) + '</strong> · Bs 0' + tachado(C.bs(ah.regalo))) : '');
-    const head = ah.total
-      ? '<p class="bweb-ahorro is-lg"><span class="bweb-pill">Web</span>Ahorras <strong>' + C.bs(ah.total) + '</strong> frente a WhatsApp</p>'
-      : '<p class="bweb-tag">Solo en la web</p>';
-    return '<section class="bweb is-linea" data-clarity="beneficio-web" aria-label="Beneficios de pedir en la web">' + head +
+    return '<section class="bweb is-linea" data-clarity="beneficio-web" aria-label="Beneficios de pedir en la web">' + C.bwebBand(ah.total) +
       '<dl class="kv">' + rows + '</dl>' + (ah.total ? '<p class="bweb-vs">Tachado: lo que pagarías por WhatsApp, llamada o correo</p>' : '') + '</section>';
   }
   A.downloadContract = function () { C.toast('Descargando contrato.pdf (simulado)'); };
@@ -655,8 +652,9 @@
     if (o.regaloKg) det.push(fila(o.regaloKg + ' kg papa de regalo', ah.regalo));
     const promo = ah.total
       ? '<section class="ahorro-hero" data-clarity="beneficio-web" aria-label="Lo que ahorraste por pedir en la web">' +
-        '<p class="ahorro-k">Por pedir en la web y no por WhatsApp ahorraste</p><p class="ahorro-v">' + C.bs(ah.total) + '</p>' +
-        '<dl class="ahorro-det">' + det.join('') + '</dl></section>'
+        '<p class="ahorro-k">Pediste en la web y ahorraste</p><p class="ahorro-v">' + C.bs(ah.total) + '</p>' +
+        '<dl class="ahorro-det">' + det.join('') + '</dl>' +
+        '<p class="ahorro-f">Por WhatsApp, este pedido te costaba <strong>' + C.bs(ah.total) + ' más</strong>.</p></section>'
       : '';
     return {
       layout: 'plain', title: 'Pedido realizado',
